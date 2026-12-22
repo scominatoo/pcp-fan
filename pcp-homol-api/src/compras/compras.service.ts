@@ -124,6 +124,86 @@ export class ComprasService {
     return fornecedor;
   }
 
+  // ---------------------------------------------------------------- requisições (PCPA34I/34M)
+
+  /** Requisições de compra do PC1034 (poucas: 2010). Itens vêm da tabela OCCURS do registro. */
+  async listarRequisicoes() {
+    const [reqs, msgs] = await Promise.all([
+      this.prisma.requisicaoCompra.findMany({
+        where: { codPedido: { not: null } },
+        orderBy: { codPedido: 'desc' },
+      }),
+      this.prisma.requisicaoCompraMensagem.findMany(),
+    ]);
+    return reqs.map((r) => {
+      const extra = msgs.find((m) => m.codPedidoM === r.codPedido);
+      return {
+        id: r.id,
+        codigo: r.codPedido,
+        dataPedido: dataDe(r.anoPedido, r.mesPedido, r.diaPedido),
+        dataEntrega: dataDe(r.anoEntrega, r.mesEntrega, r.diaEntrega),
+        requisitante: r.nome,
+        codFornecedor: r.codFor,
+        localEntrega: r.locent,
+        depto: r.depto,
+        setor: r.setor,
+        mensagens: [r.mensagem1, r.mensagem2, r.mensagem3, r.mensagem4, r.mensagem5, r.mensagem6,
+          extra?.mensagem7, extra?.mensagem8, extra?.mensagem9, extra?.mensagem10]
+          .map((m) => (m ?? '').trim())
+          .filter(Boolean),
+        itens: itensLegado(r.tabComplemetar),
+      };
+    });
+  }
+
+  // ---------------------------------------------------------------- entradas de MP (PCPA53I)
+
+  async listarEntradasMp(query: PaginationQueryDto) {
+    const { page, limit, skip, take } = paginateParams(query);
+    const term = query.search?.trim();
+    const where: Prisma.EntradaMpPedidoWhereInput = term
+      ? /^\d+$/.test(term)
+        ? { OR: [{ codPedido: Number(term) }, { codFor: Number(term) }, { pedFor: Number(term) }] }
+        : { nome: { contains: term, mode: 'insensitive' } }
+      : {};
+    const [rows, total] = await Promise.all([
+      this.prisma.entradaMpPedido.findMany({
+        where,
+        skip,
+        take,
+        orderBy: [{ anoPedido: 'desc' }, { mesPedido: 'desc' }, { diaPedido: 'desc' }, { codPedido: 'desc' }],
+      }),
+      this.prisma.entradaMpPedido.count({ where }),
+    ]);
+    const codigos = [...new Set(rows.map((r) => r.codFor).filter((c): c is number => c != null))];
+    const fornecedores = codigos.length
+      ? await this.prisma.fornecedor.findMany({
+          where: { codigo: { in: codigos } },
+          select: { codigo: true, empresa: true },
+        })
+      : [];
+    return paginated(
+      rows.map((r) => ({
+        id: r.id,
+        codigo: r.codPedido,
+        dataPedido: dataDe(r.anoPedido, r.mesPedido, r.diaPedido),
+        requisitante: r.nome,
+        codFornecedor: r.codFor,
+        fornecedor: fornecedores.find((f) => f.codigo === r.codFor)?.empresa ?? null,
+        pedidoFornecedor: r.pedFor,
+        ipi: r.ipi,
+        frete: r.frete,
+        mensagens: [r.mensagem1, r.mensagem2, r.mensagem3, r.mensagem4, r.mensagem5, r.mensagem6]
+          .map((m) => (m ?? '').trim())
+          .filter(Boolean),
+        itens: itensLegado(r.tabComplemetar),
+      })),
+      total,
+      page,
+      limit,
+    );
+  }
+
   // ---------------------------------------------------------------- transportadoras
 
   async listarTransportadoras(query: PaginationQueryDto) {
@@ -154,16 +234,7 @@ function resumoPedidoLegado(id: number, dados: Prisma.JsonValue) {
     d.anoPedido && d.mesPedido && d.diaPedido
       ? `${d.anoPedido}-${String(d.mesPedido).padStart(2, '0')}-${String(d.diaPedido).padStart(2, '0')}`
       : null;
-  const itens = Array.isArray(d.pdTabComplemetar)
-    ? (d.pdTabComplemetar as (Record<string, unknown> | null)[])
-        .filter((i): i is Record<string, unknown> => !!i && !!(i.pdGrupoL || i.pdItem))
-        .map((i) => ({
-          materiaPrima: `${i.pdGrupoL ?? ''}${String(i.pdGrupoN ?? '').padStart(2, '0')}${String(i.pdItem ?? '').padStart(5, '0')}`,
-          descricao: (i.pdDescricaoOp as string) ?? null,
-          quantidade: (i.pdQuantid as string) ?? null,
-          preco: (i.pdPreco as string) ?? null,
-        }))
-    : [];
+  const itens = itensLegado((d.pdTabComplemetar ?? null) as Prisma.JsonValue);
   return {
     id,
     dataPedido: data,
@@ -172,4 +243,25 @@ function resumoPedidoLegado(id: number, dados: Prisma.JsonValue) {
     ordemProducaoCodigo: d.pdOp ? Number(d.pdOp) : null,
     itens,
   };
+}
+
+/** yyyy-mm-dd a partir de ano/mês/dia do legado (null se incompleto). */
+function dataDe(ano: number | null, mes: number | null, dia: number | null) {
+  if (!ano || !mes || !dia) return null;
+  return `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+}
+
+/** Itens da tabela PD-TAB-COMPLEMETAR (JSON gerado do FD) → MP, quantidade, preço. */
+function itensLegado(tab: Prisma.JsonValue) {
+  if (!Array.isArray(tab)) return [];
+  return (tab as (Record<string, unknown> | null)[])
+    .filter((i): i is Record<string, unknown> => !!i && !!(i.pdGrupoL || i.pdItem))
+    // "9 99 99999" é o marcador de fim de tabela que o PC1038 grava
+    .filter((i) => !(String(i.pdGrupoL) === '9' && Number(i.pdItem) === 99999))
+    .map((i) => ({
+      materiaPrima: `${i.pdGrupoL ?? ''}${String(i.pdGrupoN ?? '').padStart(2, '0')}${String(i.pdItem ?? '').padStart(5, '0')}`,
+      descricao: (i.pdDescricaoOp as string) ?? null,
+      quantidade: (i.pdQuantid as string) ?? null,
+      preco: (i.pdPreco as string) ?? null,
+    }));
 }

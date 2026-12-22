@@ -28,6 +28,16 @@ export class ComprasController {
     return this.compras.obterFornecedor(id);
   }
 
+  @Get('requisicoes')
+  listarRequisicoes() {
+    return this.compras.listarRequisicoes();
+  }
+
+  @Get('entradas-mp')
+  listarEntradasMp(@Query() query: PaginationQueryDto) {
+    return this.compras.listarEntradasMp(query);
+  }
+
   @Get('transportadoras')
   listarTransportadoras(@Query() query: PaginationQueryDto) {
     return this.compras.listarTransportadoras(query);

@@ -48,6 +48,14 @@ export class EquipamentosService {
     return paginated(rows, total, page, limit);
   }
 
+  listarGrupos() {
+    return this.prisma.equipamentoGrupo.findMany({
+      where: { eqptoCodigo: { not: null } },
+      orderBy: { eqptoCodigo: 'asc' },
+      select: { eqptoCodigo: true, eqptoDescricao: true },
+    });
+  }
+
   async findOne(id: number) {
     const item = await this.prisma.equipamento.findUnique({ where: { id } });
     if (!item) {

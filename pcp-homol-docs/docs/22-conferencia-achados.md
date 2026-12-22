@@ -82,8 +82,17 @@ Feito (somente consulta, exceto o produto):
 Observações dos dados: o legado **não gravava o fornecedor no pedido de compra** (campo vazio em 100% dos 85 mil
 registros), nem cancelamento/liberação; por isso a lista de pedidos não tem essas colunas.
 
-Ainda sem tela própria (dados no banco e no `/legado`): desenho do cliente, equipamento e seção (campos novos),
-requisições de compra, entradas de MP e o módulo financeiro/fiscal.
+Rodada seguinte (somente consulta):
+
+| Tela | Rota | Permissão | O que mostra |
+|---|---|---|---|
+| Desenhos do cliente | `/desenhos-cliente` | `clientes.ver` | Estoque, mín./máx., últ. entrada/saída, amostra e sufixo; busca por desenho, descrição, sufixo ou amostra |
+| Equipamentos | `/equipamentos` | `equipamentos.ver` | Grupo (com descrição do PCPA65I), ano, capacidade, qtde., custo/hora e horário de trabalho resumido (ex.: "Seg–Qui 07:00–11:30 / 12:30–17:00 · Sex …") |
+| Seções | `/secoes` | `secoes.ver` | Responsáveis e máquinas por grupo |
+| Requisições de compra | `/compras/requisicoes` | `compras.ver` | Itens e observações (PCPA34I + mensagens do PCPA34M) |
+| Entradas de MP | `/compras/entradas-mp` | `compras.ver` | Fornecedor, requisitante, itens com preço e observações (PCPA53I, 2010–2016) |
+
+Só no `/legado` (sem tela própria): módulo financeiro/fiscal (duplicatas, cobrança Itaú/Bradesco) e os arquivos pequenos de apoio.
 
 ## Pendências da 1ª rodada (resolvidas)
 
