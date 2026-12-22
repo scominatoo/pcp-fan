@@ -25,6 +25,13 @@ export class EquipamentosController {
     return this.equipamentosService.findAll(query);
   }
 
+  /** Grupos (PCPA65I) — antes de :id para não ser engolido pela rota. */
+  @RequirePermission('equipamentos.ver', 'secoes.ver')
+  @Get('grupos')
+  listarGrupos() {
+    return this.equipamentosService.listarGrupos();
+  }
+
   @RequirePermission('equipamentos.ver')
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {

@@ -142,3 +142,45 @@ export const listarFornecedores = (p: ListaParams) =>
 export const obterFornecedor = (id: number) => apiFetch<Fornecedor>(`/api/compras/fornecedores/${id}`);
 export const listarTransportadoras = (p: ListaParams) =>
   apiFetch<PaginatedResponse<Transportadora>>(`/api/compras/transportadoras${qs(p)}`);
+
+/** Item de requisição/entrada de MP (tabela OCCURS do legado). */
+export type ItemMpLegado = {
+  materiaPrima: string;
+  descricao: string | null;
+  quantidade: string | null;
+  preco: string | null;
+};
+
+/** Requisição de compra (PCPA34I/34M, PC1034). */
+export type RequisicaoCompra = {
+  id: number;
+  codigo: number;
+  dataPedido: string | null;
+  dataEntrega: string | null;
+  requisitante: string | null;
+  codFornecedor: number | null;
+  localEntrega: string | null;
+  depto: string | null;
+  setor: string | null;
+  mensagens: string[];
+  itens: ItemMpLegado[];
+};
+
+/** Entrada de MP por pedido (PCPA53I, PC1038). */
+export type EntradaMp = {
+  id: number;
+  codigo: number | null;
+  dataPedido: string | null;
+  requisitante: string | null;
+  codFornecedor: number | null;
+  fornecedor: string | null;
+  pedidoFornecedor: number | null;
+  ipi: string | null;
+  frete: string | null;
+  mensagens: string[];
+  itens: ItemMpLegado[];
+};
+
+export const listarRequisicoesCompra = () => apiFetch<RequisicaoCompra[]>('/api/compras/requisicoes');
+export const listarEntradasMp = (p: ListaParams) =>
+  apiFetch<PaginatedResponse<EntradaMp>>(`/api/compras/entradas-mp${qs(p)}`);

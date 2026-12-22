@@ -296,3 +296,50 @@ describe('consultas do sistema antigo (compras e histórico)', () => {
     ).toBe(404);
   });
 });
+
+describe('consultas de apoio (requisições, entradas de MP, desenhos)', () => {
+  beforeAll(async () => {
+    await prisma.fornecedor.create({ data: { codigo: 200, empresa: 'METALURGICA TESTE' } });
+    await prisma.entradaMpPedido.create({
+      data: {
+        codPedido: 21,
+        anoPedido: 2016,
+        mesPedido: 1,
+        diaPedido: 20,
+        codFor: 200,
+        nome: 'AURELIANO',
+        mensagem1: 'COM CERTIFICADO',
+        tabComplemetar: [
+          { pdGrupoL: 'S', pdGrupoN: '1', pdItem: '300', pdQuantid: '87.000', pdPreco: '4.150000' },
+          { pdGrupoL: '9', pdGrupoN: '99', pdItem: '99999' },
+        ],
+      },
+    });
+    await prisma.requisicaoCompra.create({
+      data: { codPedido: 3, anoPedido: 2010, mesPedido: 1, diaPedido: 20, nome: 'EDSON', mensagem1: 'URGENTE' },
+    });
+    await prisma.requisicaoCompraMensagem.create({ data: { codPedidoM: 3, mensagem7: 'LIGAR ANTES' } });
+    await prisma.desenhoCliente.create({ data: { desenhoCliente: '1112.C', descricao: 'PRESILHA', amostra: '070/10' } });
+  });
+
+  it('entrada de MP traz o fornecedor e ignora o marcador de fim de tabela', async () => {
+    const res = await http.get('/api/compras/entradas-mp?search=200').set(auth(tokenAdmin));
+    expect(res.body.data).toHaveLength(1);
+    expect(res.body.data[0]).toMatchObject({
+      dataPedido: '2016-01-20',
+      fornecedor: 'METALURGICA TESTE',
+      mensagens: ['COM CERTIFICADO'],
+      itens: [{ materiaPrima: 'S0100300', quantidade: '87.000', preco: '4.150000' }],
+    });
+  });
+
+  it('requisição junta as mensagens do PCPA34M', async () => {
+    const res = await http.get('/api/compras/requisicoes').set(auth(tokenAdmin));
+    expect(res.body[0]).toMatchObject({ codigo: 3, mensagens: ['URGENTE', 'LIGAR ANTES'] });
+  });
+
+  it('desenhos do cliente: busca pela amostra', async () => {
+    const res = await http.get('/api/desenhos-cliente?search=070/10').set(auth(tokenAdmin));
+    expect(res.body.data.map((d: { desenhoCliente: string }) => d.desenhoCliente)).toEqual(['1112.C']);
+  });
+});
