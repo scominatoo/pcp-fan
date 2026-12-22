@@ -15,24 +15,24 @@ export const LAYOUT_PCPA18I: LayoutRegistro = {
     { nome: 'item', tipo: 'numerico', tamanho: 5 },
     { nome: 'descricao', tipo: 'texto', tamanho: 40 },
     { nome: 'unidade', tipo: 'texto', tamanho: 3 },
-    { nome: 'precoCusto', tipo: 'numerico', tamanho: 10 },
-    { nome: 'estoqueProcesso', tipo: 'numerico', tamanho: 8 },
-    { nome: 'precoVenda', tipo: 'numerico', tamanho: 10 },
+    { nome: 'precoCusto', tipo: 'texto', tamanho: 10 }, // PIC 9(08)V99
+    { nome: 'estoqueProcesso', tipo: 'texto', tamanho: 8 }, // PIC S9(06)V99
+    { nome: 'precoVenda', tipo: 'texto', tamanho: 10 }, // PIC 9(08)V99
     { nome: 'codigoFiscal', tipo: 'texto', tamanho: 1 },
     { nome: 'codigoTribut', tipo: 'texto', tamanho: 1 },
     { nome: 'classifAbc', tipo: 'texto', tamanho: 1 },
-    { nome: 'percentIpi', tipo: 'numerico', tamanho: 3 },
-    { nome: 'peso', tipo: 'numerico', tamanho: 7 },
+    { nome: 'percentIpi', tipo: 'texto', tamanho: 3 }, // PIC 9(02)V9
+    { nome: 'peso', tipo: 'texto', tamanho: 7 }, // PIC 9(04)V999
     { nome: 'dataUltEnt', tipo: 'numerico', tamanho: 8 },
     { nome: 'dataUltSai', tipo: 'numerico', tamanho: 8 },
-    { nome: 'estoqueMin', tipo: 'numerico', tamanho: 9 },
-    { nome: 'estoqueMax', tipo: 'numerico', tamanho: 9 },
-    { nome: 'quantidade', tipo: 'numerico', tamanho: 12 },
-    { nome: 'valor', tipo: 'numerico', tamanho: 14 },
+    { nome: 'estoqueMin', tipo: 'texto', tamanho: 9 }, // PIC 9(06)V999
+    { nome: 'estoqueMax', tipo: 'texto', tamanho: 9 }, // PIC 9(06)V999
+    { nome: 'quantidade', tipo: 'texto', tamanho: 12 }, // PIC S9(09)V999
+    { nome: 'valor', tipo: 'texto', tamanho: 14 }, // PIC S9(12)V99
     { nome: 'desenhoSparta', tipo: 'texto', tamanho: 15 },
     { nome: 'desenhoCliente', tipo: 'texto', tamanho: 15 },
     { nome: 'planejamento', tipo: 'texto', tamanho: 1 },
-    { nome: 'pesoBruto', tipo: 'numerico', tamanho: 6 },
+    { nome: 'pesoBruto', tipo: 'texto', tamanho: 6 }, // PIC 9(03)V999
     { nome: 'qtdeEmbInt', tipo: 'numerico', tamanho: 8 },
     { nome: 'descarga', tipo: 'texto', tamanho: 15 },
     { nome: 'dtUltPreco', tipo: 'numerico', tamanho: 8 },

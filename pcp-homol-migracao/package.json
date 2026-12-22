@@ -19,11 +19,17 @@
     "verificar:b8": "tsx src/verificar-b8.ts",
     "validar:arquivo": "tsx src/validar-arquivo.ts",
     "validar:indexed": "tsx src/validar-indexed.ts",
-    "prisma:generate": "prisma generate"
+    "prisma:generate": "prisma generate",
+    "conferir": "tsx src/conferir-migracao.ts",
+    "corrigir:chaves-acento": "tsx src/corrigir-chaves-acento.ts",
+    "limpar:processos-lixo": "tsx src/limpar-processos-lixo.ts",
+    "gerar:modelos-legado": "tsx src/gerar-modelos-legado.ts",
+    "migrar:legado": "tsx src/migrar-legado.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.0.0",
-    "dotenv": "^16.4.0"
+    "dotenv": "^16.4.0",
+    "iconv-lite": "^0.7.3"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",

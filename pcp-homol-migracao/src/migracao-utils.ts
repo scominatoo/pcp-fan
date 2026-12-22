@@ -166,3 +166,80 @@ export function parseTabEquipamentos(tabRaw: string) {
   }
   return tab.length ? tab : null;
 }
+
+/**
+ * Converte campo numérico COBOL DISPLAY (dígitos crus) em string decimal.
+ *
+ * - casasDecimais: quantidade de casas do "V" implícito (PIC 9(06)V99 → 2)
+ * - sinal embutido (PIC S9...): o último byte carrega o sinal. No Micro Focus ASCII,
+ *   negativo = 0x70..0x79 ('p'..'y' ⇒ dígitos 0..9). Também aceita a convenção
+ *   EBCDIC ('{','A'..'I' positivos; '}','J'..'R' negativos).
+ *
+ * Retorna null para vazio, zero ou conteúdo não numérico (lixo de registro).
+ *   decimalCobol('0000020040p', 2) → '-2004.00'
+ *   decimalCobol('00150', 2)       → '1.50'
+ */
+export function decimalCobol(raw: unknown, casasDecimais: number): string | null {
+  let texto = String(raw ?? '').replace(/\s/g, '');
+  if (!texto) return null;
+
+  let negativo = false;
+  const ultimo = texto.charCodeAt(texto.length - 1);
+  let digitoFinal: number | null = null;
+  if (ultimo >= 0x70 && ultimo <= 0x79) {
+    negativo = true;
+    digitoFinal = ultimo - 0x70;
+  } else if (texto.endsWith('}')) {
+    negativo = true;
+    digitoFinal = 0;
+  } else if (texto.endsWith('{')) {
+    digitoFinal = 0;
+  } else if (/[J-R]$/.test(texto)) {
+    negativo = true;
+    digitoFinal = ultimo - 'J'.charCodeAt(0) + 1;
+  } else if (/[A-I]$/.test(texto)) {
+    digitoFinal = ultimo - 'A'.charCodeAt(0) + 1;
+  }
+  if (digitoFinal !== null) texto = texto.slice(0, -1) + String(digitoFinal);
+
+  if (!/^\d+$/.test(texto) || /^0+$/.test(texto)) return null;
+
+  const padded = texto.padStart(casasDecimais + 1, '0');
+  const inteiro = casasDecimais ? padded.slice(0, -casasDecimais) : padded;
+  const decimal = casasDecimais ? padded.slice(-casasDecimais) : '';
+  const valor = `${BigInt(inteiro).toString()}${decimal ? '.' + decimal : ''}`;
+  return negativo ? `-${valor}` : valor;
+}
+
+/** Como decimalCobol, para campos inteiros (sem casas): devolve number ou null. */
+export function inteiroCobol(raw: unknown): number | null {
+  const v = decimalCobol(raw, 0);
+  return v === null ? null : parseInt(v, 10);
+}
+
+/** MP-PECA OCCURS 20 × (grupo 9(03), classif 9(02), item 9(05)) do PCPA22I. */
+export function extrairPecasMp(raw: unknown) {
+  const texto = String(raw ?? '');
+  const pecas: { grupo: number; classificacao: number; item: number }[] = [];
+  for (let i = 0; i + 10 <= texto.length; i += 10) {
+    const bloco = texto.slice(i, i + 10);
+    if (!/^\d{10}$/.test(bloco)) continue;
+    const grupo = parseInt(bloco.slice(0, 3), 10);
+    const classificacao = parseInt(bloco.slice(3, 5), 10);
+    const item = parseInt(bloco.slice(5, 10), 10);
+    if (!grupo && !item) continue;
+    pecas.push({ grupo, classificacao, item });
+  }
+  return pecas.length ? pecas : null;
+}
+
+/** MP-FORNECEDOR OCCURS 5 × MP-CODFOR 9(05) do PCPA22I. */
+export function extrairFornecedoresMp(raw: unknown): number[] {
+  const texto = String(raw ?? '');
+  const codigos: number[] = [];
+  for (let i = 0; i + 5 <= texto.length; i += 5) {
+    const n = parseInt(texto.slice(i, i + 5), 10);
+    if (n) codigos.push(n);
+  }
+  return codigos;
+}

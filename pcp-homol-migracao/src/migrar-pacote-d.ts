@@ -13,7 +13,7 @@
 import { config } from 'dotenv';
 import { resolve } from 'path';
 import { Prisma, PrismaClient } from '@prisma/client';
-import { caminhoLegado, parseRegistro, validarLayout } from './parse-dat';
+import { caminhoLegado, decodificarLegado, parseRegistro, validarLayout } from './parse-dat';
 import {
   LAYOUT_PCPA41I,
   PCPA41I_ITENS_OFFSET,
@@ -66,10 +66,10 @@ function parseItensPedido(buf: Buffer) {
   for (let i = 0; i < 8; i++) {
     const off = PCPA41I_ITENS_OFFSET + i * PCPA41I_ITEM_SIZE;
     const slice = buf.subarray(off, off + PCPA41I_ITEM_SIZE);
-    const status = slice.toString('latin1', 0, 2).trim();
-    const classeLetra = slice.toString('latin1', 2, 3).trim();
-    const classeNumero = parseInt(slice.toString('latin1', 3, 5), 10) || 0;
-    const itemCodigo = parseInt(slice.toString('latin1', 5, 10), 10) || 0;
+    const status = decodificarLegado(slice, 0, 2).trim();
+    const classeLetra = decodificarLegado(slice, 2, 3).trim();
+    const classeNumero = parseInt(decodificarLegado(slice, 3, 5), 10) || 0;
+    const itemCodigo = parseInt(decodificarLegado(slice, 5, 10), 10) || 0;
     if (!classeLetra && !itemCodigo) continue;
 
     itens.push({
@@ -77,15 +77,15 @@ function parseItensPedido(buf: Buffer) {
       classeLetra: classeLetra || ' ',
       classeNumero,
       itemCodigo,
-      quantidade: parseDecimalDisplay(slice.toString('latin1', 10, 19), 3),
-      preco: parseDecimalDisplay(slice.toString('latin1', 19, 31), 6),
-      descricao: sanitizarTexto(slice.toString('latin1', 31, 71)) || null,
-      espessura: parseDecimalDisplay(slice.toString('latin1', 71, 76), 2),
-      condEntrega: sanitizarTexto(slice.toString('latin1', 76, 81)) || null,
-      comprimento: parseInt(slice.toString('latin1', 81, 86), 10) || null,
-      qualidade: sanitizarTexto(slice.toString('latin1', 86, 96)) || null,
-      dureza: sanitizarTexto(slice.toString('latin1', 96, 106)) || null,
-      largura: parseDecimalDisplay(slice.toString('latin1', 106, 114), 3),
+      quantidade: parseDecimalDisplay(decodificarLegado(slice, 10, 19), 3),
+      preco: parseDecimalDisplay(decodificarLegado(slice, 19, 31), 6),
+      descricao: sanitizarTexto(decodificarLegado(slice, 31, 71)) || null,
+      espessura: parseDecimalDisplay(decodificarLegado(slice, 71, 76), 2),
+      condEntrega: sanitizarTexto(decodificarLegado(slice, 76, 81)) || null,
+      comprimento: parseInt(decodificarLegado(slice, 81, 86), 10) || null,
+      qualidade: sanitizarTexto(decodificarLegado(slice, 86, 96)) || null,
+      dureza: sanitizarTexto(decodificarLegado(slice, 96, 106)) || null,
+      largura: parseDecimalDisplay(decodificarLegado(slice, 106, 114), 3),
     });
   }
   return itens.length ? itens : null;
@@ -115,7 +115,9 @@ async function migrarPedidosCompra() {
   console.log('Gravando pedidos de compra (PCPA41I)...');
   await prisma.pedidoCompra.deleteMany({});
 
-  const rows: Prisma.PedidoCompraCreateManyInput[] = [];
+  // Por código fica o ÚLTIMO registro do arquivo — é o que o .IDX referencia
+  // (cópias velhas do mesmo pedido já são descartadas pelo leitor; isto cobre o resto)
+  const porCodigo = new Map<number, Prisma.PedidoCompraCreateManyInput>();
   let ignorados = 0;
 
   for (const buf of registros) {
@@ -126,26 +128,26 @@ async function migrarPedidosCompra() {
       continue;
     }
 
-    const opRaw = buf.toString('latin1', PCPA41I_OP_OFFSET, PCPA41I_OP_OFFSET + 8);
+    const opRaw = decodificarLegado(buf, PCPA41I_OP_OFFSET, PCPA41I_OP_OFFSET + 8);
     const ordemProducaoCodigo = parseInt(opRaw, 10) || null;
     const footerBase = PCPA41I_OP_OFFSET - 10 - 10 - 10 - 5 - 8;
     // data entrega / cliente / depto / setor / cond: antes do OP
     const dataEntrega = dataYyyymmdd(
-      parseInt(buf.toString('latin1', footerBase, footerBase + 8), 10) || 0,
+      parseInt(decodificarLegado(buf, footerBase, footerBase + 8), 10) || 0,
     );
     const clienteCodigo =
-      parseInt(buf.toString('latin1', footerBase + 8, footerBase + 13), 10) || null;
+      parseInt(decodificarLegado(buf, footerBase + 8, footerBase + 13), 10) || null;
     const depto = sanitizarTexto(
-      buf.toString('latin1', footerBase + 13, footerBase + 23),
+      decodificarLegado(buf, footerBase + 13, footerBase + 23),
     );
     const setor = sanitizarTexto(
-      buf.toString('latin1', footerBase + 23, footerBase + 33),
+      decodificarLegado(buf, footerBase + 23, footerBase + 33),
     );
     const condEntrega = sanitizarTexto(
-      buf.toString('latin1', footerBase + 33, footerBase + 43),
+      decodificarLegado(buf, footerBase + 33, footerBase + 43),
     );
 
-    rows.push({
+    porCodigo.set(codigo, {
       codigo,
       pedidoFornecedor: (r.pedidoFornecedor as number) || null,
       codFornecedor: (r.codFornecedor as number) || null,
@@ -171,6 +173,8 @@ async function migrarPedidosCompra() {
     });
   }
 
+  const rows = [...porCodigo.values()];
+  const duplicados = registros.length - ignorados - rows.length;
   const ok = await flushBatches('PedidoCompra', rows, (chunk) =>
     prisma.pedidoCompra.createMany({ data: chunk }),
   );
@@ -181,7 +185,7 @@ async function migrarPedidosCompra() {
       registrosLidos: registros.length,
       registrosOk: ok,
       registrosErro: 0,
-      mensagem: `${ignorados} sem código ignorados`,
+      mensagem: `${ignorados} sem código ignorados; ${duplicados} duplicados (mantido o último)`,
     },
   });
 
@@ -269,9 +273,9 @@ async function migrarNrmp() {
     mps.map((m) => [`${m.classeLetra}|${m.classeNumero}|${m.itemCodigo}`, m.id]),
   );
 
-  const rows: Prisma.NrmpCreateManyInput[] = [];
+  // Por chave fica o ÚLTIMO registro do arquivo (o que o .IDX referencia)
+  const porChave = new Map<string, Prisma.NrmpCreateManyInput>();
   let ignorados = 0;
-  const vistos = new Set<string>();
 
   for (const buf of registros) {
     const r = parseRegistro(buf, LAYOUT_PCPA73I);
@@ -284,11 +288,7 @@ async function migrarNrmp() {
     const letra = sanitizarTexto(String(r.letra)).padEnd(1, ' ').slice(0, 2) || ' ';
     const letra2 = sanitizarTexto(String(r.letra2));
     const chave = `${letra}|${numero}|${letra2}`;
-    if (vistos.has(chave)) {
-      ignorados++;
-      continue;
-    }
-    vistos.add(chave);
+    if (porChave.has(chave)) ignorados++;
 
     const classeLetra = sanitizarTexto(String(r.classeLetra)).slice(0, 1) || null;
     const classeNumero = (r.classeNumero as number) || null;
@@ -299,7 +299,7 @@ async function migrarNrmp() {
       r.dia as number,
     );
 
-    rows.push({
+    porChave.set(chave, {
       letra: letra.slice(0, 2).padEnd(2, ' '),
       numero,
       letra2: letra2.slice(0, 2),
@@ -322,6 +322,7 @@ async function migrarNrmp() {
     });
   }
 
+  const rows = [...porChave.values()];
   const ok = await flushBatches('Nrmp', rows, (chunk) =>
     prisma.nrmp.createMany({ data: chunk, skipDuplicates: true }),
   );

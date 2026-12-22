@@ -9,6 +9,7 @@
  */
 
 import * as fs from 'fs';
+import { lerRegistrosMicroFocus } from './micro-focus';
 
 /** Parâmetros de leitura de um arquivo .DAT indexado calibrado. */
 export type ConfigArquivoIndexed = {
@@ -260,6 +261,42 @@ export function lerRegistrosIndexados(
   caminhoArquivo: string,
   config: ConfigArquivoIndexed,
 ): Buffer[] {
+  // Leitura estrutural: segue o cabeçalho Micro Focus de cada registro e devolve só os ATIVOS.
+  // A leitura antiga por passo fixo (lerRegistrosPassoFixo) importava registros excluídos e
+  // perdia o alinhamento quando o arquivo tinha registros de sistema intercalados
+  // (PCPA41I, PCPA73I, PCPA70XI, PCPA28E) — ver docs/21-conferencia-migracao.md.
+  const mf = lerRegistrosMicroFocus(caminhoArquivo);
+  const registros: Buffer[] = [];
+  let curtos = 0;
+
+  for (const reg of mf.ativos) {
+    if (reg.tamanho >= config.tamanhoLogico) {
+      registros.push(reg.dados.subarray(0, config.tamanhoLogico));
+    } else {
+      curtos++;
+    }
+  }
+
+  console.log(
+    `  ${config.nomeArquivo}: ${registros.length} registros ativos` +
+      ` (${mf.excluidos.length} excluídos ignorados` +
+      `${mf.foraDoIndice.length ? `, ${mf.foraDoIndice.length} cópias velhas fora do .IDX ignoradas` : ''}` +
+      `${curtos ? `, ${curtos} curtos ignorados` : ''}` +
+      `${mf.validadoPeloIndice ? '' : ', sem .IDX'}` +
+      `${mf.interrompido ? ', ⚠ varredura interrompida' : ''})`,
+  );
+
+  return registros;
+}
+
+/**
+ * Leitura antiga por passo fixo — mantida só para diagnóstico/comparação.
+ * NÃO usar em migração: não distingue registros excluídos e perde o alinhamento.
+ */
+export function lerRegistrosPassoFixo(
+  caminhoArquivo: string,
+  config: ConfigArquivoIndexed,
+): Buffer[] {
   const conteudo = fs.readFileSync(caminhoArquivo);
   const registros: Buffer[] = [];
 
@@ -273,21 +310,6 @@ export function lerRegistrosIndexados(
     if (fimLogico > conteudo.length) break;
     registros.push(conteudo.subarray(inicioLogico, fimLogico));
   }
-
-  const bytesRestantes =
-    conteudo.length -
-    config.offsetInicial -
-    registros.length * config.passoFisico;
-
-  if (bytesRestantes > 0) {
-    console.warn(
-      `⚠ ${config.nomeArquivo}: ${bytesRestantes} bytes não utilizados no final do arquivo`,
-    );
-  }
-
-  console.log(
-    `  ${config.nomeArquivo}: ${registros.length} registros (passo=${config.passoFisico}, lógico=${config.tamanhoLogico})`,
-  );
 
   return registros;
 }

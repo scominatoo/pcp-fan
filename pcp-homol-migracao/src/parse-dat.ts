@@ -1,9 +1,19 @@
 /**
  * Utilitários para leitura de arquivos .DAT do COBOL (registro de tamanho fixo).
- * Os arquivos legados usam ISO-8859-1 (Latin-1) na prática — encoding comum em DOS.
+ * Os arquivos legados foram gravados no DOS com a página de código CP850.
+ * (Antes líamos como Latin-1, o que corrompia acentos: "Peça nº" virava "Pe\x87a n§".)
  */
 
 import * as fs from 'fs';
+import * as iconv from 'iconv-lite';
+
+/** Página de código dos arquivos legados (DOS, português). */
+export const ENCODING_LEGADO = 'cp850';
+
+/** Decodifica um trecho de buffer legado (CP850) para string. */
+export function decodificarLegado(buffer: Buffer, inicio = 0, fim = buffer.length): string {
+  return iconv.decode(buffer.subarray(inicio, fim), ENCODING_LEGADO);
+}
 
 export type CampoLayout = {
   nome: string;
@@ -56,12 +66,12 @@ export function lerRegistrosFixos(
 
 /** Extrai um campo texto do buffer na posição indicada. */
 export function lerTexto(buffer: Buffer, offset: number, tamanho: number): string {
-  return buffer.toString('latin1', offset, offset + tamanho).trim();
+  return decodificarLegado(buffer, offset, offset + tamanho).trim();
 }
 
 /** Extrai número inteiro de campo numérico COBOL (PIC 9), ignorando espaços. */
 export function lerNumerico(buffer: Buffer, offset: number, tamanho: number): number {
-  const raw = buffer.toString('latin1', offset, offset + tamanho).replace(/\s/g, '');
+  const raw = decodificarLegado(buffer, offset, offset + tamanho).replace(/\s/g, '');
   if (!raw) return 0;
   const n = parseInt(raw, 10);
   return Number.isNaN(n) ? 0 : n;
