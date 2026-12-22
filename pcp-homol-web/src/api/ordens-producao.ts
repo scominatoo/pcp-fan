@@ -31,11 +31,22 @@ export type OrdemProducao = {
   operacoes?: OrdemProducaoOperacao[];
 };
 
+/** MP do processo com peso por peça e estoque atual (alerta do PC1028). */
+export type EstoqueMp = {
+  materiaPrimaId: number | null;
+  codigo: string;
+  descricao: string | null;
+  unidade: string | null;
+  peso: number | null;
+  estoque: number | null;
+};
+
 export type PrepararCriacaoOp = {
   produtoCodigo: string;
   produtoDescricao: string;
   produtoCodigoFormatado: string;
   materiasPrimas: unknown;
+  estoqueMp: EstoqueMp[];
   operacoes: Array<{
     numeroOperacao: number;
     descricao: string | null;
@@ -168,6 +179,33 @@ export function criarOp(payload: CriarOpPayload) {
   });
 }
 
+export const TIPOS_OP = [
+  { value: 'PRD', label: 'PRD — Produção' },
+  { value: 'PRO', label: 'PRO — Protótipo' },
+  { value: 'PIL', label: 'PIL — Piloto' },
+  { value: 'TRY', label: 'TRY — Try-out' },
+];
+
+export type AlterarOpPayload = {
+  produtoCodigo?: string;
+  quantidade?: number;
+  tipo?: string;
+  clienteNome?: string;
+};
+
+/** PC1028 alteração. Trocar o desenho refaz o roteiro e descarta as requisições de MP. */
+export function alterarOp(id: number, payload: AlterarOpPayload) {
+  return apiFetch<OrdemProducao>(`/api/ordens-producao/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+/** PC1028 exclusão. A API recusa OP baixada ou com baixas. */
+export function excluirOp(id: number) {
+  return apiFetch<{ ok: boolean }>(`/api/ordens-producao/${id}`, { method: 'DELETE' });
+}
+
 export function obterEmissaoOp(id: number) {
   return apiFetch<EmissaoOp>(`/api/ordens-producao/${id}/emissao`);
 }
@@ -267,6 +305,7 @@ export type OpBaixasMp = {
     produtoCodigo: string;
   };
   pesoPeca: PesoPeca;
+  estoqueMp: EstoqueMp[];
   materiasPrimasSugeridas: Array<{
     materiaPrimaId: number | null;
     codigo: string;

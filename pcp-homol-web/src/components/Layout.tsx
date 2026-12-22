@@ -18,9 +18,10 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       { to: '/produtos', label: 'Produtos', perm: ['produtos.ver'] },
       { to: '/processos', label: 'Processos', perm: ['processos.ver'] },
+      { to: '/ferramentas', label: 'Ferramentas', perm: ['ferramentas.ver'] },
       { to: '/materia-prima', label: 'Matéria-prima', perm: ['materia_prima.ver'] },
       { to: '/clientes', label: 'Clientes', perm: ['clientes.ver'] },
-      { to: '/desenhos-cliente', label: 'Desenhos do cliente', perm: ['clientes.ver'] },
+      { to: '/desenhos-cliente', label: 'Desenhos do cliente', perm: ['desenhos_cliente.ver', 'clientes.ver'] },
       { to: '/equipamentos', label: 'Equipamentos', perm: ['equipamentos.ver'] },
       { to: '/secoes', label: 'Seções', perm: ['secoes.ver'] },
     ],

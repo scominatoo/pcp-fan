@@ -2,7 +2,7 @@
 
 Mapeamento entre arquivos legados COBOL e tabelas PostgreSQL.
 
-**Implementação:** `backend/prisma/schema.prisma`  
+**Implementação:** `pcp-homol-api/prisma/schema.prisma` (cópia em `pcp-homol-migracao/prisma/`)  
 **Origem dos layouts:** blocos `FD` em `/Users/scominato/FANANDRI/FONTES/*.COB`
 
 ---
@@ -30,7 +30,7 @@ Os `.DAT` usam **organização INDEXED** do Micro Focus COBOL (par com `.IDX`).
 Comandos de validação:
 
 ```bash
-cd tools/migracao
+cd pcp-homol-migracao
 npm run validar:indexed -- PCPA18I
 npm run validar:indexed -- PCPA22I
 npm run validar:arquivo -- PCPA28I.DAT 64
@@ -46,13 +46,15 @@ rebuild pcpa22i.dat, arqprima.txt /t:lii
 
 ## Mapa arquivo → tabela
 
-Atualizado em **14/07/2026** (Pacotes A–D migrados).  
-Legenda: ✅ migrado no PostgreSQL · ⚠️ parcial / quase vazio no legado · ⬜ não aplicável
+Atualizado em **22/12/2026** (contagens do banco local de homologação, depois da migração completa — doc 22).  
+Legenda: ✅ migrado no PostgreSQL · ⚠️ parcial / quase vazio no legado · ⬜ não aplicável  
+Tabelas operacionais podem ter mais linhas que o legado porque incluem o que foi criado no sistema novo
+(ex.: OPs). Conferência linha a linha: [21-conferencia-migracao.md](21-conferencia-migracao.md).
 
 | Arquivo legado | Programa | Tabela Prisma | Status migração | Registros no banco |
 |----------------|----------|---------------|-----------------|--------------------|
-| `PCPA19I.DAT` | PC1019 | `ProdutoGrupo` | ✅ | 254 |
-| `PCPA20I.DAT` | PC1020 | `ProdutoClassificacao` | ✅ | 35 |
+| `PCPA19I.DAT` | PC1019 | `ProdutoGrupo` | ✅ | 250 |
+| `PCPA20I.DAT` | PC1020 | `ProdutoClassificacao` | ✅ | 2 (33 excluídas no legado não entram — doc 22) |
 | `PCPA18I.DAT` | PC1018 | `Produto` | ✅ | 1.834 |
 | `PCPA22I.DAT` | PC1022 | `MateriaPrima` | ✅ | 3.298 |
 | `PCPA22II.DAT` | PC1022 | `MateriaPrima` (compl. desc/preço) | ✅ | 3.307 enriquecidos |
@@ -60,45 +62,55 @@ Legenda: ✅ migrado no PostgreSQL · ⚠️ parcial / quase vazio no legado · 
 | `PCPA64I.DAT` | PC1064 | `Equipamento` | ✅ | 191 |
 | `PCPA69I.DAT` | PC1069 | `Secao` | ✅ | 22 |
 | `PCPA106I.DAT` | PC1106 | `DesenhoCliente` | ✅ | 2.763 |
-| `PCPA70I.DAT` | PC1070 | `ProcessoProdutivo` | ✅ | 2.457 |
+| `PCPA70I.DAT` | PC1070 | `ProcessoProdutivo` | ✅ | 1.859 (666 registros lixo removidos — doc 22) |
 | `PCPA70C.DAT` | PC1070 | `materiasPrimasComplemento` | ⚠️ | 1 (legado quase vazio) |
-| `PCPA70XI.DAT` | PC1070 | `ProcessoOperacao` | ✅ | 12.307 |
+| `PCPA70XI.DAT` | PC1070 | `ProcessoOperacao` | ✅ | 12.527 |
 | `PCPA129I.DAT` | PC1128 | `Ferramenta` | ✅ | 2.052 |
-| `PCPA28I.DAT` | PC1028 | `OrdemProducao` | ✅ | 72.000 |
+| `PCPA28I.DAT` | PC1028 | `OrdemProducao` | ✅ | 72.081 (72.000 do legado + criadas no novo) |
 | `PCPA28II.DAT` | PC1028 | `OrdemProducao.clienteNome` | ✅ | ~71.954 |
-| `PCPA28E.DAT` | PC1028 | `OrdemProducaoOperacao` | ✅ | 125.244 |
+| `PCPA28E.DAT` | PC1028 | `OrdemProducaoOperacao` | ✅ | 125.781 |
 | `PCPA71I.DAT` | PC1028 | `OrdemProducaoBaixaConsolidada` | ✅ | 26.350 |
 | `PCPA132I.DAT` | PC1132 | `OrdemProducaoBaixaOperacao` | ✅ | 20.825 |
 | `PCPA66I.DAT` | PC1066 | `ProgramacaoEntrega` | ✅ | 1.383 |
-| `PCPA68I.DAT` | PC1097 | `SaldoPlanejamento` | ⚠️ | 7 (legado pequeno) |
+| `PCPA68I.DAT` | PC1066 | `SaldoPlanejamento` | ⚠️ | 7 (legado pequeno) |
 | `PCPA76I.DAT` | PC1076 | `MovimentoMateriaPrima` | ✅ | 1.562 |
 | `PCPA109I.DAT` | PC1109 | `OrdemProducaoBaixaMateriaPrima` | ⚠️ | 0 (1 registro no legado, ignorado) |
-| `PCPA73I.DAT` | PC1073 | `Nrmp` | ✅ | 3.054 |
+| `PCPA73I.DAT` | PC1073 | `Nrmp` | ✅ | 4.276 (última versão de cada lote — doc 22) |
 | `PCPA73II.DAT` | PC1073 | `NrmpConsulta` | ⚠️ | 1 (legado quase vazio) |
-| `PCPA41I.DAT` | PC1041 | `PedidoCompra` | ✅ | 11.398 |
+| `PCPA41I.DAT` | PC1041 | `PedidoCompra` | ✅ | 24.034 vigentes (61.536 sobrescritos no histórico — doc 22) |
 | `PCPA41II.DAT` | PC1041 | `PedidoMpAberto` | ✅ | 83.321 |
 | `PCPA04I.DAT` | PC1004 | `Cliente` | ✅ | 813 |
 | `PCPA103I.DAT` | PC1103 | `MateriaPrimaPeca` | ✅ | 2.892 |
+| `PCPA05I.DAT` | PC1005 | `Fornecedor` | ✅ | 246 |
+| — | PC1041 (novo) | `RequisicaoMaterial` | — | gerada na emissão da OP no sistema novo |
 | — | — | `MigracaoLog` | ✅ | controle interno |
 
-### Ainda pendente (não é buraco de dados mestres)
+### Histórico completo do legado (desde 22/12/2026)
+
+Além das tabelas acima:
+
+- **`LegadoRegistro`** — todos os registros de **todos os 77 arquivos** do PCP com dados, decodificados pelo FD COBOL,
+  em JSON (`arquivo`, `chave`, `situacao`, `dados`). Situação: `ATIVO` (610.376), `SOBRESCRITO` (61.537 — cópias antigas,
+  ex.: pedidos com número reaproveitado) e `ORFAO` (58.723 — complementos de OPs apagadas). Tela: `/legado`.
+- **49 tabelas tipadas**, uma por arquivo que não tinha tabela (requisições, entradas de MP, fornecedores, almoxarifado de
+  ferramentas, financeiro/fiscal…), geradas do FD por `npm run gerar:modelos-legado` — não editar à mão no `schema.prisma`.
+- **+81 colunas** em tabelas existentes (MP +18, cadastros +63) com os campos do legado que não tinham lugar.
+
+Arquivos citados pelos programas e não carregados (vazios, temporários ou inexistentes na cópia): doc 21 §6.
+
+### Ainda pendente
 
 | Item | Status |
 |------|--------|
-| **B8** — conferência manual totais/amostra vs COBOL | ⬜ |
-| Aceite funcional FANANDRI (Fases 1–5) | ⬜ |
-| CI/CD GitHub (C5) | ⬜ |
-| API/telas para Cliente, Ferramenta, Pedido, NRMP | ⬜ (dados migrados; UI futura) |
+| **B8** — conferência visual totais/amostra no COBOL | ⬜ decisão 0.3 do doc 24 (parte técnica ✅) |
+| Telas de manutenção para Processo, Desenho do cliente, Ferramenta, NRMP | ⬜ hoje só consulta ou histórico — Etapa 2 do doc 24 |
+| Cliente, Fornecedor, Pedido de compra, Requisição, Entrada de MP | ✅ telas de consulta (22/12/2026) |
 
 ### Gaps encontrados fora deste mapa (auditoria 12/08/2026)
 
-`ABERTO.DAT`/`CONT_OP5.DAT` (controle de OP aberta) e `PCPA23I.DAT`
-(pedido de venda) existem no legado mas **não** têm script `migrar:*` nem
-model Prisma — não estavam mapeados nem como migrados, nem como fora de
-escopo. `PCPA103I.DAT` (PRIMA-PECA) era o terceiro gap, migrado em
-12/08/2026 (ver linha na tabela acima). Detalhes, layout COBOL confirmado
-e plano de importação em
-[`19-auditoria-completude-op.md`](./19-auditoria-completude-op.md).
+- `ABERTO.DAT`/`CONT_OP5.DAT` (controle de OP aberta): cache derivado da OP — não migrar (G2, doc 19). Mesmo assim estão no `LegadoRegistro`.
+- `PCPA23I.DAT` (pedido de venda, 5 registros de 1998–2000) e auxiliares: no `LegadoRegistro`, sem tabela própria (G3 — decisão 0.4 do doc 24).
+- `PCPA103I.DAT` (PRIMA-PECA): migrado em 12/08/2026 (`MateriaPrimaPeca`).
 
 ---
 

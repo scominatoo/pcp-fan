@@ -26,6 +26,8 @@ export type ProcessoDetalhe = {
   producaoHr: number | null;
   materiasPrimas: unknown;
   materiasPrimasComplemento: unknown;
+  /** MPs do PCPA70I + PCPA70C, com a descrição do cadastro. */
+  itensMp: ProcessoMp[];
   produto: {
     id: number;
     descricao: string;
@@ -49,7 +51,38 @@ export type ProcessoDetalhe = {
     pecas: number | null;
     equipamentoEscolhido: number | null;
     equipamentosTab: unknown;
+    ferramenta: (ProcessoFerramenta & { descricao: string | null }) | null;
+    /** Grupos de equipamento (PCPA65I), na ordem do roteiro. */
+    equipamentos: Array<{ codigo: number; descricao: string | null }>;
+    secaoDescricao: string | null;
   }>;
+};
+
+export type ProcessoMp = {
+  classeLetra: string;
+  classeNumero: number;
+  itemCodigo: number;
+  peso: number | null;
+  descricao?: string | null;
+};
+
+export type ProcessoFerramenta = { fabrica: string; numero: string; matricula: number };
+
+export type ProcessoPayload = {
+  materiasPrimas: ProcessoMp[];
+  operacoes: Array<{
+    id?: number;
+    descricao: string;
+    observacao1?: string | null;
+    ferramenta?: ProcessoFerramenta | null;
+    equipamentos: number[];
+  }>;
+};
+
+export type FerramentaBusca = ProcessoFerramenta & {
+  descricao: string | null;
+  /** Grupos de equipamento em que a ferramenta trabalha (o 1º do roteiro precisa estar aqui). */
+  equipamentos: number[];
 };
 
 export function listarProcessos(params: {
@@ -69,4 +102,34 @@ export function listarProcessos(params: {
 
 export function obterProcesso(id: number) {
   return apiFetch<ProcessoDetalhe>(`/api/processos/${id}`);
+}
+
+export function criarProcesso(data: ProcessoPayload & { desenho: string }) {
+  return apiFetch<ProcessoDetalhe>('/api/processos', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export function atualizarProcesso(id: number, data: ProcessoPayload) {
+  return apiFetch<ProcessoDetalhe>(`/api/processos/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  });
+}
+
+export function excluirProcesso(id: number) {
+  return apiFetch<{ ok: true }>(`/api/processos/${id}`, { method: 'DELETE' });
+}
+
+export function opcoesProcesso() {
+  return apiFetch<{ gruposEquipamento: Array<{ codigo: number; descricao: string | null }> }>(
+    '/api/processos/opcoes',
+  );
+}
+
+export function buscarFerramentas(search: string) {
+  return apiFetch<FerramentaBusca[]>(
+    `/api/processos/ferramentas?search=${encodeURIComponent(search)}`,
+  );
 }

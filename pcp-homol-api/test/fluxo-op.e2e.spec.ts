@@ -55,6 +55,13 @@ beforeAll(async () => {
   await prisma.materiaPrima.create({
     data: { classeLetra: 'A', classeNumero: 1, itemCodigo: 1, descricao: 'CHAPA TESTE', quantidade: 100 },
   });
+  // PC1028 só abre OP de desenho com amostra aprovada (D-AMOSTRA)
+  await prisma.desenhoCliente.createMany({
+    data: [
+      { desenhoCliente: 'TESTE-001', amostra: 'PPAP' },
+      { desenhoCliente: 'TESTE-002', amostra: 'PPAP' },
+    ],
+  });
 
   const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
   app = mod.createNestApplication();
@@ -74,6 +81,13 @@ afterAll(async () => {
 });
 
 const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
+
+/** O login tem limite de 5 por minuto (throttler): reaproveita o token do leitor. */
+let tokenLeitor: string | undefined;
+async function loginLeitor() {
+  tokenLeitor ??= (await login('leitor', 'Leitor#Teste1')).body.accessToken;
+  return tokenLeitor!;
+}
 
 describe('autenticação', () => {
   it('rota protegida sem token → 401', async () => {
@@ -204,6 +218,147 @@ describe('ordem de produção', () => {
       .send({ numeroOperacao: 2, qtdeSaida: 1 });
     expect(depois.status).toBe(400);
     expect((await http.get(`/api/ordens-producao/${opId}/emissao`).set(auth(tokenAdmin))).status).toBe(400);
+  });
+});
+
+describe('alterar e excluir OP (PC1028)', () => {
+  const criarOp = async (quantidade = 100) => {
+    const res = await http
+      .post('/api/ordens-producao')
+      .set(auth(tokenAdmin))
+      .send({ produtoCodigo: 'TESTE-001', quantidade });
+    expect(res.status).toBe(201);
+    return res.body.id as number;
+  };
+
+  beforeAll(async () => {
+    // 2º roteiro, sem Produto cadastrado (comum no legado): 3 operações
+    await prisma.processoProdutivo.create({
+      data: {
+        produtoCodigo: 'TESTE-002',
+        operacoes: { create: [{ numeroOperacao: 1 }, { numeroOperacao: 2 }, { numeroOperacao: 3 }] },
+      },
+    });
+  });
+
+  it('altera quantidade, tipo e cliente', async () => {
+    const id = await criarOp();
+    const res = await http
+      .patch(`/api/ordens-producao/${id}`)
+      .set(auth(tokenAdmin))
+      .send({ quantidade: 250, tipo: 'PIL', clienteNome: 'CLIENTE NOVO' });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ quantidade: 250, tipo: 'PIL', clienteNome: 'CLIENTE NOVO' });
+  });
+
+  it('troca o desenho: usa o roteiro do novo desenho e descarta as requisições já numeradas', async () => {
+    const id = await criarOp();
+    await prisma.requisicaoMaterial.create({
+      data: { numero: 90001, ano: 26, itemOrdem: 1, ordemProducaoId: id, classeLetra: 'A', classeNumero: 1, itemCodigo: 1 },
+    });
+    const res = await http
+      .patch(`/api/ordens-producao/${id}`)
+      .set(auth(tokenAdmin))
+      .send({ produtoCodigo: 'TESTE-002' });
+    expect(res.status).toBe(200);
+    expect(res.body.produtoCodigo).toBe('TESTE-002');
+    expect(res.body.operacoes.map((o: { numeroOperacao: number }) => o.numeroOperacao)).toEqual([1, 2, 3]);
+    expect(await prisma.requisicaoMaterial.count({ where: { ordemProducaoId: id } })).toBe(0);
+  });
+
+  it('recusa troca para desenho sem roteiro', async () => {
+    const id = await criarOp();
+    const res = await http
+      .patch(`/api/ordens-producao/${id}`)
+      .set(auth(tokenAdmin))
+      .send({ produtoCodigo: 'NAO-EXISTE' });
+    expect(res.status).toBe(400);
+  });
+
+  it('OP com baixa não pode trocar de desenho nem ser excluída', async () => {
+    const id = await criarOp();
+    const baixa = await http
+      .post(`/api/ordens-producao/${id}/baixas/operacao`)
+      .set(auth(tokenAdmin))
+      .send({ numeroOperacao: 1, qtdeSaida: 10 });
+    expect(baixa.status).toBe(201);
+
+    const troca = await http
+      .patch(`/api/ordens-producao/${id}`)
+      .set(auth(tokenAdmin))
+      .send({ produtoCodigo: 'TESTE-002' });
+    expect(troca.status).toBe(400);
+    expect((await http.delete(`/api/ordens-producao/${id}`).set(auth(tokenAdmin))).status).toBe(400);
+    expect(await prisma.ordemProducao.count({ where: { id } })).toBe(1);
+  });
+
+  it('OP com baixa de MP não pode ser excluída (o estoque já foi debitado)', async () => {
+    const id = await criarOp();
+    const mp = await prisma.materiaPrima.findFirstOrThrow();
+    await prisma.materiaPrima.update({ where: { id: mp.id }, data: { quantidade: 50 } });
+    const baixa = await http
+      .post(`/api/ordens-producao/${id}/baixas-mp`)
+      .set(auth(tokenAdmin))
+      .send({ materiaPrimaId: mp.id, quantidade: 5 });
+    expect(baixa.status).toBe(201);
+    expect((await http.delete(`/api/ordens-producao/${id}`).set(auth(tokenAdmin))).status).toBe(400);
+  });
+
+  it('exclui OP sem baixas', async () => {
+    const id = await criarOp();
+    const res = await http.delete(`/api/ordens-producao/${id}`).set(auth(tokenAdmin));
+    expect(res.status).toBe(200);
+    expect(await prisma.ordemProducao.count({ where: { id } })).toBe(0);
+  });
+
+  it('sem permissão de editar/excluir → 403', async () => {
+    const id = await criarOp();
+    const { body } = await login('leitor', 'Leitor#Teste1');
+    const t = body.accessToken;
+    expect((await http.patch(`/api/ordens-producao/${id}`).set(auth(t)).send({ quantidade: 1 })).status).toBe(403);
+    expect((await http.delete(`/api/ordens-producao/${id}`).set(auth(t))).status).toBe(403);
+  });
+});
+
+describe('excluir produto e matéria-prima em uso', () => {
+  beforeAll(async () => {
+    await prisma.produtoGrupo.create({ data: { codigo: 901, descricao: 'GRUPO TESTE' } });
+    await prisma.produtoClassificacao.create({ data: { codigo: 91, descricao: 'CLASSE TESTE' } });
+  });
+
+  const criarProduto = (itemCodigo: number, desenhoCliente: string) =>
+    prisma.produto.create({
+      data: { grupoCodigo: 901, classificacaoCodigo: 91, itemCodigo, descricao: 'PECA TESTE', desenhoCliente },
+    });
+
+  it('recusa excluir produto usado por OP e mantém o vínculo', async () => {
+    const produto = await criarProduto(1, 'TESTE-001');
+    const op = await http
+      .post('/api/ordens-producao')
+      .set(auth(tokenAdmin))
+      .send({ produtoCodigo: 'TESTE-001', quantidade: 10 });
+    expect(op.status).toBe(201);
+    const res = await http.delete(`/api/produtos/${produto.id}`).set(auth(tokenAdmin));
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/ordens de produção/);
+    expect((await prisma.ordemProducao.findUniqueOrThrow({ where: { id: op.body.id } })).produtoId).toBe(produto.id);
+  });
+
+  it('exclui produto sem uso', async () => {
+    const produto = await criarProduto(2, 'SEM-USO');
+    expect((await http.delete(`/api/produtos/${produto.id}`).set(auth(tokenAdmin))).status).toBe(200);
+  });
+
+  it('recusa excluir MP com baixa e exclui MP sem uso', async () => {
+    const usada = await prisma.materiaPrima.findFirstOrThrow({ where: { itemCodigo: 1 } });
+    const res = await http.delete(`/api/materia-prima/${usada.id}`).set(auth(tokenAdmin));
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/baixas/);
+
+    const livre = await prisma.materiaPrima.create({
+      data: { classeLetra: 'Z', classeNumero: 9, itemCodigo: 9, descricao: 'SEM USO' },
+    });
+    expect((await http.delete(`/api/materia-prima/${livre.id}`).set(auth(tokenAdmin))).status).toBe(200);
   });
 });
 
@@ -341,5 +496,447 @@ describe('consultas de apoio (requisições, entradas de MP, desenhos)', () => {
   it('desenhos do cliente: busca pela amostra', async () => {
     const res = await http.get('/api/desenhos-cliente?search=070/10').set(auth(tokenAdmin));
     expect(res.body.data.map((d: { desenhoCliente: string }) => d.desenhoCliente)).toEqual(['1112.C']);
+  });
+});
+
+describe('cadastro de processo (PC1070)', () => {
+  let processoId: number;
+  const ferramenta = { fabrica: 'F', numero: 'FT-1', matricula: 1 };
+  const base = () => ({
+    desenho: 'PROC-T1',
+    materiasPrimas: [{ classeLetra: 'A', classeNumero: 1, itemCodigo: 1, peso: 0.0125 }],
+    operacoes: [
+      { descricao: 'Estampar', observacao1: 'Conferir rebarba', ferramenta, equipamentos: [11, 12] },
+      { descricao: 'Embalar', equipamentos: [] },
+    ],
+  });
+  const criar = (body: object) => http.post('/api/processos').set(auth(tokenAdmin)).send(body);
+
+  beforeAll(async () => {
+    await prisma.desenhoCliente.createMany({
+      data: [{ desenhoCliente: 'PROC-T1', amostra: 'OK' }, { desenhoCliente: 'PROC-T2' }, { desenhoCliente: 'PROC-T3' }],
+    });
+    await prisma.produto.create({
+      data: { grupoCodigo: 901, classificacaoCodigo: 91, itemCodigo: 50, descricao: 'PECA PROC', desenhoCliente: 'PROC-T1' },
+    });
+    await prisma.materiaPrima.create({ data: { classeLetra: 'B', classeNumero: 2, itemCodigo: 2, descricao: 'ARAME' } });
+    await prisma.equipamentoGrupo.createMany({
+      data: [11, 12, 13].map((c) => ({ eqptoCodigo: c, eqptoDescricao: `GRUPO ${c}` })),
+    });
+    await prisma.secao.createMany({
+      data: [
+        { codigo: 50, descricao: 'ESTAMPARIA', maquinas: [{ grupoMaq: '11' }, { grupoMaq: '12' }] },
+        { codigo: 60, descricao: 'MONTAGEM', maquinas: [{ grupoMaq: '13' }] },
+      ],
+    });
+    await prisma.ferramenta.create({
+      data: { ...ferramenta, descricao: 'ESTAMPO', relacionamentos: [{ equipamentoGrupo: 11 }, { equipamentoGrupo: 13 }] },
+    });
+  });
+
+  it('cria processo: seção vem dos equipamentos e a relação peça × MP é gravada', async () => {
+    const res = await criar(base());
+    expect(res.status).toBe(201);
+    processoId = res.body.id;
+    expect(res.body.qtdeOp).toBe(2);
+    expect(res.body.produto?.desenhoCliente).toBe('PROC-T1');
+    const [op1, op2] = res.body.operacoes;
+    expect(op1.secaoCodigo).toBe(50);
+    expect(op1.ferramenta).toMatchObject({ ...ferramenta, descricao: 'ESTAMPO' });
+    expect(op1.equipamentos.map((e: { codigo: number }) => e.codigo)).toEqual([11, 12]);
+    expect(op1.equipamentosTab).toHaveLength(15);
+    expect(op2.secaoCodigo).toBeNull();
+    expect(res.body.itensMp).toEqual([
+      expect.objectContaining({ classeLetra: 'A', itemCodigo: 1, peso: 0.0125, descricao: 'CHAPA TESTE' }),
+    ]);
+    expect(await prisma.materiaPrimaPeca.count({ where: { produtoCodigo: 'PROC-T1' } })).toBe(1);
+  });
+
+  it.each([
+    ['desenho não cadastrado', { desenho: 'NAO-EXISTE' }, 400, /não cadastrado/],
+    ['processo já existe', { desenho: 'PROC-T1' }, 409, /Já existe/],
+    ['MP inexistente', { desenho: 'PROC-T2', materiasPrimas: [{ classeLetra: 'Q', classeNumero: 9, itemCodigo: 9 }] }, 400, /MP Q0900009/],
+    [
+      'ferramenta inexistente',
+      { desenho: 'PROC-T2', operacoes: [{ descricao: 'X', ferramenta: { ...ferramenta, matricula: 9 }, equipamentos: [11] }] },
+      400,
+      /ferramenta F FT-1 9 não cadastrada/,
+    ],
+    [
+      '1º equipamento fora da ferramenta',
+      { desenho: 'PROC-T2', operacoes: [{ descricao: 'X', ferramenta, equipamentos: [12] }] },
+      400,
+      /grupo 12 não está entre os equipamentos da ferramenta/,
+    ],
+    [
+      'equipamentos de seções diferentes',
+      { desenho: 'PROC-T2', operacoes: [{ descricao: 'X', ferramenta, equipamentos: [11, 13] }] },
+      400,
+      /grupo 13 não pertence à seção 50/,
+    ],
+    [
+      'equipamento sem ferramenta',
+      { desenho: 'PROC-T2', operacoes: [{ descricao: 'X', equipamentos: [11] }] },
+      400,
+      /informe a ferramenta/,
+    ],
+  ])('recusa: %s', async (_nome, override, status, msg) => {
+    const res = await criar({ ...base(), ...override });
+    expect(res.status).toBe(status);
+    expect(String(res.body.message)).toMatch(msg);
+  });
+
+  it('altera: insere operação no meio, renumera e preserva o equipamento padrão de quem não mudou', async () => {
+    const atual = await prisma.processoOperacao.findMany({ where: { processoId }, orderBy: { numeroOperacao: 'asc' } });
+    await prisma.processoOperacao.update({ where: { id: atual[0].id }, data: { equipamentoEscolhido: 2 } });
+
+    const res = await http
+      .patch(`/api/processos/${processoId}`)
+      .set(auth(tokenAdmin))
+      .send({
+        materiasPrimas: [...base().materiasPrimas, { classeLetra: 'B', classeNumero: 2, itemCodigo: 2, peso: 0.5 }],
+        operacoes: [
+          { id: atual[0].id, ...base().operacoes[0] },
+          { descricao: 'Rebarbar', ferramenta, equipamentos: [13] },
+          { id: atual[1].id, ...base().operacoes[1] },
+        ],
+      });
+    expect(res.status).toBe(200);
+    expect(res.body.qtdeOp).toBe(3);
+    expect(res.body.operacoes.map((o: { numeroOperacao: number; descricao: string }) => [o.numeroOperacao, o.descricao])).toEqual([
+      [1, 'Estampar'],
+      [2, 'Rebarbar'],
+      [3, 'Embalar'],
+    ]);
+    expect(res.body.operacoes[0].equipamentoEscolhido).toBe(2);
+    expect(res.body.operacoes[1].secaoCodigo).toBe(60);
+    expect(await prisma.materiaPrimaPeca.count({ where: { produtoCodigo: 'PROC-T1' } })).toBe(2);
+  });
+
+  it('operação migrada fora das regras pode ser mantida, mas não alterada sem corrigir', async () => {
+    const legado = await prisma.processoProdutivo.create({
+      data: {
+        produtoCodigo: 'PROC-T3',
+        operacoes: {
+          create: [
+            {
+              numeroOperacao: 1,
+              descricao: 'Legado',
+              secaoCodigo: 77,
+              equipamentosTab: [{ equipamentoGrupo: 99, equipamentoCodigo: 0, ferramentaFabrica: 'X', ferramentaNumero: 'SUMIU', ferramentaMatricula: null }],
+            },
+          ],
+        },
+      },
+      include: { operacoes: true },
+    });
+    const opId = legado.operacoes[0].id;
+    const igual = { id: opId, descricao: 'Legado', ferramenta: { fabrica: 'X', numero: 'SUMIU', matricula: 0 }, equipamentos: [99] };
+    const ok = await http
+      .patch(`/api/processos/${legado.id}`)
+      .set(auth(tokenAdmin))
+      .send({ materiasPrimas: [], operacoes: [igual, { descricao: 'Nova', equipamentos: [] }] });
+    expect(ok.status).toBe(200);
+    expect(ok.body.operacoes[0].secaoCodigo).toBe(77);
+
+    const mudou = await http
+      .patch(`/api/processos/${legado.id}`)
+      .set(auth(tokenAdmin))
+      .send({ materiasPrimas: [], operacoes: [{ ...igual, descricao: 'Legado alterado' }] });
+    expect(mudou.status).toBe(400);
+  });
+
+  it('OP já aberta mantém o roteiro copiado quando o processo muda', async () => {
+    const op = await http.post('/api/ordens-producao').set(auth(tokenAdmin)).send({ produtoCodigo: 'PROC-T1', quantidade: 5 });
+    expect(op.status).toBe(201);
+    const res = await http
+      .patch(`/api/processos/${processoId}`)
+      .set(auth(tokenAdmin))
+      .send({ materiasPrimas: [], operacoes: [{ descricao: 'Única', equipamentos: [] }] });
+    expect(res.status).toBe(200);
+    expect(await prisma.ordemProducaoOperacao.count({ where: { ordemProducaoId: op.body.id } })).toBe(3);
+  });
+
+  it('exclui o processo inteiro; leitor não cria, altera nem exclui', async () => {
+    const t = await loginLeitor();
+    expect((await http.post('/api/processos').set(auth(t)).send(base())).status).toBe(403);
+    expect((await http.patch(`/api/processos/${processoId}`).set(auth(t)).send(base())).status).toBe(403);
+    expect((await http.delete(`/api/processos/${processoId}`).set(auth(t))).status).toBe(403);
+
+    expect((await http.delete(`/api/processos/${processoId}`).set(auth(tokenAdmin))).status).toBe(200);
+    expect(await prisma.processoOperacao.count({ where: { processoId } })).toBe(0);
+    expect((await http.get(`/api/processos/${processoId}`).set(auth(tokenAdmin))).status).toBe(404);
+  });
+});
+
+describe('desenho do cliente (PC1106) e amostra aprovada na OP', () => {
+  const criar = (body: object, token = tokenAdmin) =>
+    http.post('/api/desenhos-cliente').set(auth(token)).send(body);
+  let desenhoId: number;
+
+  beforeAll(async () => {
+    await prisma.processoProdutivo.create({
+      data: { produtoCodigo: 'DES-T1', operacoes: { create: [{ numeroOperacao: 1, descricao: 'Única' }] } },
+    });
+  });
+
+  it('cria desenho com estoque, datas e amostra; recusa duplicado', async () => {
+    const res = await criar({
+      desenhoCliente: ' DES-T1 ',
+      descricao: 'SUPORTE',
+      unidade: 'pc',
+      qtdeEstoque: -12.5,
+      qtdeMinEstoque: 10,
+      dataUltimaEntrada: '2026-03-17',
+    });
+    expect(res.status).toBe(201);
+    desenhoId = res.body.id;
+    expect(res.body).toMatchObject({ desenhoCliente: 'DES-T1', unidade: 'PC', qtdeEstoque: '-12.5', amostra: null });
+    expect(res.body.dataUltimaEntrada).toMatch(/^2026-03-17/);
+    expect(res.body.processoId).toEqual(expect.any(Number));
+    expect((await criar({ desenhoCliente: 'des-t1' })).status).toBe(409);
+  });
+
+  it('sem amostra aprovada não abre OP; depois de aprovar, abre', async () => {
+    const semAmostra = await http.post('/api/ordens-producao').set(auth(tokenAdmin)).send({ produtoCodigo: 'DES-T1', quantidade: 1 });
+    expect(semAmostra.status).toBe(400);
+    expect(semAmostra.body.message).toMatch(/Amostra não aprovada/);
+    expect((await http.get('/api/ordens-producao/preparar-criacao?produtoCodigo=DES-T1').set(auth(tokenAdmin))).status).toBe(400);
+
+    const alt = await http
+      .patch(`/api/desenhos-cliente/${desenhoId}`)
+      .set(auth(tokenAdmin))
+      .send({ amostra: 'PPAP', dataAmostra: '2026-12-01' });
+    expect(alt.status).toBe(200);
+    expect(alt.body.descricao).toBe('SUPORTE');
+    const op = await http.post('/api/ordens-producao').set(auth(tokenAdmin)).send({ produtoCodigo: 'DES-T1', quantidade: 1 });
+    expect(op.status).toBe(201);
+  });
+
+  it('desenho sem cadastro não abre OP', async () => {
+    await prisma.processoProdutivo.create({
+      data: { produtoCodigo: 'DES-SEM', operacoes: { create: [{ numeroOperacao: 1 }] } },
+    });
+    const res = await http.post('/api/ordens-producao').set(auth(tokenAdmin)).send({ produtoCodigo: 'DES-SEM', quantidade: 1 });
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/não cadastrado em Desenhos do cliente/);
+  });
+
+  it('recusa excluir desenho com processo/OP e exclui desenho sem uso; leitor não altera', async () => {
+    const res = await http.delete(`/api/desenhos-cliente/${desenhoId}`).set(auth(tokenAdmin));
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/processo produtivo, 1 ordens de produção/);
+
+    const livre = await criar({ desenhoCliente: 'DES-LIVRE' });
+    expect((await http.patch(`/api/desenhos-cliente/${livre.body.id}`).set(auth(await loginLeitor())).send({ amostra: 'X' })).status).toBe(403);
+    expect((await http.delete(`/api/desenhos-cliente/${livre.body.id}`).set(auth(tokenAdmin))).status).toBe(200);
+  });
+});
+
+describe('ferramentas (PC1129 / PC1130)', () => {
+  let id: number;
+  const criar = (body: object) => http.post('/api/ferramentas').set(auth(tokenAdmin)).send(body);
+
+  it('cria ferramenta com MPs e equipamentos cadastrados; recusa chave repetida', async () => {
+    const res = await criar({
+      fabrica: 'd',
+      numero: ' DISP-9 ',
+      matricula: 3,
+      cavidade: 2,
+      descricao: 'DISPOSITIVO',
+      limiteAfiacao: 50000,
+      materiasPrimas: [{ classeLetra: 'b', classeNumero: 2, itemCodigo: 2 }],
+      equipamentos: [11, 12],
+    });
+    expect(res.status).toBe(201);
+    id = res.body.id;
+    expect(res.body).toMatchObject({ fabrica: 'D', numero: 'DISP-9', matricula: 3, cavidade: 2, gruposEquipamento: [11, 12] });
+    expect(res.body.materiasPrimas).toEqual([expect.objectContaining({ codigo: 'B0200002', descricao: 'ARAME' })]);
+    expect(res.body.equipamentos[0]).toEqual({ codigo: 11, descricao: 'GRUPO 11' });
+    expect((await criar({ fabrica: 'D', numero: 'DISP-9', matricula: 3 })).status).toBe(409);
+  });
+
+  it.each([
+    ['MP inexistente', { materiasPrimas: [{ classeLetra: 'Q', classeNumero: 9, itemCodigo: 9 }] }, /MP Q0900009 não cadastrada/],
+    ['MP repetida', { materiasPrimas: [{ classeLetra: 'B', classeNumero: 2, itemCodigo: 2 }, { classeLetra: 'B', classeNumero: 2, itemCodigo: 2 }] }, /repetida/],
+    ['grupo inexistente', { equipamentos: [11, 77] }, /grupo de equipamento 77 não cadastrado/i],
+    ['grupo repetido', { equipamentos: [11, 11] }, /repetido/],
+  ])('recusa: %s', async (_n, body, msg) => {
+    const res = await http.patch(`/api/ferramentas/${id}`).set(auth(tokenAdmin)).send(body);
+    expect(res.status).toBe(400);
+    expect(String(res.body.message)).toMatch(msg);
+  });
+
+  it('altera dados e equipamentos; a lista filtra por fábrica', async () => {
+    const res = await http
+      .patch(`/api/ferramentas/${id}`)
+      .set(auth(tokenAdmin))
+      .send({ descricao: 'DISPOSITIVO NOVO', equipamentos: [13], materiasPrimas: [] });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ descricao: 'DISPOSITIVO NOVO', gruposEquipamento: [13], materiasPrimas: [], limiteAfiacao: 50000 });
+
+    const lista = await http.get('/api/ferramentas?fabrica=D').set(auth(tokenAdmin));
+    expect(lista.status).toBe(200);
+    expect(lista.body.data.map((f: { numero: string }) => f.numero)).toEqual(['DISP-9']);
+    expect(lista.body.fabricas).toEqual(expect.arrayContaining([{ fabrica: 'D', total: 1 }, { fabrica: 'F', total: 1 }]));
+  });
+
+  it('recusa excluir ferramenta usada em processo; exclui a sem uso; leitor não cria', async () => {
+    await prisma.processoProdutivo.create({
+      data: {
+        produtoCodigo: 'FER-T1',
+        operacoes: {
+          create: [{ numeroOperacao: 1, equipamentosTab: [{ equipamentoGrupo: 13, ferramentaFabrica: 'D', ferramentaNumero: 'DISP-9', ferramentaMatricula: 3 }] }],
+        },
+      },
+    });
+    const usada = await http.delete(`/api/ferramentas/${id}`).set(auth(tokenAdmin));
+    expect(usada.status).toBe(400);
+    expect(usada.body.message).toMatch(/1 processos/);
+    const det = await http.get(`/api/ferramentas/${id}`).set(auth(tokenAdmin));
+    expect(det.body.processos).toEqual([expect.objectContaining({ produtoCodigo: 'FER-T1', numeroOperacao: 1 })]);
+
+    const livre = await criar({ fabrica: 'S', numero: 'LIVRE', matricula: 0 });
+    expect((await http.delete(`/api/ferramentas/${livre.body.id}`).set(auth(tokenAdmin))).status).toBe(200);
+
+    expect((await http.post('/api/ferramentas').set(auth(await loginLeitor())).send({ fabrica: 'S', numero: 'X', matricula: 0 })).status).toBe(403);
+  });
+});
+
+describe('peças × MP (PC1103)', () => {
+  it('inclui, consulta (pelo desenho e pela MP) e exclui vínculo; recusa MP inexistente', async () => {
+    const desenho = await prisma.desenhoCliente.create({ data: { desenhoCliente: 'PECA-T1', amostra: 'OK' } });
+    const url = `/api/desenhos-cliente/${desenho.id}/materias-primas`;
+    const inc = await http.post(url).set(auth(tokenAdmin)).send({ classeLetra: 'b', classeNumero: 2, itemCodigo: 2 });
+    expect(inc.status).toBe(201);
+    expect(inc.body).toEqual([expect.objectContaining({ codigo: 'B0200002', descricao: 'ARAME' })]);
+    // repetir não duplica
+    expect((await http.post(url).set(auth(tokenAdmin)).send({ classeLetra: 'B', classeNumero: 2, itemCodigo: 2 })).body).toHaveLength(1);
+
+    const ruim = await http.post(url).set(auth(tokenAdmin)).send({ classeLetra: 'Q', classeNumero: 9, itemCodigo: 9 });
+    expect(ruim.status).toBe(400);
+
+    const mp = await prisma.materiaPrima.findFirstOrThrow({ where: { classeLetra: 'B', itemCodigo: 2 } });
+    const reverso = await http.get(`/api/materia-prima/${mp.id}/pecas`).set(auth(tokenAdmin));
+    expect(reverso.body).toEqual(expect.arrayContaining([{ desenho: 'PECA-T1', desenhoId: desenho.id, descricao: null }]));
+
+    expect((await http.post(url).set(auth(await loginLeitor())).send({ classeLetra: 'A', classeNumero: 1, itemCodigo: 1 })).status).toBe(403);
+
+    const del = await http.delete(`${url}/${inc.body[0].id}`).set(auth(tokenAdmin));
+    expect(del.status).toBe(200);
+    expect(del.body).toEqual([]);
+    expect((await http.delete(`${url}/${inc.body[0].id}`).set(auth(tokenAdmin))).status).toBe(404);
+  });
+});
+
+describe('equipamentos, grupos e seções (PC1064 / PC1065 / PC1069)', () => {
+  it('grupo: cria, recusa repetido, altera descrição; recusa excluir em uso', async () => {
+    const criar = await http.post('/api/equipamentos/grupos').set(auth(tokenAdmin)).send({ codigo: 21, descricao: ' PRENSAS ' });
+    expect(criar.status).toBe(201);
+    expect(criar.body).toEqual({ eqptoCodigo: 21, eqptoDescricao: 'PRENSAS' });
+    expect((await http.post('/api/equipamentos/grupos').set(auth(tokenAdmin)).send({ codigo: 21 })).status).toBe(409);
+    const alt = await http.patch('/api/equipamentos/grupos/21').set(auth(tokenAdmin)).send({ descricao: 'PRENSAS EXC.' });
+    expect(alt.body.eqptoDescricao).toBe('PRENSAS EXC.');
+    // grupo 11 é usado por seção, ferramenta e processo nos testes anteriores
+    const emUso = await http.delete('/api/equipamentos/grupos/11').set(auth(tokenAdmin));
+    expect(emUso.status).toBe(400);
+    expect(emUso.body.message).toMatch(/seção/);
+    expect((await http.delete('/api/equipamentos/grupos/77').set(auth(tokenAdmin))).status).toBe(404);
+  });
+
+  it('equipamento: exige grupo, calcula custo/min e /s, grava horário no formato do legado', async () => {
+    const semGrupo = await http.post('/api/equipamentos').set(auth(tokenAdmin)).send({ grupoCodigo: 88, codigo: 1 });
+    expect(semGrupo.status).toBe(400);
+    const res = await http
+      .post('/api/equipamentos')
+      .set(auth(tokenAdmin))
+      .send({
+        grupoCodigo: 21,
+        codigo: 5,
+        descricao: 'PRENSA 60T',
+        ano: 98,
+        quantidade: 1,
+        custoHora: 120,
+        horarioTrabalho: [
+          { dia: 1, entrada: '07:00', saida: '11:30', entrada1: '12:30', saida1: '17:00' },
+          { dia: 6 },
+        ],
+      });
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ custoHora: '120', custoM: '2', custoS: '0.03' });
+    expect(res.body.horarioTrabalho).toEqual([
+      { ocorrencia: 1, hrEnt: '7', hrSai: '11', mnSai: '30', hrEnt1: '12', mnEnt1: '30', hrSai1: '17' },
+    ]);
+    expect((await http.post('/api/equipamentos').set(auth(tokenAdmin)).send({ grupoCodigo: 21, codigo: 5 })).status).toBe(409);
+    const ruim = await http.patch(`/api/equipamentos/${res.body.id}`).set(auth(tokenAdmin)).send({ horarioTrabalho: [{ dia: 1, entrada: '25:00' }] });
+    expect(ruim.status).toBe(400);
+
+    const alt = await http.patch(`/api/equipamentos/${res.body.id}`).set(auth(tokenAdmin)).send({ marca: 'SCHULER', custoHora: null });
+    expect(alt.body).toMatchObject({ marca: 'SCHULER', descricao: 'PRENSA 60T', custoHora: null, custoM: null, custoS: null });
+    expect(alt.body.horarioTrabalho).toHaveLength(1);
+
+    // grupo com equipamento não pode ser excluído
+    expect((await http.delete('/api/equipamentos/grupos/21').set(auth(tokenAdmin))).body.message).toMatch(/1 equipamento/);
+    expect((await http.post('/api/equipamentos').set(auth(await loginLeitor())).send({ grupoCodigo: 21, codigo: 6 })).status).toBe(403);
+    expect((await http.delete(`/api/equipamentos/${res.body.id}`).set(auth(tokenAdmin))).status).toBe(200);
+    expect((await http.delete('/api/equipamentos/grupos/21').set(auth(tokenAdmin))).status).toBe(200);
+  });
+
+  it('seção: valida grupos das máquinas, não muda código, recusa excluir seção com processo', async () => {
+    const ruim = await http.post('/api/secoes').set(auth(tokenAdmin)).send({ codigo: 70, maquinas: [{ grupo: 66, quantidade: 1 }] });
+    expect(ruim.status).toBe(400);
+    expect(ruim.body.message).toMatch(/66 não cadastrado/);
+    const res = await http
+      .post('/api/secoes')
+      .set(auth(tokenAdmin))
+      .send({ codigo: 70, descricao: 'SOLDA', maquinas: [{ grupo: 12, quantidade: 2 }, { grupo: 13, quantidade: 1 }] });
+    expect(res.status).toBe(201);
+    expect(res.body.maquinas).toEqual([
+      { ocorrencia: 1, grupoMaq: '12', qtdeMaq: '2' },
+      { ocorrencia: 2, grupoMaq: '13', qtdeMaq: '1' },
+    ]);
+    expect((await http.post('/api/secoes').set(auth(tokenAdmin)).send({ codigo: 70 })).status).toBe(409);
+    // codigo é ignorado no PATCH (whitelist): os processos guardam a seção pelo código
+    const alt2 = await http.patch(`/api/secoes/${res.body.id}`).set(auth(tokenAdmin)).send({ codigo: 71, responsavel1: 'JOAO', maquinas: [] });
+    expect(alt2.body).toMatchObject({ codigo: 70, responsavel1: 'JOAO', maquinas: null, descricao: 'SOLDA' });
+    expect((await http.delete(`/api/secoes/${res.body.id}`).set(auth(tokenAdmin))).status).toBe(200);
+
+    const estamparia = await prisma.secao.findUniqueOrThrow({ where: { codigo: 50 } });
+    await prisma.processoProdutivo.create({
+      data: { produtoCodigo: 'SEC-T1', operacoes: { create: [{ numeroOperacao: 1, secaoCodigo: 50 }] } },
+    });
+    const emUso = await http.delete(`/api/secoes/${estamparia.id}`).set(auth(tokenAdmin));
+    expect(emUso.status).toBe(400);
+    expect(emUso.body.message).toMatch(/processo/);
+  });
+});
+
+describe('alerta de estoque de MP (PC1028 MOSTRA-PROCESSO)', () => {
+  it('preparar-criacao e baixas-mp trazem as MPs do processo (70I + 70C) com peso e estoque', async () => {
+    await prisma.desenhoCliente.create({ data: { desenhoCliente: 'ALERTA-T1', amostra: 'OK' } });
+    await prisma.materiaPrima.create({ data: { classeLetra: 'C', classeNumero: 3, itemCodigo: 3, descricao: 'BOBINA', unidade: 'KG', quantidade: 12.5 } });
+    await prisma.processoProdutivo.create({
+      data: {
+        produtoCodigo: 'ALERTA-T1',
+        materiasPrimas: [{ classeLetra: 'A', classeNumero: 1, itemCodigo: 1, peso: 0.25 }],
+        materiasPrimasComplemento: [
+          { classeLetra: 'C', classeNumero: 3, itemCodigo: 3, peso: '00050000000' }, // texto cru: 0,5
+          { classeLetra: 'Z', classeNumero: 9, itemCodigo: 9 }, // não cadastrada, sem peso
+        ],
+        operacoes: { create: [{ numeroOperacao: 1 }] },
+      },
+    });
+    const prep = await http.get('/api/ordens-producao/preparar-criacao?produtoCodigo=ALERTA-T1').set(auth(tokenAdmin));
+    expect(prep.status).toBe(200);
+    expect(prep.body.estoqueMp).toEqual([
+      expect.objectContaining({ codigo: 'A0100001', descricao: 'CHAPA TESTE', peso: 0.25, estoque: expect.any(Number) }),
+      expect.objectContaining({ codigo: 'C0300003', unidade: 'KG', peso: 0.5, estoque: 12.5 }),
+      expect.objectContaining({ codigo: 'Z0900009', materiaPrimaId: null, peso: null, estoque: null }),
+    ]);
+
+    const op = await http.post('/api/ordens-producao').set(auth(tokenAdmin)).send({ produtoCodigo: 'ALERTA-T1', quantidade: 40 });
+    expect(op.status).toBe(201);
+    const mp = await http.get(`/api/ordens-producao/${op.body.id}/baixas-mp`).set(auth(tokenAdmin));
+    expect(mp.body.estoqueMp.map((m: { codigo: string }) => m.codigo)).toEqual(['A0100001', 'C0300003', 'Z0900009']);
   });
 });

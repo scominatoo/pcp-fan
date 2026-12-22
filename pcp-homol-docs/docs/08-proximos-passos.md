@@ -4,23 +4,25 @@ Ações na ordem recomendada. Atualize este arquivo conforme for concluindo.
 
 ---
 
-## Onde estamos agora (12/08/2026)
+## Onde estamos agora (22/12/2026)
 
 | Dimensão | Situação |
 |----------|----------|
-| **Fase de homologação** | **Fase 5** (relatórios) concluída no código |
-| **Desenvolvimento Fase 1** | ✅ API + telas produtos e matéria-prima |
-| **Desenvolvimento Fase 2** | ✅ Migração, consulta, criação e emissão de OP |
-| **Desenvolvimento Fase 3a** | ✅ Migração + API + tela de baixas OP |
-| **Homologação técnica Fase 2** | ✅ E5 concluído |
+| **Desenvolvimento Fases 1–5** | ✅ Cadastros, OP (criação, emissão com requisição de MP), baixas, programação, relatórios |
+| **Usuários e permissões** | ✅ Login JWT, menu Usuários com permissões por área (05/11/2026) |
+| **Dados do legado** | ✅ Todos os 77 arquivos do PCP com dados carregados; conferência campo a campo (docs 21 e 22) |
+| **Telas de consulta do legado** | ✅ Clientes, fornecedores, compras, desenhos, equipamentos, seções, histórico `/legado` (22/12/2026) |
+| **Rotinas em uso × novo** | ✅ Levantamento feito (doc 23) — lacunas viram a Etapa 2 do doc 24 |
+| **Homologação técnica** | ✅ Fase 2 (E5); ⬜ Fases 3a, 3b e 5 (F3.7, F3b.7, F5.4) |
 | **Aceite funcional FANANDRI** | ⬜ Pendente (Fases 1–5) |
-| **Próximo bloco de código** | Fase 6 — aceite final |
-| **Desenvolvimento Fase 4** | ✅ Migração + API + telas programação |
-| **Desenvolvimento Fase 3b** | ✅ Migração + API + tela baixa MP |
-| **B8** | ✅ parte técnica; ⬜ falta conferência visual FANANDRI |
-| **Bloco G (auditoria completude OP)** | ✅ G1 e G2; ⬜ G3 (decisão de negócio) |
+| **B8** | ✅ parte técnica; ⬜ conferência visual (decisão 0.3 do doc 24 — o cliente não usa mais o legado) |
+| **Bloco G (auditoria completude OP)** | ✅ G1 e G2; ⬜ G3 (decisão 0.4 do doc 24) |
+| **Produção** | 🔄 Deploy preparado (doc 20); checklist de virada pendente |
+| **Legado** | Parado: última OP em 06/07/2026 (doc 23) |
 
-**Pasta do projeto:** todos os repositórios ficam em `/Users/scominato/pcp-homol/` (ver `04-estrutura-projeto.md`).
+**Lista de pendências, em ordem:** [`24-plano-ajustes-pendentes.md`](./24-plano-ajustes-pendentes.md).
+
+**Repositório:** único, `github.com/scominatoo/pcp-fan` (ver `04-estrutura-projeto.md`).
 
 ---
 
@@ -43,26 +45,8 @@ Ações na ordem recomendada. Atualize este arquivo conforme for concluindo.
 | A7 | Backend rodando | http://localhost:3000/api/health → `database: ok` | ✅ |
 | A8 | Frontend rodando | http://localhost:5173 | ✅ |
 
-### Comandos para subir de novo (dia a dia)
-
-```bash
-# 1. Docker (se não estiver aberto)
-open -a Docker
-
-# 2. Banco
-export PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"
-cd /Users/scominato/pcp-homol/pcp-homol-api
-docker compose up -d
-
-# 3. API (terminal 1)
-cd /Users/scominato/pcp-homol/pcp-homol-api
-export $(grep -v '^#' .env | xargs)
-npm run start:dev
-
-# 4. Frontend (terminal 2)
-cd /Users/scominato/pcp-homol/pcp-homol-web
-npm run dev
-```
+> Bloco A registra a instalação de julho/2026 (pastas e portas daquela época). Para subir hoje,
+> use `04-estrutura-projeto.md` (API na porta 3000, frontend em 5176).
 
 ---
 
@@ -91,7 +75,7 @@ Arquivos Micro Focus usam **passo físico** maior que o registro lógico do FD C
 | `PCPA18I.DAT` | 130 | 292 | 287 | 1.834 produtos |
 | `PCPA22I.DAT` | 130 | 396 | 391 | 3.298 MPs |
 
-Implementação: `tools/migracao/src/ler-indexed-dat.ts` + `npm run validar:indexed`.
+Implementação: `pcp-homol-migracao/src/ler-indexed-dat.ts` + `npm run validar:indexed` (em 22/12/2026 substituída pela leitura estrutural de `micro-focus.ts` — doc 22).
 
 ### Resultado da migração em 09/07/2026
 
@@ -113,7 +97,7 @@ automatizável neste ambiente).
 
 ---
 
-## Bloco C — Dividir repositórios (decisão: não monorepo)
+## Bloco C — Repositórios (decisão revista em 11/08/2026: repositório único)
 
 | # | Ação | Detalhe | Status |
 |---|------|---------|--------|
@@ -124,8 +108,8 @@ automatizável neste ambiente).
 | C4 | Repo `pcp-homol-docs` separado | `docs/` → `pcp-homol/pcp-homol-docs` | ✅ |
 | C5 | Ajustar CI/CD | `scripts/deploy.sh` ✅; workflow pronto em `scripts/ci/github-actions-ci.yml`, falta ativar no GitHub — ver `20-producao.md` | 🔄 |
 
-> Repositórios locais em `/Users/scominato/pcp-homol/pcp-homol-{api,web,migracao,docs}`.  
-> Pastas legadas do monorepo (`backend/`, `frontend/`, `tools/`, `docs/`) removidas em 10/07/2026.
+> C1–C4 foram feitos em 09/07/2026 como repositórios locais separados. Em 11/08/2026 as quatro pastas
+> voltaram para um repositório só (`pcp-fan`) — ver `11-repositorios-separados.md`. C5 continua valendo.
 
 ---
 
@@ -228,21 +212,15 @@ Detalhes completos, layout COBOL e plano em [`19-auditoria-completude-op.md`](./
 
 ## O que fazer agora (resumo)
 
-1. ~~Subir ambiente (Bloco A)~~ — **feito**
-2. ~~Bloco B (migração cadastros)~~ — **feito** (falta B8: conferência manual COBOL)
-3. ~~Bloco C (repos separados)~~ — **feito** (falta C5: CI/CD)
-4. ~~Bloco E (processo + OP)~~ — **feito** (falta aceite funcional com FANANDRI)
-5. ~~**Bloco B8** — validar totais e amostra de 10 itens com o sistema legado~~ — **parte técnica feita** (12/08/2026); falta conferência visual do usuário-chave FANANDRI
-6. **Bloco D6** — homologação Fase 1 (cadastros) com FANANDRI
-7. ~~**Bloco E5** — homologação técnica Fase 2 (OPs)~~ — **feito**; pendente só aceite funcional com FANANDRI
-8. ~~**E4b** — implementar criação/emissão de OP conforme `12-engenharia-reversa-op.md`~~ — **feito**
-9. ~~**Refino E2** — melhorar calibração `PCPA28E` (mais operações migradas)~~ — **feito** (passo 76)
-10. **Bloco C5** — publicar repos no GitHub + CI/CD
-11. ~~**Bloco F3a** — baixas de OP~~ — **feito**
-12. ~~**Bloco F3b** — baixa de MP~~ — **feito**; falta homologação técnica (F3b.7)
-13. ~~**Bloco F** — relatórios (Fase 5)~~ — **feito**
-14. **Bloco F5.6** — homologação técnica relatórios + aceite FANANDRI
-15. **Fase 6** — aceite final e documentação de usuário
+Desde 22/12/2026 a lista de pendências está em [`24-plano-ajustes-pendentes.md`](./24-plano-ajustes-pendentes.md),
+em ordem: decisões com o cliente → docs → desenvolvimento das lacunas do doc 23 → homologação técnica →
+aceite → produção.
+
+Concluídos: ambiente (A), migração de cadastros (B, menos B8 visual), repositório (C, menos C5), Fase 1 (D1–D5),
+OP (E), baixas (F3, F3b), programação (F4), relatórios (F5), auditoria de OP (G1, G2), migração completa do
+legado e telas de consulta (docs 21–22), levantamento de rotinas em uso (doc 23).
+
+### Calibração INDEXED — OP, baixas, programação e processo (09–10/07/2026)
 
 | Arquivo | Offset | Passo físico | Lógico | Registros | Notas |
 |---------|--------|--------------|--------|-----------|-------|
@@ -297,3 +275,16 @@ Detalhes completos, layout COBOL e plano em [`19-auditoria-completude-op.md`](./
 | 12/08/2026 | **B8 (parte técnica)** — script `verificar-b8.ts`: leitura direta dos `.DAT` vs. PostgreSQL para produtos, MP e OP; contagens e amostra de 10 itens conferindo (>99%, divergência de 2 OPs explicada e documentada) |
 | 12/08/2026 | **Bloco G2** — `ABERTO.DAT`/`CONT_OP5.DAT` decodificados por engenharia reversa (sem `.COB` fonte); conjunto de OPs por produto confirmado idêntico ao PostgreSQL em amostra real — decisão: não migrar (cache derivado) |
 | 12/08/2026 | **Emissão de OP** — `MateriaPrimaPeca` (`PCPA103I`) conectada como fonte complementar do bloco de matérias-primas na impressão, além de `materiasPrimas`/`materiasPrimasComplemento` do processo; confirmado no banco que **42.287 OPs em aberto** tinham os dois campos do processo vazios e agora recebem dados via PRIMA-PECA |
+| 11/08/2026 | **Emissão de OP** — descrição da MP, carimbo de aprovação por operação e **requisição de material** numerada (`RequisicaoMaterial`, paridade `IMPRIME-REQUISICAO`); as quatro pastas `pcp-homol-*` voltam para o repositório único `pcp-fan` |
+| 19–20/08/2026 | Impressão da OP: escala corrigida, MP em uma folha, requisições agrupadas |
+| 05/11/2026 | OPs do backup novo importadas; peso de MP por peça e total na OP; menu **Usuários** com permissões; bloqueio de estoque negativo em baixas simultâneas; preparação de produção (segurança, backup, deploy, testes — doc 20) |
+| 22/12/2026 | **Migração completa do legado** guiada pelos FD COBOL: 77 arquivos em `LegadoRegistro`, 49 tabelas novas, +81 colunas, CP850, registros sobrescritos/órfãos no histórico (docs 21–22) |
+| 22/12/2026 | Telas de consulta: MP/produto completos, clientes, compras (pedidos, requisições, entradas de MP), fornecedores, transportadoras, desenhos, equipamentos, seções, histórico `/legado` |
+| 22/12/2026 | **Rotinas em uso × sistema novo** (doc 23, `npm run rotinas`) e plano de pendências (doc 24); docs revisados (repositório único, portas, status) |
+| 22/12/2026 | Alterar/excluir OP na tela (troca de desenho refaz o roteiro; exclusão bloqueada com baixas) e excluir produto/MP com bloqueio de itens em uso (doc 24, itens 2.2 e 2.7) |
+| 22/12/2026 | Cadastro de processo (PC1070): incluir, alterar roteiro e MPs, excluir, com as validações do legado (doc 24, item 2.3) |
+| 22/12/2026 | Cadastro de desenho do cliente (PC1106) e conferência de amostra aprovada na abertura da OP (doc 24, itens 2.4 e 2.2) |
+| 22/12/2026 | Ferramentas (PC1129 cadastro, PC1130 consulta por fábrica) — doc 24, item 2.5 |
+| 22/12/2026 | Peças × MP (PC1103) na ficha do desenho e da MP — doc 24, item 2.6 |
+| 22/12/2026 | Equipamentos (PC1064), grupos (PC1065) e seções (PC1069): incluir/alterar/excluir na tela — doc 24, item 2.9 |
+| 22/12/2026 | Alerta de estoque de MP na OP (PC1028 `MOSTRA-PROCESSO`) — doc 24, item 2.2 concluído |

@@ -247,13 +247,36 @@ flowchart TD
 
 ### Pendências para paridade total com o legado
 
-| Funcionalidade | Prioridade | Referência COBOL |
-|----------------|------------|------------------|
-| Validação amostra aprovada | Média | `D-AMOSTRA` |
-| Alerta estoque MP (informativo) | Baixa | `MOSTRA-PROCESSO` |
-| Requisição de MP na emissão | Média | `IMPRIME-REQUISICAO` |
-| Alteração só de produto | Baixa | `GRAVA-ALT` |
-| Baixa de OP (flags) | Fase 3 | `ENTRA-BAIXA-OP` + `PCPA71I` |
+| Funcionalidade | Prioridade | Referência COBOL | Status |
+|----------------|------------|------------------|--------|
+| Validação amostra aprovada | Média | `D-AMOSTRA` | ✅ 22/12/2026 |
+| Alerta estoque MP (informativo) | Baixa | `MOSTRA-PROCESSO` | ✅ 22/12/2026 — quadro no formulário e no detalhe da OP aberta (ver abaixo) |
+| Requisição de MP na emissão | Média | `IMPRIME-REQUISICAO` | ✅ 11/08/2026 — `RequisicaoMaterial` numerada, impressa com a OP |
+| Alteração só de produto | Baixa | `GRAVA-ALT` | ✅ 22/12/2026 — troca de desenho na tela "Alterar" (ver abaixo) |
+| Baixa de OP (flags) | Fase 3 | `ENTRA-BAIXA-OP` + `PCPA71I` | ✅ Fase 3a (`POST /ordens-producao/:id/encerrar`) |
+| Alterar/excluir OP pela tela | Média | PC1028 | ✅ 22/12/2026 |
+
+**Alerta de estoque de MP (`MOSTRA-PROCESSO`).** Ao digitar a OP (depois da hora) e ao consultar uma OP não baixada, o
+PC1028 percorre as MPs do processo (PCPA70I e o complemento 70C) e, para cada uma, calcula
+`necessidade = quantidade da OP × peso bruto da MP por peça` (`WQTDE-CONSULTA`, 3 casas). Se passa de `MP-QUANTIDADE`
+(estoque do PCPA22I), mostra "PROCESSAR A REQUISICAO DE COMPRA M.PRIMA! Qtde:" com a diferença; senão, "PROCESSAR A
+BAIXA DA MATERIA PRIMA!". É só aviso (`STOP " "` espera uma tecla) e não grava nada. No novo, a API devolve `estoqueMp`
+(MP, peso por peça, estoque) em `GET /ordens-producao/preparar-criacao` e `GET /ordens-producao/:id/baixas-mp`, e a
+tela faz a conta, porque a quantidade muda enquanto se digita. MP sem peso no processo aparece como "sem peso no
+processo" (o legado calculava 0 e mandava "processar a baixa"). Atenção: só 498 de 3.298 MPs migradas têm estoque
+diferente de zero, então o aviso de "requisição de compra" deve aparecer com frequência; isso vem do dado, não da regra.
+
+Regras do novo para alterar/excluir (22/12/2026), um pouco mais rígidas que o legado:
+
+- Alterar: desenho, quantidade, tipo e cliente. OP baixada não muda.
+- Trocar o desenho copia o roteiro do novo processo (equipamento padrão, como na inclusão) e descarta as
+  requisições de MP já numeradas — refeitas na próxima emissão. O legado só trocava `OP-PRODUTO` e deixava as
+  operações antigas no `PCPA28E`. OP com qualquer baixa não troca de desenho.
+- Excluir: além da OP baixada (legado), recusa OP com baixa de operação, de MP ou encerramento — apagar em
+  cascata sumiria com a MP já debitada do estoque.
+
+Uso no fim do legado e prioridade: [23-rotinas-em-uso.md](23-rotinas-em-uso.md); itens em aberto na Etapa 2 do
+[doc 24](24-plano-ajustes-pendentes.md).
 
 ### Regras de API sugeridas (`POST /ordens-producao`)
 

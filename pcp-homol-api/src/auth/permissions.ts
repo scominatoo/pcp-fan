@@ -43,7 +43,8 @@ function especial(modulo: string, acao: string, rotulo: string): AcaoPermissao {
 
 export const CATALOGO_PERMISSOES: ModuloPermissao[] = [
   { modulo: 'produtos', rotulo: 'Produtos', grupo: 'Cadastros', acoes: crud('produtos') },
-  { modulo: 'processos', rotulo: 'Processos', grupo: 'Cadastros', acoes: crud('processos', ['ver']) },
+  { modulo: 'processos', rotulo: 'Processos', grupo: 'Cadastros', acoes: crud('processos') },
+  { modulo: 'ferramentas', rotulo: 'Ferramentas', grupo: 'Cadastros', acoes: crud('ferramentas') },
   {
     modulo: 'materia_prima',
     rotulo: 'Matéria-prima',
@@ -51,6 +52,12 @@ export const CATALOGO_PERMISSOES: ModuloPermissao[] = [
     acoes: crud('materia_prima'),
   },
   { modulo: 'clientes', rotulo: 'Clientes', grupo: 'Cadastros', acoes: crud('clientes', ['ver']) },
+  {
+    modulo: 'desenhos_cliente',
+    rotulo: 'Desenhos do cliente',
+    grupo: 'Cadastros',
+    acoes: crud('desenhos_cliente'),
+  },
   {
     modulo: 'equipamentos',
     rotulo: 'Equipamentos',

@@ -3,12 +3,15 @@ import { FormEvent, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   atualizarMateriaPrima,
+  excluirMateriaPrima,
+  listarPecasDaMateriaPrima,
   criarMateriaPrima,
   type MateriaPrimaInput,
   obterMateriaPrima,
 } from '../../api/materia-prima';
 import type { MateriaPrima } from '../../api/types';
 import { useAuth } from '../../auth/AuthContext';
+import { ConfirmarExclusao } from '../../components/ConfirmarExclusao';
 import { formatarData, formatarNumero, numero, texto } from '../../lib/formatar';
 
 /** Campos numéricos editáveis — mantidos como texto no estado para o input aceitar vazio. */
@@ -117,6 +120,15 @@ export function MateriaPrimaFormPage() {
     },
   });
 
+  const excluir = useMutation({
+    mutationFn: () => excluirMateriaPrima(mpId!),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['materia-prima'] });
+      queryClient.removeQueries({ queryKey: ['materia-prima-item', mpId] });
+      navigate('/materia-prima');
+    },
+  });
+
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     salvar.mutate();
@@ -155,6 +167,7 @@ export function MateriaPrimaFormPage() {
       </div>
 
       {mp && <InformacoesLegado mp={mp} />}
+      {mp && <PecasQueUsam mpId={mp.id} />}
 
       <form className="form" onSubmit={onSubmit}>
         <h3>Identificação</h3>
@@ -268,7 +281,15 @@ export function MateriaPrimaFormPage() {
               {salvar.isPending ? 'Salvando...' : 'Salvar'}
             </button>
           )}
+          {!isNovo && can('materia_prima.excluir') && (
+            <ConfirmarExclusao
+              pergunta="Excluir esta matéria-prima?"
+              pendente={excluir.isPending}
+              onConfirmar={() => excluir.mutate()}
+            />
+          )}
         </div>
+        {excluir.isError && <p className="erro">{(excluir.error as Error).message}</p>}
       </form>
     </section>
   );
@@ -327,5 +348,28 @@ function InformacoesLegado({ mp }: { mp: MateriaPrima }) {
         </>
       )}
     </dl>
+  );
+}
+
+/** PC1103 ao contrário: desenhos (peças) ligados à MP no PCPA103I. */
+function PecasQueUsam({ mpId }: { mpId: number }) {
+  const { data } = useQuery({ queryKey: ['mp-pecas', mpId], queryFn: () => listarPecasDaMateriaPrima(mpId) });
+  if (!data || data.length === 0) return null;
+  return (
+    <p className="meta">
+      Usada nas peças:{' '}
+      {data.map((p, i) => (
+        <span key={p.desenho}>
+          {i > 0 && ', '}
+          {p.desenhoId ? (
+            <Link to={`/desenhos-cliente/${p.desenhoId}`} className="link mono">
+              {p.desenho}
+            </Link>
+          ) : (
+            <span className="mono">{p.desenho}</span>
+          )}
+        </span>
+      ))}
+    </p>
   );
 }

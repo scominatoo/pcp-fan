@@ -1,6 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
-import { Link, useParams } from 'react-router-dom';
-import { obterProcesso } from '../../api/processos';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { excluirProcesso, obterProcesso } from '../../api/processos';
+import { useAuth } from '../../auth/AuthContext';
+import { ConfirmarExclusao } from '../../components/ConfirmarExclusao';
 import { PageHeader } from '../../components/PageHeader';
 
 /** Formata segundos do legado em mm:ss (preparação / produção). */
@@ -11,20 +13,12 @@ function formatarSegundos(seg: number | null | undefined): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-type MpItem = {
-  classeLetra?: string;
-  classeNumero?: number;
-  itemCodigo?: number;
-  peso?: number | string | null;
-};
-
-function asMpList(raw: unknown): MpItem[] {
-  return Array.isArray(raw) ? (raw as MpItem[]) : [];
-}
-
 export function ProcessoDetailPage() {
   const { id } = useParams();
   const processoId = Number(id);
+  const { can } = useAuth();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['processo', processoId],
@@ -32,8 +26,16 @@ export function ProcessoDetailPage() {
     enabled: Number.isFinite(processoId) && processoId > 0,
   });
 
-  const mps = asMpList(data?.materiasPrimas);
-  const mpsExtra = asMpList(data?.materiasPrimasComplemento);
+  const excluir = useMutation({
+    mutationFn: () => excluirProcesso(processoId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['processos'] });
+      queryClient.removeQueries({ queryKey: ['processo', processoId] });
+      navigate('/processos');
+    },
+  });
+
+  const mps = data?.itensMp ?? [];
 
   return (
     <>
@@ -88,11 +90,12 @@ export function ProcessoDetailPage() {
                   <tr>
                     <th>#</th>
                     <th>Descrição</th>
+                    <th>Ferramenta</th>
+                    <th>Equipamentos</th>
                     <th>Seção</th>
                     <th>Prep.</th>
                     <th>Prod.</th>
                     <th>Peças</th>
-                    <th>Eq. padr.</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -105,37 +108,67 @@ export function ProcessoDetailPage() {
                           <div className="muted">{op.observacao1}</div>
                         ) : null}
                       </td>
-                      <td>{op.secaoCodigo ?? '—'}</td>
+                      <td>
+                        {op.ferramenta ? (
+                          <>
+                            <span className="mono">
+                              {op.ferramenta.fabrica} {op.ferramenta.numero}{' '}
+                              {String(op.ferramenta.matricula).padStart(2, '0')}
+                            </span>
+                            {op.ferramenta.descricao ? (
+                              <div className="muted">{op.ferramenta.descricao}</div>
+                            ) : null}
+                          </>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td>
+                        {op.equipamentos.length
+                          ? op.equipamentos.map((e, i) => (
+                              <div key={e.codigo}>
+                                {e.codigo} {e.descricao ?? ''}
+                                {op.equipamentoEscolhido === i + 1 ? (
+                                  <span className="muted"> (padrão)</span>
+                                ) : null}
+                              </div>
+                            ))
+                          : '—'}
+                      </td>
+                      <td>
+                        {op.secaoCodigo ?? '—'}
+                        {op.secaoDescricao ? <div className="muted">{op.secaoDescricao}</div> : null}
+                      </td>
                       <td>{formatarSegundos(op.preparacaoSegundos)}</td>
                       <td>{formatarSegundos(op.producaoSegundos)}</td>
                       <td>{op.pecas ?? '—'}</td>
-                      <td>{op.equipamentoEscolhido ?? '—'}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
 
-            {(mps.length > 0 || mpsExtra.length > 0) && (
+            {mps.length > 0 && (
               <>
                 <h3>Matérias-primas do processo</h3>
                 <div className="table-wrap">
                   <table>
                     <thead>
                       <tr>
-                        <th>Classe</th>
-                        <th>Item</th>
-                        <th>Peso</th>
+                        <th>Código</th>
+                        <th>Descrição</th>
+                        <th>Peso por peça</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {[...mps, ...mpsExtra].map((m, i) => (
+                      {mps.map((m, i) => (
                         <tr key={i}>
                           <td className="mono">
-                            {m.classeLetra ?? ''}
-                            {m.classeNumero ?? ''}
+                            {m.classeLetra}
+                            {String(m.classeNumero).padStart(2, '0')}
+                            {String(m.itemCodigo).padStart(5, '0')}
                           </td>
-                          <td className="mono">{m.itemCodigo ?? '—'}</td>
+                          <td>{m.descricao ?? '—'}</td>
                           <td>{m.peso ?? '—'}</td>
                         </tr>
                       ))}
@@ -153,7 +186,20 @@ export function ProcessoDetailPage() {
               >
                 Criar OP com este desenho
               </Link>
+              {can('processos.editar') && (
+                <Link to={`/processos/${processoId}/editar`} className="btn">
+                  Alterar processo
+                </Link>
+              )}
+              {can('processos.excluir') && (
+                <ConfirmarExclusao
+                  pergunta="Excluir o processo e todas as operações?"
+                  pendente={excluir.isPending}
+                  onConfirmar={() => excluir.mutate()}
+                />
+              )}
             </div>
+            {excluir.isError && <p className="erro">{(excluir.error as Error).message}</p>}
           </>
         )}
       </section>

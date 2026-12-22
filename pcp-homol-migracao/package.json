@@ -24,7 +24,8 @@
     "corrigir:chaves-acento": "tsx src/corrigir-chaves-acento.ts",
     "limpar:processos-lixo": "tsx src/limpar-processos-lixo.ts",
     "gerar:modelos-legado": "tsx src/gerar-modelos-legado.ts",
-    "migrar:legado": "tsx src/migrar-legado.ts"
+    "migrar:legado": "tsx src/migrar-legado.ts",
+    "rotinas": "tsx src/levantar-rotinas-em-uso.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.0.0",

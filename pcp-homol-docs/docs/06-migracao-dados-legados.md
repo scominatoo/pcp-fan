@@ -16,16 +16,20 @@ Como trazer os dados do COBOL (`.DAT`/`.IDX`) para o PostgreSQL.
 ## Ferramentas no projeto
 
 ```
-tools/migracao/
+pcp-homol-migracao/
 ├── src/
-│   ├── parse-dat.ts           # Leitura binária registro fixo
-│   ├── layouts/               # Um arquivo por .DAT
-│   │   ├── pcpa18i.ts         # Produtos
-│   │   ├── pcpa22i.ts         # Matéria-prima
-│   │   └── pcpa28i.ts         # Ordens de produção
-│   ├── migrar-cadastros.ts    # Script: produtos + MP
+│   ├── parse-dat.ts           # Leitura binária registro fixo, CP850
+│   ├── micro-focus.ts         # Leitura estrutural dos .DAT indexados (ativos × excluídos × fora do .IDX)
+│   ├── cobol/fd.ts            # Parser dos FD COBOL → layout com offsets
+│   ├── layouts/               # Um arquivo por .DAT (cargas antigas)
+│   ├── migrar-*.ts            # Scripts de carga por pacote
+│   ├── migrar-legado.ts       # Histórico completo (LegadoRegistro) + tabelas geradas dos FD
+│   ├── conferir-migracao.ts   # Conferência legado × banco → docs/21
 │   └── validar-arquivo.ts     # Testa tamanho do registro
 ```
+
+> Desde 22/12/2026 a leitura é estrutural (`micro-focus.ts`) e os layouts vêm dos FD (`cobol/fd.ts`); o passo a passo
+> abaixo, com tamanho fixo, é o método original de julho/2026. Ordem completa de carga: doc 22, seção "Como repetir".
 
 ---
 
@@ -34,8 +38,8 @@ tools/migracao/
 ### 1. Validar tamanho do registro
 
 ```bash
-cd tools/migracao
-npm install
+cd pcp-homol-migracao
+npm ci
 npm run validar:arquivo -- PCPA28I.DAT 64
 ```
 
@@ -46,7 +50,7 @@ Interpretação:
 
 ### 2. Ajustar layout (se necessário)
 
-Editar `tools/migracao/src/layouts/pcpaXX.ts` com campos e tamanhos do `FD` COBOL correspondente em `FANANDRI/FONTES/`.
+Editar `pcp-homol-migracao/src/layouts/pcpaXX.ts` com campos e tamanhos do `FD` COBOL correspondente em `FANANDRI/FONTES/`.
 
 ### 3. Executar migração
 

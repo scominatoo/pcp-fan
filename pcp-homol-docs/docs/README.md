@@ -23,7 +23,7 @@ Toda decisão de arquitetura, escopo, modelo de dados e plano de execução deve
 | 08 | [Próximos passos](08-proximos-passos.md) | Ações imediatas e ordem de execução |
 | 09 | [Relação com o Synex](09-relacao-synex.md) | Por que projeto separado e como incorporar depois |
 | 10 | [Referência do sistema legado](10-sistema-legado-referencia.md) | Resumo técnico do COBOL analisado |
-| 11 | [Repositórios separados](11-repositorios-separados.md) | **Não monorepo** — divisão api / web / migracao |
+| 11 | [Repositório do projeto](11-repositorios-separados.md) | Repositório único `pcp-fan` com pastas independentes (decisão revista em 11/08/2026) |
 | 12 | [Engenharia reversa OP](12-engenharia-reversa-op.md) | Regras PC1028 (cadastro) e PC1041 (emissão) |
 | 13 | [Engenharia reversa baixas OP](13-engenharia-reversa-baixas.md) | Regras PC1132 (operação) e PC1028 baixa (consolidada) |
 | 14 | [Engenharia reversa baixa MP](14-engenharia-reversa-baixa-mp.md) | Regras PC1076 (movimento) e PC1109 (baixa na OP) |
@@ -31,21 +31,27 @@ Toda decisão de arquitetura, escopo, modelo de dados e plano de execução deve
 | 16 | [Engenharia reversa relatórios](16-engenharia-reversa-relatorios.md) | Regras PC1078, PC1071, PC1135, PC1059, PC1067 |
 | 17 | Checklist homologação cliente | `17-checklist-homologacao-cliente.docx` — validação com FANANDRI |
 | 18 | Manual do usuário | `18-manual-usuario-pcp-homol.docx` — passo a passo de uso do sistema |
+| 19 | [Auditoria de completude da OP](19-auditoria-completude-op.md) | Inventário físico × banco para OP; gaps G1–G3; incidente do banco de 12/08/2026 |
+| 20 | [Produção](20-producao.md) | Servidor, `.env`, backup, deploy e checklist de virada |
+| 21 | [Conferência da migração](21-conferencia-migracao.md) | Gerado por `npm run conferir` — legado × banco, arquivo a arquivo e campo a campo |
+| 22 | [Conferência: achados e correções](22-conferencia-achados.md) | O que faltava na migração, o que foi corrigido e as decisões do cliente |
+| 23 | [Rotinas em uso × sistema novo](23-rotinas-em-uso.md) | O que o cliente ainda usava no legado (pelos dados) e a cobertura de cada programa no novo — `npm run rotinas` |
+| 24 | [Plano dos ajustes pendentes](24-plano-ajustes-pendentes.md) | Checklist, em ordem, de tudo que está pendente nos docs |
 
 ---
 
 ## Regras desta documentação
 
 1. **Decidiu algo novo?** Atualize o arquivo correspondente (principalmente `02-decisoes-arquitetura.md`).
-2. **Mudou o schema do banco?** Atualize `05-modelo-dados.md` e `backend/prisma/schema.prisma`.
+2. **Mudou o schema do banco?** Atualize `05-modelo-dados.md` e `pcp-homol-api/prisma/schema.prisma` (e a cópia em `pcp-homol-migracao/prisma/`).
 3. **Novo programa COBOL mapeado?** Atualize `03-escopo-pcp.md`.
-4. **Concluiu uma fase?** Marque em `07-plano-homologacao.md` e `08-proximos-passos.md`.
+4. **Concluiu uma fase ou um item pendente?** Marque em `07-plano-homologacao.md`, `08-proximos-passos.md` e `24-plano-ajustes-pendentes.md`.
 
 ---
 
 ## Status atual do projeto
 
-**Atualizado em 12/08/2026**
+**Atualizado em 22/12/2026**
 
 ### Onde estamos na homologação
 
@@ -59,13 +65,13 @@ Toda decisão de arquitetura, escopo, modelo de dados e plano de execução deve
 | 5 | Relatórios | ✅ | ⬜ |
 | 6 | Aceite final | ⬜ | ⬜ |
 
-**Resumo:** Fase 5 (relatórios) concluída no código; próximo bloco é **Fase 6** (aceite final). Aceite FANANDRI pendente para Fases 1–5. Auditoria de completude de dados de OP concluída (Bloco G) — só falta uma decisão de negócio (G3).
+**Resumo:** Fases 1–5 concluídas no código. Todo o PCP antigo está no banco novo (docs 21–22) e o levantamento das rotinas que o cliente usava no fim do legado (doc 23) mostrou as lacunas que faltam desenvolver. Aceite FANANDRI pendente para Fases 1–5. O legado está parado desde 06/07/2026. Pendências em ordem: [doc 24](24-plano-ajustes-pendentes.md).
 
 ### Entregas já concluídas
 
 | Item | Status |
 |------|--------|
-| Repositórios separados sob `pcp-homol/` | ✅ |
+| Repositório único `pcp-fan` (GitHub) | ✅ |
 | Docker + PostgreSQL | ✅ |
 | Migração cadastros (grupos, classif., produtos, MP) | ✅ |
 | Migração Pacote A (desenhos, seções, equipamentos) | ✅ |
@@ -85,6 +91,11 @@ Toda decisão de arquitetura, escopo, modelo de dados e plano de execução deve
 | Auditoria de completude de dados de OP (Bloco G) | ✅ G1 e G2; ⬜ G3 (decisão de negócio) |
 | CI/CD GitHub | ⬜ pendente (C5) |
 | Homologação funcional com cliente | ⬜ pendente |
+| Requisição de material na emissão da OP | ✅ (11/08/2026) |
+| Usuários e permissões | ✅ (05/11/2026) |
+| Migração completa do legado — 77 arquivos, histórico `/legado` (docs 21–22) | ✅ (22/12/2026) |
+| Telas de consulta: clientes, compras, fornecedores, desenhos, equipamentos, seções | ✅ (22/12/2026) |
+| Rotinas em uso no legado × sistema novo (doc 23) | ✅ (22/12/2026) |
 
 Mapa detalhado arquivo → tabela: [05-modelo-dados.md](05-modelo-dados.md).
 
@@ -98,10 +109,11 @@ nome do volume no `docker-compose.yml`. Detalhes em
 
 ### Próximas ações
 
-1. **B8** — falta só a conferência visual do usuário-chave no COBOL (parte técnica já concluída)
-2. **D6** — homologação Fase 1 (cadastros) com FANANDRI
-3. **Aceite Fase 2** — amostra de OPs no legado vs sistema novo
-4. **G3** — confirmar com a FANANDRI se vale migrar `PCPA23I` (pedido de venda)
-5. **C5** — publicar repos no GitHub + CI/CD
+Lista completa e em ordem em [24-plano-ajustes-pendentes.md](24-plano-ajustes-pendentes.md). Em resumo:
+
+1. **Decisões com o cliente** — consultas/relatórios que ainda usa, rotinas paradas no legado, B8, G3, usuários, corte
+2. **Desenvolvimento das lacunas do doc 23** — cadastro de processo, desenho e ferramentas; o que falta na OP
+3. **Homologação técnica** F3.7, F3b.7, F5.4 e **aceite** D6 → F4
+4. **Produção** — checklist do doc 20 e CI/CD (C5)
 
 Ver detalhes em [08-proximos-passos.md](08-proximos-passos.md).

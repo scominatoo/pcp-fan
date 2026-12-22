@@ -11,9 +11,9 @@ Por que este projeto existe separado e como ele vira parte do Synex depois.
 | **Objetivo** | Homologar PCP com a FANANDRI | SaaS multi-tenant comercial |
 | **Clientes** | Um (FANANDRI) | Vários locatários |
 | **Stack** | Node + React + PostgreSQL | Django + PostgreSQL (definido) |
-| **Auth** | JWT simples (previsto) | Auth Synex + RLS |
+| **Auth** | JWT com usuários e permissões por área (menu Usuários) | Auth Synex + RLS |
 | **Fiscal** | Fora do escopo | API parceiro |
-| **Documentação** | `pcp-homol/docs/` | `synex/docs/` |
+| **Documentação** | `pcp-homol-docs/docs/` (repositório `pcp-fan`) | `synex/docs/` |
 
 ---
 

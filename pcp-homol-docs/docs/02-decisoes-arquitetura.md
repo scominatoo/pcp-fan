@@ -70,7 +70,7 @@ Variável de ambiente: `LEGACY_DATA_PATH=/Users/scominato/FANANDRI`
 
 | | |
 |---|---|
-| **Abordagem** | Engenharia reversa dos `FD` COBOL → schema PostgreSQL → scripts Node em `tools/migracao/` |
+| **Abordagem** | Engenharia reversa dos `FD` COBOL → schema PostgreSQL → scripts Node em `pcp-homol-migracao/` |
 | **Não fazer** | Traduzir COBOL linha a linha para TypeScript |
 | **Fazer** | Extrair **regras de negócio** e **reimplementar** com testes |
 | **Validação** | Comparar totais e amostras com o sistema legado ainda em execução |
@@ -99,16 +99,15 @@ O PCP pode **referenciar** pedidos e notas, mas NF não é escopo desta homologa
 
 ---
 
-## Decisão 9 — Repositórios separados (não monorepo)
+## Decisão 9 — Um repositório, pastas independentes (revista em 11/08/2026)
 
 | | |
 |---|---|
-| **Decisão** | **Não usar monorepo** — backend, frontend e migração em repositórios Git distintos |
-| **Motivo** | Deploy, versionamento e evolução independentes; front não acoplado ao back |
-| **Estado atual** | Pasta única `pcp-homol/` — workspace temporário de bootstrap |
-| **Estado alvo** | Subpastas `pcp-homol-*` dentro de `/Users/scominato/pcp-homol/`, cada uma com repo Git próprio |
+| **Decisão original (jul/2026)** | Não usar monorepo — backend, frontend e migração em repositórios Git distintos |
+| **Decisão atual (11/08/2026)** | **Um único repositório** (`github.com/scominatoo/pcp-fan`) com as pastas `pcp-homol-api`, `pcp-homol-web`, `pcp-homol-migracao` e `pcp-homol-docs` |
+| **Motivo da revisão** | Os repositórios locais separados nunca ganharam remoto e se desencontraram; um repositório mantém tudo na mesma versão |
+| **O que continua valendo** | Front e back não compartilham código; cada pasta tem `package.json`, `.env` e deploy próprios |
 | **Detalhes** | Ver `11-repositorios-separados.md` |
-| **Data** | Julho/2026 |
 
 ---
 
@@ -123,7 +122,7 @@ O PCP pode **referenciar** pedidos e notas, mas NF não é escopo desta homologa
 | Frontend React — dependências + build | ✅ |
 | API health `database: ok` | ✅ |
 | Frontend http://localhost:5173 | ✅ |
-| Migração cadastros | 🔄 Parcial (ver `08-proximos-passos.md` Bloco B) |
+| Migração cadastros | ✅ (09/07/2026; completada com todos os campos do legado em 22/12/2026 — doc 22) |
 
 ---
 

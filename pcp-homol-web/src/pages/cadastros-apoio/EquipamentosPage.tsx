@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import {
   listarEquipamentos,
   listarGruposEquipamento,
   type HorarioDia,
 } from '../../api/cadastros-apoio';
+import { useAuth } from '../../auth/AuthContext';
 import { PageHeader } from '../../components/PageHeader';
 import { Pagination } from '../../components/Pagination';
 import { formatarNumero } from '../../lib/formatar';
@@ -39,8 +41,9 @@ export function resumirHorario(dias: HorarioDia[] | null) {
   );
 }
 
-/** Equipamentos (PCPA64I) — somente consulta. */
+/** Equipamentos (PCPA64I / PC1064). */
 export function EquipamentosPage() {
+  const { can } = useAuth();
   const { data, isLoading, isError, error, search, setSearch, aplicarBusca, setPage } =
     useBuscaPaginada('equipamentos', listarEquipamentos);
   const { data: grupos } = useQuery({ queryKey: ['equipamento-grupos'], queryFn: listarGruposEquipamento });
@@ -51,7 +54,19 @@ export function EquipamentosPage() {
       <PageHeader
         eyebrow="Cadastros"
         title="Equipamentos"
-        subtitle="Máquinas e equipamentos do sistema antigo (PCPA64I), com custos e horário de trabalho. Somente consulta."
+        subtitle="Máquinas da fábrica, com custos e horário de trabalho (PC1064). Os grupos ficam em Grupos de equipamento (PC1065)."
+        actions={
+          <>
+            <Link to="/equipamentos/grupos" className="btn">
+              Grupos de equipamento
+            </Link>
+            {can('equipamentos.criar') && (
+              <Link to="/equipamentos/novo" className="btn btn-primary">
+                Novo equipamento
+              </Link>
+            )}
+          </>
+        }
       />
       <section className="card">
         <form className="search-form" onSubmit={aplicarBusca}>
@@ -94,7 +109,11 @@ export function EquipamentosPage() {
                         {e.grupoCodigo}
                         {nomeGrupo(e.grupoCodigo) && <div className="meta">{nomeGrupo(e.grupoCodigo)}</div>}
                       </td>
-                      <td className="mono">{e.codigo}</td>
+                      <td className="mono">
+                        <Link to={`/equipamentos/${e.id}`} className="link">
+                          {e.codigo}
+                        </Link>
+                      </td>
                       <td>{e.descricao ?? '—'}</td>
                       <td>{[e.modelo, e.marca].filter(Boolean).join(' / ') || '—'}</td>
                       <td className="num">{e.ano ?? '—'}</td>

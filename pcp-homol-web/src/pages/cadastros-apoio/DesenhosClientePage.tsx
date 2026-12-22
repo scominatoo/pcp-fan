@@ -1,11 +1,14 @@
+import { Link } from 'react-router-dom';
 import { listarDesenhosCliente } from '../../api/cadastros-apoio';
+import { useAuth } from '../../auth/AuthContext';
 import { PageHeader } from '../../components/PageHeader';
 import { Pagination } from '../../components/Pagination';
 import { formatarData, formatarNumero } from '../../lib/formatar';
 import { useBuscaPaginada } from '../../lib/useBuscaPaginada';
 
-/** Desenhos do cliente (PCPA106I) — somente consulta. */
+/** Desenhos do cliente (PCPA106I / PC1106). */
 export function DesenhosClientePage() {
+  const { can } = useAuth();
   const { data, isLoading, isError, error, search, setSearch, aplicarBusca, setPage } =
     useBuscaPaginada('desenhos-cliente', listarDesenhosCliente);
 
@@ -14,7 +17,14 @@ export function DesenhosClientePage() {
       <PageHeader
         eyebrow="Cadastros"
         title="Desenhos do cliente"
-        subtitle="Desenhos do sistema antigo (PCPA106I), com estoque, datas e amostra. Somente consulta."
+        subtitle="Desenho, estoque, datas e amostra (PC1106). Sem amostra preenchida não se abre OP do desenho."
+        actions={
+          can('desenhos_cliente.criar') ? (
+            <Link to="/desenhos-cliente/novo" className="btn btn-primary">
+              Novo desenho
+            </Link>
+          ) : undefined
+        }
       />
       <section className="card">
         <form className="search-form" onSubmit={aplicarBusca}>
@@ -52,7 +62,11 @@ export function DesenhosClientePage() {
                 <tbody>
                   {data.data.map((d) => (
                     <tr key={d.id}>
-                      <td className="mono">{d.desenhoCliente}</td>
+                      <td className="mono">
+                        <Link to={`/desenhos-cliente/${d.id}`} className="link">
+                          {d.desenhoCliente}
+                        </Link>
+                      </td>
                       <td>
                         {d.descricao ?? '—'}
                         {d.sufixo && <div className="meta">{d.sufixo}</div>}

@@ -13,6 +13,7 @@ import { RequirePermission } from '../auth/require-permission.decorator';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 import { CreateEquipamentoDto } from './dto/create-equipamento.dto';
 import { UpdateEquipamentoDto } from './dto/update-equipamento.dto';
+import { AtualizarGrupoEquipamentoDto, CriarGrupoEquipamentoDto } from './dto/salvar-grupo.dto';
 import { EquipamentosService } from './equipamentos.service';
 
 @Controller('equipamentos')
@@ -30,6 +31,28 @@ export class EquipamentosController {
   @Get('grupos')
   listarGrupos() {
     return this.equipamentosService.listarGrupos();
+  }
+
+  /** Cadastro de grupos (PC1065) — mesmas permissões do cadastro de equipamentos. */
+  @RequirePermission('equipamentos.criar')
+  @Post('grupos')
+  criarGrupo(@Body() dto: CriarGrupoEquipamentoDto) {
+    return this.equipamentosService.criarGrupo(dto);
+  }
+
+  @RequirePermission('equipamentos.editar')
+  @Patch('grupos/:codigo')
+  atualizarGrupo(
+    @Param('codigo', ParseIntPipe) codigo: number,
+    @Body() dto: AtualizarGrupoEquipamentoDto,
+  ) {
+    return this.equipamentosService.atualizarGrupo(codigo, dto);
+  }
+
+  @RequirePermission('equipamentos.excluir')
+  @Delete('grupos/:codigo')
+  excluirGrupo(@Param('codigo', ParseIntPipe) codigo: number) {
+    return this.equipamentosService.excluirGrupo(codigo);
   }
 
   @RequirePermission('equipamentos.ver')

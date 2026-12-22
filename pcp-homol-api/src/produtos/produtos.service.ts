@@ -104,8 +104,24 @@ export class ProdutosService {
     }
   }
 
+  /** Recusa se o produto estiver em uso: apagar desvincularia OPs, processos e programações. */
   async remove(id: number) {
     await this.findOne(id);
+    const [ops, processos, programacoes, pecas] = await Promise.all([
+      this.prisma.ordemProducao.count({ where: { produtoId: id } }),
+      this.prisma.processoProdutivo.count({ where: { produtoId: id } }),
+      this.prisma.programacaoEntrega.count({ where: { produtoId: id } }),
+      this.prisma.materiaPrimaPeca.count({ where: { produtoId: id } }),
+    ]);
+    const uso = [
+      ops && `${ops} ordens de produção`,
+      processos && `${processos} processos`,
+      programacoes && `${programacoes} programações`,
+      pecas && `${pecas} vínculos peça × MP`,
+    ].filter(Boolean);
+    if (uso.length) {
+      throw new BadRequestException(`Produto em uso (${uso.join(', ')}) não pode ser excluído`);
+    }
     await this.prisma.produto.delete({ where: { id } });
     return { ok: true };
   }

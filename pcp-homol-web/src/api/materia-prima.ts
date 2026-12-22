@@ -75,3 +75,10 @@ export function excluirMateriaPrima(id: number) {
     method: 'DELETE',
   });
 }
+
+/** Desenhos (peças) que usam a MP — PCPA103I. */
+export function listarPecasDaMateriaPrima(id: number) {
+  return apiFetch<Array<{ desenho: string; desenhoId: number | null; descricao: string | null }>>(
+    `/api/materia-prima/${id}/pecas`,
+  );
+}

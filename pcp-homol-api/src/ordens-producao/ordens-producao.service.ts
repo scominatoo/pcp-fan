@@ -167,6 +167,7 @@ export class OrdensProducaoService {
       );
     }
 
+    await this.exigirAmostraAprovada(processo.produtoCodigo);
     const produtoFinal = produto ?? processo.produto;
 
     // Roteiro existe mas o desenho nunca foi cadastrado em Produtos — comum no
@@ -185,6 +186,7 @@ export class OrdensProducaoService {
         ? formatarCodigoProduto(produtoFinal)
         : processo.produtoCodigo.trim(),
       materiasPrimas: processo.materiasPrimas,
+      estoqueMp: await this.mpsParaAlertaEstoque(processo),
       operacoes: processo.operacoes.map((op) => {
         const alternativas = this.parseAlternativas(op.equipamentosTab);
         const padrao =
@@ -229,6 +231,8 @@ export class OrdensProducaoService {
           : 'Processo produtivo não cadastrado para este produto',
       );
     }
+
+    await this.exigirAmostraAprovada(processo.produtoCodigo);
 
     // Roteiro existe mas o desenho pode nunca ter sido cadastrado em Produtos
     // (comum no legado — o COBOL sempre permitiu emitir OP sem esse vínculo).
@@ -434,6 +438,12 @@ export class OrdensProducaoService {
     };
   }
 
+  /**
+   * Alteração da OP (PC1028). O legado só deixava trocar o produto (GRAVA-ALT); aqui também
+   * quantidade, tipo, data/hora e cliente. Trocar o desenho copia o roteiro do novo processo
+   * (como na inclusão) e descarta as requisições de MP já numeradas, que são refeitas na próxima
+   * emissão. OP baixada não muda; OP com baixas não troca de desenho.
+   */
   async update(id: number, dto: UpdateOrdemProducaoDto) {
     const atual = await this.carregarOp(id);
 
@@ -446,17 +456,51 @@ export class OrdensProducaoService {
     if (dto.tipo != null) data.tipo = dto.tipo;
     if (dto.horaAbertura != null) data.horaAbertura = dto.horaAbertura;
     if (dto.dataAbertura) data.dataAbertura = new Date(dto.dataAbertura);
-    if (dto.clienteNome != null) data.clienteNome = dto.clienteNome;
+    if (dto.clienteNome != null) data.clienteNome = dto.clienteNome.trim() || null;
 
-    if (dto.produtoCodigo) {
-      const limpo = dto.produtoCodigo.trim();
-      const produto = await this.resolverProduto(limpo);
-      if (!produto) {
-        throw new BadRequestException('Desenho/produto não cadastrado');
-      }
-      data.produtoCodigo = limpo;
-      data.produto = { connect: { id: produto.id } };
+    const novoDesenho = dto.produtoCodigo?.trim();
+    const trocaDesenho = !!novoDesenho && novoDesenho !== atual.produtoCodigo.trim();
+
+    if (!trocaDesenho) {
+      const op = await this.prisma.ordemProducao.update({
+        where: { id },
+        data,
+        include: this.includeOpCompleto(),
+      });
+      return serializeOrdemProducao(op, true);
     }
+
+    const baixas = await this.contarBaixas(id);
+    if (baixas.total > 0) {
+      throw new BadRequestException(
+        `OP com baixas (${baixas.descricao}) não pode trocar de desenho`,
+      );
+    }
+
+    const produto = await this.resolverProduto(novoDesenho);
+    const processo = await this.resolverProcessoPorChaves(
+      this.montarChavesProcesso(novoDesenho, produto),
+    );
+    if (!processo || processo.operacoes.length === 0) {
+      throw new BadRequestException(
+        !produto
+          ? 'Desenho/produto não cadastrado'
+          : 'Processo produtivo não cadastrado para este produto',
+      );
+    }
+    await this.exigirAmostraAprovada(processo.produtoCodigo);
+    const produtoFinal = produto ?? processo.produto;
+
+    data.produtoCodigo = processo.produtoCodigo;
+    data.produto = produtoFinal ? { connect: { id: produtoFinal.id } } : { disconnect: true };
+    data.operacoes = {
+      deleteMany: {},
+      create: processo.operacoes.map((procOp) => ({
+        numeroOperacao: procOp.numeroOperacao,
+        ...this.resolverEquipamentoOperacao(procOp),
+      })),
+    };
+    data.requisicoesMaterial = { deleteMany: {} };
 
     const op = await this.prisma.ordemProducao.update({
       where: { id },
@@ -466,13 +510,36 @@ export class OrdensProducaoService {
     return serializeOrdemProducao(op, true);
   }
 
+  /**
+   * Exclusão da OP (PC1028). Além da OP baixada (regra do legado), bloqueia OP com qualquer
+   * baixa: apagar em cascata sumiria com o registro de MP já debitada do estoque.
+   */
   async remove(id: number) {
     const op = await this.carregarOp(id);
     if (op.baixada) {
       throw new BadRequestException('OP baixada não pode ser excluída');
     }
+    const baixas = await this.contarBaixas(id);
+    if (baixas.total > 0) {
+      throw new BadRequestException(`OP com baixas (${baixas.descricao}) não pode ser excluída`);
+    }
     await this.prisma.ordemProducao.delete({ where: { id } });
     return { ok: true };
+  }
+
+  private async contarBaixas(ordemProducaoId: number) {
+    const [operacao, mp, movimentos, consolidada] = await Promise.all([
+      this.prisma.ordemProducaoBaixaOperacao.count({ where: { ordemProducaoId } }),
+      this.prisma.ordemProducaoBaixaMateriaPrima.count({ where: { ordemProducaoId } }),
+      this.prisma.movimentoMateriaPrima.count({ where: { ordemProducaoId } }),
+      this.prisma.ordemProducaoBaixaConsolidada.count({ where: { ordemProducaoId } }),
+    ]);
+    const partes = [
+      operacao && `${operacao} de operação`,
+      mp + movimentos && `${mp + movimentos} de matéria-prima`,
+      consolidada && 'encerramento',
+    ].filter(Boolean);
+    return { total: operacao + mp + movimentos + consolidada, descricao: partes.join(', ') };
   }
 
   /** Baixas da OP — consolidada (PCPA71I) + por operação (PCPA132I). */
@@ -716,6 +783,7 @@ export class OrdensProducaoService {
         produtoCodigo: op.produtoCodigo,
       },
       pesoPeca: pesoPecaProcesso(processo),
+      estoqueMp: await this.mpsParaAlertaEstoque(processo),
       materiasPrimasSugeridas: mpsSugeridas.map((mp) => ({
         ...mp,
         pesoTotal: quantidadeRequisicao(op.quantidade, mp.peso),
@@ -841,6 +909,29 @@ export class OrdensProducaoService {
     return this.obterBaixasMp(id);
   }
 
+  /**
+   * MPs do processo (70I + 70C) com peso por peça e estoque atual, para o alerta
+   * informativo do PC1028 (MOSTRA-PROCESSO): necessidade = qtde da OP × peso bruto;
+   * acima do estoque → "processar requisição de compra" (falta), senão "processar a baixa".
+   * A conta fica na tela porque a quantidade muda enquanto se digita a OP.
+   */
+  private async mpsParaAlertaEstoque(
+    processo: { materiasPrimas: Prisma.JsonValue; materiasPrimasComplemento: Prisma.JsonValue } | null,
+  ) {
+    const itens = [
+      ...(await this.resolverMpsProcesso(processo?.materiasPrimas)),
+      ...(await this.resolverMpsProcesso(processo?.materiasPrimasComplemento)),
+    ];
+    return itens.map(({ materiaPrimaId, codigo, descricao, unidade, peso, estoque }) => ({
+      materiaPrimaId,
+      codigo,
+      descricao,
+      unidade,
+      peso,
+      estoque,
+    }));
+  }
+
   private async resolverMpsProcesso(materiasPrimas: unknown) {
     if (!Array.isArray(materiasPrimas)) return [];
 
@@ -851,6 +942,7 @@ export class OrdensProducaoService {
       descricaoComplementar: string | null;
       unidade: string | null;
       peso: number | null;
+      estoque: number | null;
       classeLetra: string;
       classeNumero: number;
       itemCodigo: number;
@@ -902,6 +994,8 @@ export class OrdensProducaoService {
         .join(' ') || null,
       unidade: mp?.unidade ?? null,
       peso,
+      // MP-QUANTIDADE (PCPA22I) — base do alerta de estoque do PC1028 (MOSTRA-PROCESSO).
+      estoque: mp?.quantidade != null ? Number(mp.quantidade) : null,
       classeLetra: letra,
       classeNumero: numero,
       itemCodigo,
@@ -1229,6 +1323,28 @@ export class OrdensProducaoService {
       },
       include: { grupo: true, classificacao: true },
     });
+  }
+
+  /**
+   * PC1028 ENTRA-OP2: só abre OP de desenho cadastrado (PCPA106I) com amostra aprovada
+   * (D-AMOSTRA preenchido — qualquer texto vale, como no legado).
+   */
+  private async exigirAmostraAprovada(desenhoCodigo: string) {
+    const codigo = desenhoCodigo.trim();
+    const desenho = await this.prisma.desenhoCliente.findFirst({
+      where: { desenhoCliente: { equals: codigo, mode: 'insensitive' } },
+      select: { amostra: true },
+    });
+    if (!desenho) {
+      throw new BadRequestException(
+        `Desenho ${codigo} não cadastrado em Desenhos do cliente — cadastre antes de abrir a OP`,
+      );
+    }
+    if (!desenho.amostra?.trim()) {
+      throw new BadRequestException(
+        `Amostra não aprovada para o desenho ${codigo} — preencha a amostra em Desenhos do cliente`,
+      );
+    }
   }
 
   /** Chaves usadas para achar o processo (digitado + desenhos do produto). */

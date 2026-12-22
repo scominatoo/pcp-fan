@@ -1,17 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FormEvent, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
+  alterarOp,
   baixarMateriaPrimaOp,
   baixarOperacaoOp,
   encerrarOp,
+  excluirOp,
+  TIPOS_OP,
   obterBaixasMpOp,
   obterBaixasOp,
   obterOp,
 } from '../../api/ordens-producao';
 import { useAuth } from '../../auth/AuthContext';
+import { AlertaEstoqueMp } from '../../components/AlertaEstoqueMp';
 import { PageHeader } from '../../components/PageHeader';
 import { LoadingState } from '../../components/StateMessage';
+import { ConfirmarExclusao } from '../../components/ConfirmarExclusao';
 
 function formatarData(iso: string | null) {
   if (!iso) return '—';
@@ -23,6 +28,15 @@ export function OrdemProducaoDetailPage() {
   const { can } = useAuth();
   const opId = Number(id);
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  // Alteração (PC1028): null = fora do modo de edição
+  const [edicao, setEdicao] = useState<{
+    produtoCodigo: string;
+    quantidade: number;
+    tipo: string;
+    clienteNome: string;
+  } | null>(null);
 
   const [operacaoSelecionada, setOperacaoSelecionada] = useState<number | null>(
     null,
@@ -109,6 +123,39 @@ export function OrdemProducaoDetailPage() {
     },
   });
 
+  const alterar = useMutation({
+    mutationFn: () => {
+      if (!edicao || !op) throw new Error('Nada para alterar');
+      return alterarOp(opId, {
+        quantidade: edicao.quantidade,
+        tipo: edicao.tipo,
+        clienteNome: edicao.clienteNome,
+        // Só manda o desenho se mudou: a troca refaz o roteiro
+        ...(edicao.produtoCodigo.trim() !== op.produtoCodigo.trim()
+          ? { produtoCodigo: edicao.produtoCodigo.trim() }
+          : {}),
+      });
+    },
+    onSuccess: () => {
+      invalidar();
+      queryClient.invalidateQueries({ queryKey: ['ops'] });
+      setEdicao(null);
+    },
+  });
+
+  const excluir = useMutation({
+    mutationFn: () => excluirOp(opId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['ops'] });
+      navigate('/ordens-producao');
+    },
+  });
+
+  function submitAlterar(e: FormEvent) {
+    e.preventDefault();
+    alterar.mutate();
+  }
+
   function submitBaixaOperacao(e: FormEvent) {
     e.preventDefault();
     baixarOperacao.mutate();
@@ -137,6 +184,14 @@ export function OrdemProducaoDetailPage() {
   const podeBaixarOperacao = can('ordens_producao.baixar_operacao');
   const podeEncerrar = can('ordens_producao.encerrar');
   const podeBaixarMp = can('ordens_producao.baixar_mp');
+  const podeEditar = can('ordens_producao.editar');
+  const podeExcluir = can('ordens_producao.excluir');
+  const temBaixas =
+    !!baixas?.consolidada ||
+    !!baixas?.operacoes.some((o) => o.baixa) ||
+    (baixasMp?.baixas.length ?? 0) > 0;
+  const trocandoDesenho =
+    !!edicao && edicao.produtoCodigo.trim() !== op.produtoCodigo.trim();
   const operacoesSemBaixa =
     baixas?.operacoes.filter((o) => !o.baixa) ?? [];
 
@@ -153,6 +208,29 @@ export function OrdemProducaoDetailPage() {
             >
               {op.baixada ? 'Baixada' : 'Aberta'}
             </span>
+            {opAberta && podeEditar && !edicao && (
+              <button
+                type="button"
+                className="btn"
+                onClick={() =>
+                  setEdicao({
+                    produtoCodigo: op.produtoCodigo,
+                    quantidade: op.quantidade,
+                    tipo: op.tipo ?? 'PRD',
+                    clienteNome: op.clienteNome ?? '',
+                  })
+                }
+              >
+                Alterar
+              </button>
+            )}
+            {opAberta && podeExcluir && !temBaixas && (
+              <ConfirmarExclusao
+                pergunta={`Excluir a OP ${op.codigo}?`}
+                pendente={excluir.isPending}
+                onConfirmar={() => excluir.mutate()}
+              />
+            )}
             {opAberta && can('ordens_producao.imprimir') && (
               <Link to={`/ordens-producao/${op.id}/emissao`} className="btn">
                 Emitir OP
@@ -164,6 +242,72 @@ export function OrdemProducaoDetailPage() {
           </>
         }
       />
+
+      {excluir.isError && (
+        <p className="alert alert-error">{(excluir.error as Error).message}</p>
+      )}
+
+      {edicao && (
+        <section className="card">
+          <h3>Alterar OP (PC1028)</h3>
+          <form className="form-grid" onSubmit={submitAlterar}>
+            <label>
+              Desenho do cliente
+              <input
+                value={edicao.produtoCodigo}
+                maxLength={15}
+                disabled={temBaixas}
+                onChange={(e) => setEdicao({ ...edicao, produtoCodigo: e.target.value })}
+              />
+            </label>
+            <label>
+              Quantidade
+              <input
+                type="number"
+                min={1}
+                value={edicao.quantidade}
+                onChange={(e) => setEdicao({ ...edicao, quantidade: Number(e.target.value) })}
+              />
+            </label>
+            <label>
+              Tipo
+              <select value={edicao.tipo} onChange={(e) => setEdicao({ ...edicao, tipo: e.target.value })}>
+                {TIPOS_OP.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Cliente
+              <input
+                value={edicao.clienteNome}
+                maxLength={40}
+                onChange={(e) => setEdicao({ ...edicao, clienteNome: e.target.value })}
+              />
+            </label>
+            {temBaixas && (
+              <p className="muted">OP com baixas: o desenho não pode ser trocado.</p>
+            )}
+            {trocandoDesenho && (
+              <p className="muted">
+                Trocar o desenho copia o roteiro do novo desenho (equipamentos padrão) e descarta as
+                requisições de MP já numeradas. Emita a OP de novo depois de salvar.
+              </p>
+            )}
+            {alterar.isError && <p className="erro">{(alterar.error as Error).message}</p>}
+            <div className="form-actions">
+              <button type="submit" className="btn btn-primary" disabled={alterar.isPending}>
+                {alterar.isPending ? 'Salvando…' : 'Salvar'}
+              </button>
+              <button type="button" className="btn" onClick={() => setEdicao(null)}>
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
 
       <section className="card">
       <dl className="detail-grid">
@@ -419,6 +563,8 @@ export function OrdemProducaoDetailPage() {
         <p>Carregando baixas de MP...</p>
       ) : baixasMp ? (
         <>
+          {/* PC1028 só mostrava o alerta com a OP aberta (WOP-BAIXADA ≠ "S"). */}
+          {opAberta && <AlertaEstoqueMp itens={baixasMp.estoqueMp} quantidade={op.quantidade} />}
           {baixasMp.materiasPrimasSugeridas.length > 0 && (
             <>
               <h4>MPs do roteiro (processo produtivo)</h4>
