@@ -206,3 +206,93 @@ describe('ordem de produção', () => {
     expect((await http.get(`/api/ordens-producao/${opId}/emissao`).set(auth(tokenAdmin))).status).toBe(400);
   });
 });
+
+describe('consultas do sistema antigo (compras e histórico)', () => {
+  let pedidoId: number;
+
+  beforeAll(async () => {
+    const pedido = await prisma.pedidoCompra.create({
+      data: {
+        codigo: 777,
+        dataPedido: new Date('2025-08-28'),
+        ordemProducaoCodigo: 79333,
+        mensagens: ['ENTREGAR NA PORTARIA'],
+        itens: [{ classeLetra: 'P', classeNumero: 45, itemCodigo: 160, quantidade: '33.600' }],
+      },
+    });
+    pedidoId = pedido.id;
+    await prisma.legadoRegistro.createMany({
+      data: [
+        {
+          arquivo: 'PCPA41I.DAT',
+          programa: 'PC1041',
+          chave: '777|',
+          situacao: 'ATIVO',
+          posicao: 2000,
+          dados: { pdCodPedido: '777', pdOp: '79333' },
+        },
+        {
+          arquivo: 'PCPA41I.DAT',
+          programa: 'PC1041',
+          chave: '777|',
+          situacao: 'SOBRESCRITO',
+          posicao: 130,
+          dados: {
+            pdCodPedido: '777',
+            pdOp: '31389',
+            anoPedido: '2005',
+            mesPedido: '7',
+            diaPedido: '29',
+            pdTabComplemetar: [{ pdGrupoL: 'P', pdGrupoN: '45', pdItem: '34', pdQuantid: '16.240' }],
+          },
+        },
+      ],
+    });
+  });
+
+  it('sem permissão de compras/histórico → 403', async () => {
+    const { body } = await login('leitor', 'Leitor#Teste1');
+    const t = body.accessToken;
+    expect((await http.get('/api/compras/pedidos').set(auth(t))).status).toBe(403);
+    expect((await http.get('/api/legado/arquivos').set(auth(t))).status).toBe(403);
+  });
+
+  it('pedido traz as versões sobrescritas do mesmo número', async () => {
+    const lista = await http.get('/api/compras/pedidos?search=79333').set(auth(tokenAdmin));
+    expect(lista.body.data.map((p: { id: number }) => p.id)).toEqual([pedidoId]);
+
+    const res = await http.get(`/api/compras/pedidos/${pedidoId}`).set(auth(tokenAdmin));
+    expect(res.status).toBe(200);
+    expect(res.body.mensagens).toEqual(['ENTREGAR NA PORTARIA']);
+    expect(res.body.versoesAnteriores).toHaveLength(1);
+    expect(res.body.versoesAnteriores[0]).toMatchObject({
+      dataPedido: '2005-07-29',
+      ordemProducaoCodigo: 31389,
+      itens: [{ materiaPrima: 'P4500034', quantidade: '16.240' }],
+    });
+  });
+
+  it('histórico: conta por situação e busca dentro do registro', async () => {
+    const arquivos = await http.get('/api/legado/arquivos').set(auth(tokenAdmin));
+    expect(arquivos.body.find((a: { arquivo: string }) => a.arquivo === 'PCPA41I.DAT')).toMatchObject({
+      ativos: 1,
+      sobrescritos: 1,
+    });
+
+    const busca = await http
+      .get('/api/legado/registros?arquivo=PCPA41I.DAT&search=31389')
+      .set(auth(tokenAdmin));
+    expect(busca.body.meta.total).toBe(1);
+    expect(busca.body.data[0].situacao).toBe('SOBRESCRITO');
+
+    // "%" é literal na busca, não curinga
+    const curinga = await http
+      .get('/api/legado/registros?arquivo=PCPA41I.DAT&search=%25')
+      .set(auth(tokenAdmin));
+    expect(curinga.body.meta.total).toBe(0);
+
+    expect(
+      (await http.get('/api/legado/registros?arquivo=NAOEXISTE.DAT').set(auth(tokenAdmin))).status,
+    ).toBe(404);
+  });
+});
