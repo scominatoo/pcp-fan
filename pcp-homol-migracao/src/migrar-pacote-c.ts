@@ -21,24 +21,11 @@ import {
   INDEXED_PCPA04I,
   lerRegistrosIndexados,
 } from './ler-indexed-dat';
-import { sanitizarTexto } from './migracao-utils';
+import { decimalCobol, sanitizarTexto } from './migracao-utils';
 
 config({ path: resolve(__dirname, '../.env') });
 
 const prisma = new PrismaClient();
-
-/** PIC 9(n)V9(m) DISPLAY → string decimal (ou null se zerado). */
-function parseDecimalDisplay(
-  raw: string,
-  casasDecimais: number,
-): string | null {
-  const digitos = String(raw ?? '').replace(/\D/g, '');
-  if (!digitos || /^0+$/.test(digitos)) return null;
-  const padded = digitos.padStart(casasDecimais + 1, '0');
-  const intPart = padded.slice(0, -casasDecimais) || '0';
-  const decPart = padded.slice(-casasDecimais);
-  return `${parseInt(intPart, 10)}.${decPart}`;
-}
 
 type MpKey = string;
 function chaveMp(letra: string, numero: number, item: number): MpKey {
@@ -86,15 +73,18 @@ async function migrarPcpa22Ii(lookup: Map<MpKey, number>) {
 
     const descricaoCompl1 = sanitizarTexto(String(r.descricao1)) || null;
     const descricaoCompl2 = sanitizarTexto(String(r.descricao2)) || null;
-    const precoCompra = parseDecimalDisplay(String(r.precoCompra), 3);
-
     try {
       await prisma.materiaPrima.update({
         where: { id },
         data: {
           descricaoCompl1,
           descricaoCompl2,
-          precoCompra,
+          precoCompra: decimalCobol(r.precoCompra, 3),
+          comprimentoTolMax: decimalCobol(r.tolCompMax, 2),
+          comprimentoTolMin: decimalCobol(r.tolCompMin, 2),
+          roloDiametroExterno: decimalCobol(r.roloDExt, 2),
+          roloDiametroInterno: decimalCobol(r.roloDInt, 2),
+          roloPeso: decimalCobol(r.roloPeso, 2),
         },
       });
       ok++;

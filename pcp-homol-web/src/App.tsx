@@ -26,6 +26,12 @@ import { ProdutoFormPage } from './pages/produtos/ProdutoFormPage';
 import { ProdutosPage } from './pages/produtos/ProdutosPage';
 import { ClienteDetailPage } from './pages/clientes/ClienteDetailPage';
 import { ClientesPage } from './pages/clientes/ClientesPage';
+import { FornecedorDetailPage } from './pages/compras/FornecedorDetailPage';
+import { FornecedoresPage } from './pages/compras/FornecedoresPage';
+import { PedidoCompraDetailPage } from './pages/compras/PedidoCompraDetailPage';
+import { PedidosCompraPage } from './pages/compras/PedidosCompraPage';
+import { TransportadorasPage } from './pages/compras/TransportadorasPage';
+import { LegadoPage } from './pages/legado/LegadoPage';
 import { TrocarSenhaPage } from './pages/TrocarSenhaPage';
 import { UsuarioFormPage } from './pages/usuarios/UsuarioFormPage';
 import { UsuariosPage } from './pages/usuarios/UsuariosPage';
@@ -58,6 +64,12 @@ export default function App() {
               <Route path="materia-prima/:id" element={<RequireFormPermission modulo="materia_prima"><MateriaPrimaFormPage /></RequireFormPermission>} />
               <Route path="clientes" element={<RequirePermission perm="clientes.ver"><ClientesPage /></RequirePermission>} />
               <Route path="clientes/:id" element={<RequirePermission perm="clientes.ver"><ClienteDetailPage /></RequirePermission>} />
+              <Route path="compras/pedidos" element={<RequirePermission perm="compras.ver"><PedidosCompraPage /></RequirePermission>} />
+              <Route path="compras/pedidos/:id" element={<RequirePermission perm="compras.ver"><PedidoCompraDetailPage /></RequirePermission>} />
+              <Route path="compras/fornecedores" element={<RequirePermission perm="compras.ver"><FornecedoresPage /></RequirePermission>} />
+              <Route path="compras/fornecedores/:id" element={<RequirePermission perm="compras.ver"><FornecedorDetailPage /></RequirePermission>} />
+              <Route path="compras/transportadoras" element={<RequirePermission perm="compras.ver"><TransportadorasPage /></RequirePermission>} />
+              <Route path="legado" element={<RequirePermission perm="legado.ver"><LegadoPage /></RequirePermission>} />
               <Route path="ordens-producao" element={<RequirePermission perm="ordens_producao.ver"><OrdensProducaoPage /></RequirePermission>} />
               <Route
                 path="ordens-producao/novo"

@@ -6,6 +6,8 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { ClientesModule } from './clientes/clientes.module';
+import { ComprasModule } from './compras/compras.module';
+import { LegadoModule } from './legado/legado.module';
 import { EquipamentosModule } from './equipamentos/equipamentos.module';
 import { HealthModule } from './health/health.module';
 import { MateriaPrimaModule } from './materia-prima/materia-prima.module';
@@ -35,6 +37,8 @@ import { SecoesModule } from './secoes/secoes.module';
     SecoesModule,
     ProcessosModule,
     ClientesModule,
+    ComprasModule,
+    LegadoModule,
     OrdensProducaoModule,
     ProgramacaoModule,
     RelatoriosModule,

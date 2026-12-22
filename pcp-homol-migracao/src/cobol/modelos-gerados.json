@@ -1,0 +1,4250 @@
+[
+  {
+    "arquivo": "PCPA05I.DAT",
+    "modelo": "Fornecedor",
+    "programa": "PC1005",
+    "tamanho": 374,
+    "chave": [
+      "FOR-CODIGO"
+    ],
+    "colunasChave": [
+      "codigo"
+    ],
+    "colunas": [
+      {
+        "coluna": "codigo",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.COD-FORNECEDOR.FOR-CODIGO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "empresa",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-EMPRESA",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "sufixo",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-SUFIXO",
+        "prisma": "String?  @db.VarChar(20)"
+      },
+      {
+        "coluna": "endereco",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-ENDERECO",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "cobrcf",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-COBRCF",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "cidade",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-CIDADE",
+        "prisma": "String?  @db.VarChar(20)"
+      },
+      {
+        "coluna": "estado",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-ESTADO",
+        "prisma": "String?  @db.VarChar(2)"
+      },
+      {
+        "coluna": "cep1",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-CEP.FOR-CEP1",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "cep2",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-CEP.FOR-CEP2",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "fone1",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-FONE1",
+        "prisma": "String?  @db.VarChar(9)"
+      },
+      {
+        "coluna": "fone2",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-FONE2",
+        "prisma": "String?  @db.VarChar(9)"
+      },
+      {
+        "coluna": "fone3",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-FONE3",
+        "prisma": "String?  @db.VarChar(9)"
+      },
+      {
+        "coluna": "fone4",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-FONE4",
+        "prisma": "String?  @db.VarChar(9)"
+      },
+      {
+        "coluna": "fone5",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-FONE5",
+        "prisma": "String?  @db.VarChar(9)"
+      },
+      {
+        "coluna": "ddd",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-DDD",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "inscr",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-INSCR",
+        "prisma": "String?  @db.VarChar(18)"
+      },
+      {
+        "coluna": "cgc",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-CGC",
+        "prisma": "String?  @db.VarChar(18)"
+      },
+      {
+        "coluna": "contato1",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-CONTATO1",
+        "prisma": "String?  @db.VarChar(14)"
+      },
+      {
+        "coluna": "contato2",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-CONTATO2",
+        "prisma": "String?  @db.VarChar(14)"
+      },
+      {
+        "coluna": "contato3",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-CONTATO3",
+        "prisma": "String?  @db.VarChar(14)"
+      },
+      {
+        "coluna": "ddi",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-DDI",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "fax",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-FAX",
+        "prisma": "String?  @db.VarChar(8)"
+      },
+      {
+        "coluna": "telex",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-TELEX",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "bairro",
+        "tipo": "campo",
+        "origem": "REG-FORNECEDOR.FOR-BAIRRO",
+        "prisma": "String?  @db.VarChar(20)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA15I.DAT",
+    "modelo": "IcmsEstado",
+    "programa": "PC1004",
+    "tamanho": 5,
+    "chave": [
+      "ESTACM"
+    ],
+    "colunasChave": [
+      "estacm"
+    ],
+    "colunas": [
+      {
+        "coluna": "estacm",
+        "tipo": "campo",
+        "origem": "REG-ICM.ESTACM",
+        "prisma": "String?  @db.VarChar(2)"
+      },
+      {
+        "coluna": "porcentagem",
+        "tipo": "campo",
+        "origem": "REG-ICM.PORCENTAGEM",
+        "prisma": "Decimal? @db.Decimal(3, 1)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA17I.DAT",
+    "modelo": "Transportadora",
+    "programa": "PC1004",
+    "tamanho": 202,
+    "chave": [
+      "TR-CODIGO"
+    ],
+    "colunasChave": [
+      "codigo"
+    ],
+    "colunas": [
+      {
+        "coluna": "codigo",
+        "tipo": "campo",
+        "origem": "REG-TRANSP.COD-TRANSP.TR-CODIGO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "empresa",
+        "tipo": "campo",
+        "origem": "REG-TRANSP.TR-EMPRESA",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "endereco",
+        "tipo": "campo",
+        "origem": "REG-TRANSP.TR-ENDERECO",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "cidade",
+        "tipo": "campo",
+        "origem": "REG-TRANSP.TR-CIDADE",
+        "prisma": "String?  @db.VarChar(20)"
+      },
+      {
+        "coluna": "estado",
+        "tipo": "campo",
+        "origem": "REG-TRANSP.TR-ESTADO",
+        "prisma": "String?  @db.VarChar(2)"
+      },
+      {
+        "coluna": "cep",
+        "tipo": "campo",
+        "origem": "REG-TRANSP.TR-CEP",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "fone1",
+        "tipo": "campo",
+        "origem": "REG-TRANSP.TR-FONE1",
+        "prisma": "String?  @db.VarChar(8)"
+      },
+      {
+        "coluna": "fone2",
+        "tipo": "campo",
+        "origem": "REG-TRANSP.TR-FONE2",
+        "prisma": "String?  @db.VarChar(8)"
+      },
+      {
+        "coluna": "ddd",
+        "tipo": "campo",
+        "origem": "REG-TRANSP.TR-DDD",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "cgc",
+        "tipo": "campo",
+        "origem": "REG-TRANSP.TR-CGC",
+        "prisma": "String?  @db.VarChar(18)"
+      },
+      {
+        "coluna": "inscricao",
+        "tipo": "campo",
+        "origem": "REG-TRANSP.TR-INSCRICAO",
+        "prisma": "String?  @db.VarChar(18)"
+      },
+      {
+        "coluna": "cep2",
+        "tipo": "campo",
+        "origem": "REG-TRANSP.TR-CEP2",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "bairro",
+        "tipo": "campo",
+        "origem": "REG-TRANSP.TR-BAIRRO",
+        "prisma": "String?  @db.VarChar(20)"
+      },
+      {
+        "coluna": "tipo",
+        "tipo": "campo",
+        "origem": "REG-TRANSP.TR-TIPO",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "sufixo",
+        "tipo": "campo",
+        "origem": "REG-TRANSP.TR-SUFIXO",
+        "prisma": "String?  @db.VarChar(10)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA18M.DAT",
+    "modelo": "ProdutoCadastroLancamento",
+    "programa": "PC1018",
+    "tamanho": 113,
+    "chave": [
+      "LCTO-CAD"
+    ],
+    "colunasChave": [
+      "lctoCad"
+    ],
+    "colunas": [
+      {
+        "coluna": "lctoCad",
+        "tipo": "campo",
+        "origem": "REG-CADASTRO.LCTO-CAD",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "grupoCad",
+        "tipo": "campo",
+        "origem": "REG-CADASTRO.CODIGO-CAD.GRUPO-CAD",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "classifCad",
+        "tipo": "campo",
+        "origem": "REG-CADASTRO.CODIGO-CAD.CLASSIF-CAD",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "itemCad",
+        "tipo": "campo",
+        "origem": "REG-CADASTRO.CODIGO-CAD.ITEM-CAD",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "quantidadeCad",
+        "tipo": "campo",
+        "origem": "REG-CADASTRO.QUANTIDADE-CAD",
+        "prisma": "Decimal? @db.Decimal(12, 3)"
+      },
+      {
+        "coluna": "anoCad",
+        "tipo": "campo",
+        "origem": "REG-CADASTRO.DATA-CAD.ANO-CAD",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesCad",
+        "tipo": "campo",
+        "origem": "REG-CADASTRO.DATA-CAD.MES-CAD",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaCad",
+        "tipo": "campo",
+        "origem": "REG-CADASTRO.DATA-CAD.DIA-CAD",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "flagCad",
+        "tipo": "campo",
+        "origem": "REG-CADASTRO.FLAG-CAD",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "ultLcto",
+        "tipo": "campo",
+        "origem": "REG-CADASTRO.ULT-LCTO",
+        "prisma": "Int?"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA19II.DAT",
+    "modelo": "ProdutoGrupoAuxiliar",
+    "programa": "PC1019",
+    "tamanho": 253,
+    "chave": [
+      "GRU-CODIGO-AUX"
+    ],
+    "colunasChave": [
+      "codigoAux"
+    ],
+    "colunas": [
+      {
+        "coluna": "codigoAux",
+        "tipo": "campo",
+        "origem": "REG-GRUPO-AUX.GRU-CHAVE-AUX.GRU-CODIGO-AUX",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "obs1",
+        "tipo": "campo",
+        "origem": "REG-GRUPO-AUX.GRU-OBS1",
+        "prisma": "String?  @db.VarChar(50)"
+      },
+      {
+        "coluna": "obs2",
+        "tipo": "campo",
+        "origem": "REG-GRUPO-AUX.GRU-OBS2",
+        "prisma": "String?  @db.VarChar(50)"
+      },
+      {
+        "coluna": "obs3",
+        "tipo": "campo",
+        "origem": "REG-GRUPO-AUX.GRU-OBS3",
+        "prisma": "String?  @db.VarChar(50)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA23I.DAT",
+    "modelo": "PedidoPlanejamento",
+    "programa": "PC1025",
+    "tamanho": 1131,
+    "chave": [
+      "PD-COD-PEDIDO"
+    ],
+    "colunasChave": [
+      "codPedido"
+    ],
+    "colunas": [
+      {
+        "coluna": "codPedido",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.COD-PEDIDO.PD-COD-PEDIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "tabItens",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-TAB-ITENS",
+        "prisma": "String?  @db.VarChar(840)"
+      },
+      {
+        "coluna": "comisR",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-COMIS-R",
+        "prisma": "Decimal? @db.Decimal(4, 2)"
+      },
+      {
+        "coluna": "frete",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-FRETE",
+        "prisma": "Decimal? @db.Decimal(8, 3)"
+      },
+      {
+        "coluna": "op",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-OP",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "totalFS",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-TOTAL-F-S",
+        "prisma": "Decimal? @db.Decimal(8, 3)"
+      },
+      {
+        "coluna": "icm",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-ICM",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "codCliente",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-COD-CLIENTE",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "codTransp",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-COD-TRANSP",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "marca",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-MARCA",
+        "prisma": "String?  @db.VarChar(8)"
+      },
+      {
+        "coluna": "numero",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-NUMERO",
+        "prisma": "String?  @db.VarChar(8)"
+      },
+      {
+        "coluna": "quantidade",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-QUANTIDADE",
+        "prisma": "String?  @db.VarChar(8)"
+      },
+      {
+        "coluna": "especie",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-ESPECIE",
+        "prisma": "String?  @db.VarChar(8)"
+      },
+      {
+        "coluna": "natoper",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-NATOPER",
+        "prisma": "String?  @db.VarChar(4)"
+      },
+      {
+        "coluna": "viatransp",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-VIATRANSP",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "condicoes1",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-CONDICOES1",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "condicoes2",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-CONDICOES2",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "condicoes3",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-CONDICOES3",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "condicoes4",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-CONDICOES4",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "condicoes5",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-CONDICOES5",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "condicoes6",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-CONDICOES6",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "locentr",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-LOCENTR",
+        "prisma": "String?  @db.VarChar(32)"
+      },
+      {
+        "coluna": "flag",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-FLAG",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "mensagem1",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-MENSAGEM1",
+        "prisma": "String?  @db.VarChar(20)"
+      },
+      {
+        "coluna": "mensagem2",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-MENSAGEM2",
+        "prisma": "String?  @db.VarChar(20)"
+      },
+      {
+        "coluna": "fiscal2",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-FISCAL2",
+        "prisma": "String?  @db.VarChar(4)"
+      },
+      {
+        "coluna": "contabil",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-CONTABIL",
+        "prisma": "Decimal? @db.Decimal(16, 2)"
+      },
+      {
+        "coluna": "cancela",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-CANCELA",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "liberacao",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-LIBERACAO",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "desconto",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-DESCONTO",
+        "prisma": "Decimal? @db.Decimal(4, 2)"
+      },
+      {
+        "coluna": "consrev",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-CONSREV",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "branco",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-BRANCO",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "descarga",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-DESCARGA",
+        "prisma": "String?  @db.VarChar(15)"
+      },
+      {
+        "coluna": "anoEmissao",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-EMISSAO.PD-ANO-EMISSAO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesEmissao",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-EMISSAO.PD-MES-EMISSAO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaEmissao",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-EMISSAO.PD-DIA-EMISSAO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "tpPedido",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-TP-PEDIDO",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "atualizacao",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-ATUALIZACAO",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "branco2",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.BRANCO",
+        "prisma": "String?  @db.VarChar(2)"
+      },
+      {
+        "coluna": "anoDolar",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-DATA-DOLAR.PD-ANO-DOLAR",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesDolar",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-DATA-DOLAR.PD-MES-DOLAR",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaDolar",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-DATA-DOLAR.PD-DIA-DOLAR",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "nfEmitida",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-NF-EMITIDA",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "tipoFrete",
+        "tipo": "campo",
+        "origem": "REG-PEDIDO.PD-TIPO-FRETE",
+        "prisma": "String?  @db.VarChar(1)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA33I.DAT",
+    "modelo": "ClasseMateriaPrima",
+    "programa": "PC1033",
+    "tamanho": 64,
+    "chave": [
+      "CL-LETRA",
+      "CL-CLASSE"
+    ],
+    "colunasChave": [
+      "letra",
+      "classe"
+    ],
+    "colunas": [
+      {
+        "coluna": "letra",
+        "tipo": "campo",
+        "origem": "REG-CLASSE.CL-CODIGO.CL-LETRA",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "classe",
+        "tipo": "campo",
+        "origem": "REG-CLASSE.CL-CODIGO.CL-CLASSE",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "descricao",
+        "tipo": "campo",
+        "origem": "REG-CLASSE.CL-DESCRICAO",
+        "prisma": "String?  @db.VarChar(40)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA34I.DAT",
+    "modelo": "RequisicaoCompra",
+    "programa": "PC1034",
+    "tamanho": 1863,
+    "chave": [
+      "PD-COD-PEDIDO",
+      "PD-SPACES"
+    ],
+    "colunasChave": [
+      "codPedido",
+      "spaces"
+    ],
+    "colunas": [
+      {
+        "coluna": "codPedido",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.COD-PEDIDO.PD-COD-PEDIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "spaces",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.COD-PEDIDO.PD-SPACES",
+        "prisma": "String?  @db.VarChar(5)"
+      },
+      {
+        "coluna": "pedFor",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-PED-FOR",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "ipi",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-IPI",
+        "prisma": "Decimal? @db.Decimal(4, 2)"
+      },
+      {
+        "coluna": "despfin",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DESPFIN",
+        "prisma": "Decimal? @db.Decimal(4, 2)"
+      },
+      {
+        "coluna": "frete",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-FRETE",
+        "prisma": "Decimal? @db.Decimal(8, 2)"
+      },
+      {
+        "coluna": "codTransp",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-COD-TRANSP",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "condicoes1",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-CONDICOES1",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "condicoes2",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-CONDICOES2",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "condicoes3",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-CONDICOES3",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mensagem",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "flag",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-FLAG",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "mensagem1",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM1",
+        "prisma": "String?  @db.VarChar(62)"
+      },
+      {
+        "coluna": "mensagem2",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM2",
+        "prisma": "String?  @db.VarChar(18)"
+      },
+      {
+        "coluna": "mensagem3",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM3",
+        "prisma": "String?  @db.VarChar(78)"
+      },
+      {
+        "coluna": "mensagem4",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM4",
+        "prisma": "String?  @db.VarChar(2)"
+      },
+      {
+        "coluna": "mensagem5",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM5",
+        "prisma": "String?  @db.VarChar(78)"
+      },
+      {
+        "coluna": "mensagem6",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM6",
+        "prisma": "String?  @db.VarChar(2)"
+      },
+      {
+        "coluna": "desconto",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DESCONTO",
+        "prisma": "Decimal? @db.Decimal(4, 2)"
+      },
+      {
+        "coluna": "cancela",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-CANCELA",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "liberacao",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-LIBERACAO",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "locent",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-LOCENT",
+        "prisma": "String?  @db.VarChar(25)"
+      },
+      {
+        "coluna": "nome",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-NOME",
+        "prisma": "String?  @db.VarChar(15)"
+      },
+      {
+        "coluna": "codFor",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-COD-FOR",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "branco",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-BRANCO",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "dtLib",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DT-LIB",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "dtReq",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DT-REQ",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "anoPedido",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DT-PED.ANO-PEDIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesPedido",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DT-PED.MES-PEDIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaPedido",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DT-PED.DIA-PEDIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "tabComplemetar",
+        "tipo": "json",
+        "origem": "REG-COMPRA.PD-TAB-COMPLEMETAR",
+        "prisma": "Json?"
+      },
+      {
+        "coluna": "tabNfFornec",
+        "tipo": "json",
+        "origem": "REG-COMPRA.PD-TAB-NF-FORNECEDOR.PD-TAB-NF-FORNEC",
+        "prisma": "Json?"
+      },
+      {
+        "coluna": "anoEntrega",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DATA-ENTREGA.PD-ANO-ENTREGA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesEntrega",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DATA-ENTREGA.PD-MES-ENTREGA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaEntrega",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DATA-ENTREGA.PD-DIA-ENTREGA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "cliente",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-CLIENTE",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "depto",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DEPTO",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "setor",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-SETOR",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "condEnt",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-COND-ENT",
+        "prisma": "String?  @db.VarChar(10)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA34II.DAT",
+    "modelo": "RequisicaoCompraItem",
+    "programa": "PC1034",
+    "tamanho": 32,
+    "chave": [
+      "PD-AB-GRUPO-L",
+      "PD-AB-GRUPO-N",
+      "PED-AB-ITEN",
+      "PED-AB-PEDIDO",
+      "PED-AB-INDICE"
+    ],
+    "colunasChave": [
+      "pdAbGrupoL",
+      "pdAbGrupoN",
+      "abIten",
+      "abPedido",
+      "abIndice"
+    ],
+    "colunas": [
+      {
+        "coluna": "pdAbGrupoL",
+        "tipo": "campo",
+        "origem": "REG-PED-PRIMA.PED-AB-CODIGO.PED-AB-PRODUTO.PED-AB-GRUPO.PD-AB-GRUPO-L",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "pdAbGrupoN",
+        "tipo": "campo",
+        "origem": "REG-PED-PRIMA.PED-AB-CODIGO.PED-AB-PRODUTO.PED-AB-GRUPO.PD-AB-GRUPO-N",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "abIten",
+        "tipo": "campo",
+        "origem": "REG-PED-PRIMA.PED-AB-CODIGO.PED-AB-PRODUTO.PED-AB-ITEN",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "abPedido",
+        "tipo": "campo",
+        "origem": "REG-PED-PRIMA.PED-AB-CODIGO.PED-AB-PEDIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "abIndice",
+        "tipo": "campo",
+        "origem": "REG-PED-PRIMA.PED-AB-CODIGO.PED-AB-INDICE",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "abQuantid",
+        "tipo": "campo",
+        "origem": "REG-PED-PRIMA.PED-AB-QUANTID",
+        "prisma": "Decimal? @db.Decimal(9, 3)"
+      },
+      {
+        "coluna": "abFlag",
+        "tipo": "campo",
+        "origem": "REG-PED-PRIMA.PED-AB-FLAG",
+        "prisma": "String?  @db.VarChar(1)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA34M.DAT",
+    "modelo": "RequisicaoCompraMensagem",
+    "programa": "PC1034",
+    "tamanho": 460,
+    "chave": [
+      "PD-COD-PEDIDO-M",
+      "PD-SPACES-M"
+    ],
+    "colunasChave": [
+      "codPedidoM",
+      "spacesM"
+    ],
+    "colunas": [
+      {
+        "coluna": "codPedidoM",
+        "tipo": "campo",
+        "origem": "REG-COMPRA-M.COD-PEDIDO-M.PD-COD-PEDIDO-M",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "spacesM",
+        "tipo": "campo",
+        "origem": "REG-COMPRA-M.COD-PEDIDO-M.PD-SPACES-M",
+        "prisma": "String?  @db.VarChar(5)"
+      },
+      {
+        "coluna": "mensagem7",
+        "tipo": "campo",
+        "origem": "REG-COMPRA-M.PD-MENSAGEM7",
+        "prisma": "String?  @db.VarChar(80)"
+      },
+      {
+        "coluna": "mensagem8",
+        "tipo": "campo",
+        "origem": "REG-COMPRA-M.PD-MENSAGEM8",
+        "prisma": "String?  @db.VarChar(80)"
+      },
+      {
+        "coluna": "mensagem9",
+        "tipo": "campo",
+        "origem": "REG-COMPRA-M.PD-MENSAGEM9",
+        "prisma": "String?  @db.VarChar(80)"
+      },
+      {
+        "coluna": "mensagem10",
+        "tipo": "campo",
+        "origem": "REG-COMPRA-M.PD-MENSAGEM10",
+        "prisma": "String?  @db.VarChar(80)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA34A.DAT",
+    "modelo": "RequisicaoCompraAberta",
+    "programa": "PC1034",
+    "tamanho": 25,
+    "chave": [
+      "ANO-ABERTO",
+      "MES-ABERTO",
+      "DIA-ABERTO",
+      "PEDIDO-ABERTO"
+    ],
+    "colunasChave": [
+      "anoAberto",
+      "mesAberto",
+      "diaAberto",
+      "pedidoAberto"
+    ],
+    "colunas": [
+      {
+        "coluna": "anoAberto",
+        "tipo": "campo",
+        "origem": "REG-ABERTO.CHAVE-ABERTO.DATA-ABERTO.ANO-ABERTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesAberto",
+        "tipo": "campo",
+        "origem": "REG-ABERTO.CHAVE-ABERTO.DATA-ABERTO.MES-ABERTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaAberto",
+        "tipo": "campo",
+        "origem": "REG-ABERTO.CHAVE-ABERTO.DATA-ABERTO.DIA-ABERTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "pedidoAberto",
+        "tipo": "campo",
+        "origem": "REG-ABERTO.CHAVE-ABERTO.PEDIDO-ABERTO",
+        "prisma": "Int?"
+      }
+    ]
+  },
+  {
+    "arquivo": "IND-COMP.DAT",
+    "modelo": "RequisicaoCompraIndice",
+    "programa": "PC1034",
+    "tamanho": 10,
+    "chave": [
+      "WINDICE"
+    ],
+    "colunasChave": [
+      "windice"
+    ],
+    "colunas": [
+      {
+        "coluna": "windice",
+        "tipo": "campo",
+        "origem": "REG-INDICE.WINDICE",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "flagInd",
+        "tipo": "campo",
+        "origem": "REG-INDICE.FLAG-IND",
+        "prisma": "String?  @db.VarChar(3)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA50I.DAT",
+    "modelo": "AtrasoProgramacao",
+    "programa": "PC1050",
+    "tamanho": 66,
+    "chave": [
+      "ATRASO-PRG-ANO",
+      "ATRASO-PRG-MES",
+      "ATRASO-PRG-DIA",
+      "ATRASO-PRG-GRUPO",
+      "ATRASO-PRG-CLASSIF",
+      "ATRASO-PRG-ITEM",
+      "ATRASO-PRG-PLANO",
+      "ATRASO-PRG-SPACES"
+    ],
+    "colunasChave": [
+      "prgAno",
+      "prgMes",
+      "prgDia",
+      "prgGrupo",
+      "prgClassif",
+      "prgItem",
+      "prgPlano",
+      "prgSpaces"
+    ],
+    "colunas": [
+      {
+        "coluna": "prgAno",
+        "tipo": "campo",
+        "origem": "REG-ATRASO-PRG.ATRASO-PRG-CHAVE.ATRASO-PRG-DATA.ATRASO-PRG-ANO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "prgMes",
+        "tipo": "campo",
+        "origem": "REG-ATRASO-PRG.ATRASO-PRG-CHAVE.ATRASO-PRG-DATA.ATRASO-PRG-MES",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "prgDia",
+        "tipo": "campo",
+        "origem": "REG-ATRASO-PRG.ATRASO-PRG-CHAVE.ATRASO-PRG-DATA.ATRASO-PRG-DIA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "prgGrupo",
+        "tipo": "campo",
+        "origem": "REG-ATRASO-PRG.ATRASO-PRG-CHAVE.ATRASO-PRG-PRODUTO.ATRASO-PRG-GRUPO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "prgClassif",
+        "tipo": "campo",
+        "origem": "REG-ATRASO-PRG.ATRASO-PRG-CHAVE.ATRASO-PRG-PRODUTO.ATRASO-PRG-CLASSIF",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "prgItem",
+        "tipo": "campo",
+        "origem": "REG-ATRASO-PRG.ATRASO-PRG-CHAVE.ATRASO-PRG-PRODUTO.ATRASO-PRG-ITEM",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "prgPlano",
+        "tipo": "campo",
+        "origem": "REG-ATRASO-PRG.ATRASO-PRG-CHAVE.ATRASO-PRG-PLANO",
+        "prisma": "String?  @db.VarChar(2)"
+      },
+      {
+        "coluna": "prgSpaces",
+        "tipo": "campo",
+        "origem": "REG-ATRASO-PRG.ATRASO-PRG-CHAVE.ATRASO-PRG-SPACES",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "prgQtde",
+        "tipo": "campo",
+        "origem": "REG-ATRASO-PRG.ATRASO-PRG-QTDE",
+        "prisma": "Decimal? @db.Decimal(15, 3)"
+      },
+      {
+        "coluna": "prgPedidoCli",
+        "tipo": "campo",
+        "origem": "REG-ATRASO-PRG.ATRASO-PRG-PEDIDO-CLI",
+        "prisma": "String?  @db.VarChar(15)"
+      },
+      {
+        "coluna": "flagMZ",
+        "tipo": "campo",
+        "origem": "REG-ATRASO-PRG.ATRASO-FLAG-M-Z",
+        "prisma": "String?  @db.VarChar(1)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA53I.DAT",
+    "modelo": "EntradaMpPedido",
+    "programa": "PC1038",
+    "tamanho": 2863,
+    "chave": [
+      "PD-COD-PEDIDO",
+      "PD-SPACES"
+    ],
+    "colunasChave": [
+      "codPedido",
+      "spaces"
+    ],
+    "colunas": [
+      {
+        "coluna": "codPedido",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.COD-PEDIDO.PD-COD-PEDIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "spaces",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.COD-PEDIDO.PD-SPACES",
+        "prisma": "String?  @db.VarChar(5)"
+      },
+      {
+        "coluna": "pedFor",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-PED-FOR",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "ipi",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-IPI",
+        "prisma": "Decimal? @db.Decimal(4, 2)"
+      },
+      {
+        "coluna": "despfin",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DESPFIN",
+        "prisma": "Decimal? @db.Decimal(4, 2)"
+      },
+      {
+        "coluna": "frete",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-FRETE",
+        "prisma": "Decimal? @db.Decimal(8, 2)"
+      },
+      {
+        "coluna": "codTransp",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-COD-TRANSP",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "condicoes1",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-CONDICOES1",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "condicoes2",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-CONDICOES2",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "condicoes3",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-CONDICOES3",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mensagem",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "flag",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-FLAG",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "mensagem1",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM1",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "mensagem2",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM2",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "mensagem3",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM3",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "mensagem4",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM4",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "mensagem5",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM5",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "mensagem6",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM6",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "desconto",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DESCONTO",
+        "prisma": "Decimal? @db.Decimal(4, 2)"
+      },
+      {
+        "coluna": "cancela",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-CANCELA",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "liberacao",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-LIBERACAO",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "locent",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-LOCENT",
+        "prisma": "String?  @db.VarChar(25)"
+      },
+      {
+        "coluna": "nome",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-NOME",
+        "prisma": "String?  @db.VarChar(15)"
+      },
+      {
+        "coluna": "codFor",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-COD-FOR",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "condEnt",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-COND-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "dtLib",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DT-LIB",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "dtReq",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DT-REQ",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "anoPedido",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DT-PED.ANO-PEDIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesPedido",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DT-PED.MES-PEDIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaPedido",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DT-PED.DIA-PEDIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "tabComplemetar",
+        "tipo": "json",
+        "origem": "REG-COMPRA.PD-TAB-COMPLEMETAR",
+        "prisma": "Json?"
+      },
+      {
+        "coluna": "tabNfFornec",
+        "tipo": "json",
+        "origem": "REG-COMPRA.PD-TAB-NF-FORNECEDOR.PD-TAB-NF-FORNEC",
+        "prisma": "Json?"
+      },
+      {
+        "coluna": "dataEntrega",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DATA-ENTREGA",
+        "prisma": "String?  @db.VarChar(8)"
+      },
+      {
+        "coluna": "cliente",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-CLIENTE",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "branco",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-BRANCO",
+        "prisma": "Int?"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA53II.DAT",
+    "modelo": "EntradaMpItemAberto",
+    "programa": "PC1038",
+    "tamanho": 32,
+    "chave": [
+      "PD-AB-GRUPO-L",
+      "PD-AB-GRUPO-N",
+      "PED-AB-ITEN",
+      "PED-AB-PEDIDO",
+      "PED-AB-INDICE"
+    ],
+    "colunasChave": [
+      "pdAbGrupoL",
+      "pdAbGrupoN",
+      "abIten",
+      "abPedido",
+      "abIndice"
+    ],
+    "colunas": [
+      {
+        "coluna": "pdAbGrupoL",
+        "tipo": "campo",
+        "origem": "REG-PED-PRIMA.PED-AB-CODIGO.PED-AB-PRODUTO.PED-AB-GRUPO.PD-AB-GRUPO-L",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "pdAbGrupoN",
+        "tipo": "campo",
+        "origem": "REG-PED-PRIMA.PED-AB-CODIGO.PED-AB-PRODUTO.PED-AB-GRUPO.PD-AB-GRUPO-N",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "abIten",
+        "tipo": "campo",
+        "origem": "REG-PED-PRIMA.PED-AB-CODIGO.PED-AB-PRODUTO.PED-AB-ITEN",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "abPedido",
+        "tipo": "campo",
+        "origem": "REG-PED-PRIMA.PED-AB-CODIGO.PED-AB-PEDIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "abIndice",
+        "tipo": "campo",
+        "origem": "REG-PED-PRIMA.PED-AB-CODIGO.PED-AB-INDICE",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "abQuantid",
+        "tipo": "campo",
+        "origem": "REG-PED-PRIMA.PED-AB-QUANTID",
+        "prisma": "Decimal? @db.Decimal(9, 3)"
+      },
+      {
+        "coluna": "abFlag",
+        "tipo": "campo",
+        "origem": "REG-PED-PRIMA.PED-AB-FLAG",
+        "prisma": "String?  @db.VarChar(1)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA53A.DAT",
+    "modelo": "EntradaMpAberto",
+    "programa": "PC1038",
+    "tamanho": 25,
+    "chave": [
+      "ANO-ABERTO",
+      "MES-ABERTO",
+      "DIA-ABERTO",
+      "PEDIDO-ABERTO"
+    ],
+    "colunasChave": [
+      "anoAberto",
+      "mesAberto",
+      "diaAberto",
+      "pedidoAberto"
+    ],
+    "colunas": [
+      {
+        "coluna": "anoAberto",
+        "tipo": "campo",
+        "origem": "REG-ABERTO.CHAVE-ABERTO.DATA-ABERTO.ANO-ABERTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesAberto",
+        "tipo": "campo",
+        "origem": "REG-ABERTO.CHAVE-ABERTO.DATA-ABERTO.MES-ABERTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaAberto",
+        "tipo": "campo",
+        "origem": "REG-ABERTO.CHAVE-ABERTO.DATA-ABERTO.DIA-ABERTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "pedidoAberto",
+        "tipo": "campo",
+        "origem": "REG-ABERTO.CHAVE-ABERTO.PEDIDO-ABERTO",
+        "prisma": "Int?"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA65I.DAT",
+    "modelo": "EquipamentoGrupo",
+    "programa": "PC1065",
+    "tamanho": 32,
+    "chave": [
+      "GR-EQPTO-CODIGO"
+    ],
+    "colunasChave": [
+      "eqptoCodigo"
+    ],
+    "colunas": [
+      {
+        "coluna": "eqptoCodigo",
+        "tipo": "campo",
+        "origem": "REG-GR-EQPTO.GR-EQPTO-CHAVE.GR-EQPTO-CODIGO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "eqptoDescricao",
+        "tipo": "campo",
+        "origem": "REG-GR-EQPTO.GR-EQPTO-DESCRICAO",
+        "prisma": "String?  @db.VarChar(25)"
+      },
+      {
+        "coluna": "f",
+        "tipo": "campo",
+        "origem": "REG-GR-EQPTO.F",
+        "prisma": "String?  @db.VarChar(5)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA86I.DAT",
+    "modelo": "RequisicaoEstoque",
+    "programa": "PC1086",
+    "tamanho": 1863,
+    "chave": [
+      "PD-COD-PEDIDO",
+      "PD-SPACES"
+    ],
+    "colunasChave": [
+      "codPedido",
+      "spaces"
+    ],
+    "colunas": [
+      {
+        "coluna": "codPedido",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.COD-PEDIDO.PD-COD-PEDIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "spaces",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.COD-PEDIDO.PD-SPACES",
+        "prisma": "String?  @db.VarChar(5)"
+      },
+      {
+        "coluna": "pedFor",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-PED-FOR",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "ipi",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-IPI",
+        "prisma": "Decimal? @db.Decimal(4, 2)"
+      },
+      {
+        "coluna": "despfin",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DESPFIN",
+        "prisma": "Decimal? @db.Decimal(4, 2)"
+      },
+      {
+        "coluna": "frete",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-FRETE",
+        "prisma": "Decimal? @db.Decimal(8, 2)"
+      },
+      {
+        "coluna": "codTransp",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-COD-TRANSP",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "condicoes1",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-CONDICOES1",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "condicoes2",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-CONDICOES2",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "condicoes3",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-CONDICOES3",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mensagem",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "flag",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-FLAG",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "mensagem1",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM1",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "mensagem2",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM2",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "mensagem3",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM3",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "mensagem4",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM4",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "mensagem5",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM5",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "mensagem6",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-MENSAGEM0.PD-MENSAGEM6",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "desconto",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DESCONTO",
+        "prisma": "Decimal? @db.Decimal(4, 2)"
+      },
+      {
+        "coluna": "cancela",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-CANCELA",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "liberacao",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-LIBERACAO",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "locent",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-LOCENT",
+        "prisma": "String?  @db.VarChar(25)"
+      },
+      {
+        "coluna": "nome",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-NOME",
+        "prisma": "String?  @db.VarChar(15)"
+      },
+      {
+        "coluna": "codFor",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-COD-FOR",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "condEnt",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-COND-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "dtLib",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DT-LIB",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "dtReq",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DT-REQ",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "anoPedido",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DT-PED.ANO-PEDIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesPedido",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DT-PED.MES-PEDIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaPedido",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DT-PED.DIA-PEDIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "tabComplemetar",
+        "tipo": "json",
+        "origem": "REG-COMPRA.PD-TAB-COMPLEMETAR",
+        "prisma": "Json?"
+      },
+      {
+        "coluna": "tabNfFornec",
+        "tipo": "json",
+        "origem": "REG-COMPRA.PD-TAB-NF-FORNECEDOR.PD-TAB-NF-FORNEC",
+        "prisma": "Json?"
+      },
+      {
+        "coluna": "anoEntrega",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DATA-ENTREGA.PD-ANO-ENTREGA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesEntrega",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DATA-ENTREGA.PD-MES-ENTREGA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaEntrega",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DATA-ENTREGA.PD-DIA-ENTREGA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "cliente",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-CLIENTE",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "depto",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-DEPTO",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "setor",
+        "tipo": "campo",
+        "origem": "REG-COMPRA.PD-SETOR",
+        "prisma": "String?  @db.VarChar(10)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA94I.DAT",
+    "modelo": "AlmoxarifadoFerramenta",
+    "programa": "PC1094",
+    "tamanho": 137,
+    "chave": [
+      "C-CLIENTE",
+      "C-CODIGO"
+    ],
+    "colunasChave": [
+      "cliente",
+      "codigo"
+    ],
+    "colunas": [
+      {
+        "coluna": "cliente",
+        "tipo": "campo",
+        "origem": "REG-ALMOX.COD-ALMOX.C-CLIENTE",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "codigo",
+        "tipo": "campo",
+        "origem": "REG-ALMOX.COD-ALMOX.C-CODIGO",
+        "prisma": "String?  @db.VarChar(20)"
+      },
+      {
+        "coluna": "descricao",
+        "tipo": "campo",
+        "origem": "REG-ALMOX.C-DESCRICAO",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "obs",
+        "tipo": "campo",
+        "origem": "REG-ALMOX.C-OBS",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "box",
+        "tipo": "campo",
+        "origem": "REG-ALMOX.C-BOX",
+        "prisma": "String?  @db.VarChar(6)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA102I.DAT",
+    "modelo": "FerramentaPeca",
+    "programa": "PC1070",
+    "tamanho": 33,
+    "chave": [
+      "CONS-FR-FABR",
+      "CONS-FR-NUM",
+      "CONS-FR-MATR",
+      "CONS-PRODUTO"
+    ],
+    "colunasChave": [
+      "frFabr",
+      "frNum",
+      "frMatr",
+      "produto"
+    ],
+    "colunas": [
+      {
+        "coluna": "frFabr",
+        "tipo": "campo",
+        "origem": "REG-CONSULTA.CONS-CODIGO.CONS-FERRAMENTA.CONS-FR-FABR",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "frNum",
+        "tipo": "campo",
+        "origem": "REG-CONSULTA.CONS-CODIGO.CONS-FERRAMENTA.CONS-FR-NUM",
+        "prisma": "String?  @db.VarChar(15)"
+      },
+      {
+        "coluna": "frMatr",
+        "tipo": "campo",
+        "origem": "REG-CONSULTA.CONS-CODIGO.CONS-FERRAMENTA.CONS-FR-MATR",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "produto",
+        "tipo": "campo",
+        "origem": "REG-CONSULTA.CONS-CODIGO.CONS-PRODUTO",
+        "prisma": "String?  @db.VarChar(15)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA113I.DAT",
+    "modelo": "LocalEntrega",
+    "programa": "PC1113",
+    "tamanho": 73,
+    "chave": [
+      "LC-CODIGO"
+    ],
+    "colunasChave": [
+      "codigo"
+    ],
+    "colunas": [
+      {
+        "coluna": "codigo",
+        "tipo": "campo",
+        "origem": "REG-LOCAL.COD-LOCAL.LC-CODIGO",
+        "prisma": "String?  @db.VarChar(2)"
+      },
+      {
+        "coluna": "codLocalCliente",
+        "tipo": "campo",
+        "origem": "REG-LOCAL.COD-LOCAL-CLIENTE",
+        "prisma": "String?  @db.VarChar(15)"
+      },
+      {
+        "coluna": "descLocal",
+        "tipo": "campo",
+        "origem": "REG-LOCAL.LC-DESC-LOCAL",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "cliente",
+        "tipo": "campo",
+        "origem": "REG-LOCAL.LC-CLIENTE",
+        "prisma": "Int?"
+      }
+    ]
+  },
+  {
+    "arquivo": "CONT_OP5.DAT",
+    "modelo": "OpControleProduto",
+    "programa": "PC1028",
+    "tamanho": 60,
+    "chave": [
+      "OP5-PRODUTO"
+    ],
+    "colunasChave": [
+      "produto"
+    ],
+    "colunas": [
+      {
+        "coluna": "produto",
+        "tipo": "campo",
+        "origem": "REG-OP5.OP5-CODIGO.OP5-PRODUTO",
+        "prisma": "String?  @db.VarChar(15)"
+      },
+      {
+        "coluna": "op1",
+        "tipo": "campo",
+        "origem": "REG-OP5.OP5-OP1",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "op2",
+        "tipo": "campo",
+        "origem": "REG-OP5.OP5-OP2",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "op3",
+        "tipo": "campo",
+        "origem": "REG-OP5.OP5-OP3",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "op4",
+        "tipo": "campo",
+        "origem": "REG-OP5.OP5-OP4",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "op5",
+        "tipo": "campo",
+        "origem": "REG-OP5.OP5-OP5",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "ultima5",
+        "tipo": "campo",
+        "origem": "REG-OP5.OP5-5ULTIMA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "ultima4",
+        "tipo": "campo",
+        "origem": "REG-OP5.OP5-4ULTIMA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "ultima3",
+        "tipo": "campo",
+        "origem": "REG-OP5.OP5-3ULTIMA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "ultima2",
+        "tipo": "campo",
+        "origem": "REG-OP5.OP5-2ULTIMA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "ultima",
+        "tipo": "campo",
+        "origem": "REG-OP5.OP5-ULTIMA",
+        "prisma": "Int?"
+      }
+    ]
+  },
+  {
+    "arquivo": "ABERTO.DAT",
+    "modelo": "OpAbertaProduto",
+    "programa": "PC1028",
+    "tamanho": 55,
+    "chave": [
+      "AB-PRODUTO"
+    ],
+    "colunasChave": [
+      "produto"
+    ],
+    "colunas": [
+      {
+        "coluna": "produto",
+        "tipo": "campo",
+        "origem": "REG-ABERTO.AB-CODIGO.AB-PRODUTO",
+        "prisma": "String?  @db.VarChar(15)"
+      },
+      {
+        "coluna": "op",
+        "tipo": "campo",
+        "origem": "REG-ABERTO.AB-OP",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "op2",
+        "tipo": "campo",
+        "origem": "REG-ABERTO.AB-OP2",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "op3",
+        "tipo": "campo",
+        "origem": "REG-ABERTO.AB-OP3",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "op4",
+        "tipo": "campo",
+        "origem": "REG-ABERTO.AB-OP4",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "op5",
+        "tipo": "campo",
+        "origem": "REG-ABERTO.AB-OP5",
+        "prisma": "Int?"
+      }
+    ]
+  },
+  {
+    "arquivo": "DEL70XI.DAT",
+    "modelo": "ProcessoOperacaoExcluida",
+    "programa": "PC1070",
+    "tamanho": 668,
+    "chave": [
+      "YPROC-OP-PROD",
+      "YPROC-OP-COD"
+    ],
+    "colunasChave": [
+      "opProd",
+      "opCod"
+    ],
+    "colunas": [
+      {
+        "coluna": "opProd",
+        "tipo": "campo",
+        "origem": "YREG-PROC-OP.YPROC-OP-CHAVE.YPROC-OP-PROD",
+        "prisma": "String?  @db.VarChar(15)"
+      },
+      {
+        "coluna": "opCod",
+        "tipo": "campo",
+        "origem": "YREG-PROC-OP.YPROC-OP-CHAVE.YPROC-OP-COD",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "opDescricao",
+        "tipo": "campo",
+        "origem": "YREG-PROC-OP.YPROC-OP-DESCRICAO",
+        "prisma": "String?  @db.VarChar(60)"
+      },
+      {
+        "coluna": "opObs1",
+        "tipo": "campo",
+        "origem": "YREG-PROC-OP.YPROC-OP-OBS.YPROC-OP-OBS1",
+        "prisma": "String?  @db.VarChar(65)"
+      },
+      {
+        "coluna": "opObs2",
+        "tipo": "campo",
+        "origem": "YREG-PROC-OP.YPROC-OP-OBS.YPROC-OP-OBS2",
+        "prisma": "String?  @db.VarChar(35)"
+      },
+      {
+        "coluna": "opPlano",
+        "tipo": "campo",
+        "origem": "YREG-PROC-OP.YPROC-OP-PLANO",
+        "prisma": "String?  @db.VarChar(20)"
+      },
+      {
+        "coluna": "opSecao",
+        "tipo": "campo",
+        "origem": "YREG-PROC-OP.YPROC-OP-SECAO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "opPpHr",
+        "tipo": "campo",
+        "origem": "YREG-PROC-OP.YPROC-OP-PREPARACAO.YPROC-OP-PP-HR",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "opPpMn",
+        "tipo": "campo",
+        "origem": "YREG-PROC-OP.YPROC-OP-PREPARACAO.YPROC-OP-PP-MN",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "opPpSg",
+        "tipo": "campo",
+        "origem": "YREG-PROC-OP.YPROC-OP-PREPARACAO.YPROC-OP-PP-SG",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "opPdHr",
+        "tipo": "campo",
+        "origem": "YREG-PROC-OP.YPROC-OP-PRODUCAO.YPROC-OP-PD-HR",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "opPdMn",
+        "tipo": "campo",
+        "origem": "YREG-PROC-OP.YPROC-OP-PRODUCAO.YPROC-OP-PD-MN",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "opPdSg",
+        "tipo": "campo",
+        "origem": "YREG-PROC-OP.YPROC-OP-PRODUCAO.YPROC-OP-PD-SG",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "opCacamba",
+        "tipo": "campo",
+        "origem": "YREG-PROC-OP.YPROC-OP-CACAMBA",
+        "prisma": "String?  @db.VarChar(15)"
+      },
+      {
+        "coluna": "opPecas",
+        "tipo": "campo",
+        "origem": "YREG-PROC-OP.YPROC-OP-PECAS",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "opTab",
+        "tipo": "json",
+        "origem": "YREG-PROC-OP.YPROC-OP-TAB",
+        "prisma": "Json?"
+      },
+      {
+        "coluna": "opEqptoEsc",
+        "tipo": "campo",
+        "origem": "YREG-PROC-OP.YPROC-OP-EQPTO-ESC",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "f",
+        "tipo": "campo",
+        "origem": "YREG-PROC-OP.F",
+        "prisma": "String?  @db.VarChar(71)"
+      }
+    ]
+  },
+  {
+    "arquivo": "DES-CLI.DAT",
+    "modelo": "DesenhoClienteProduto",
+    "programa": "PC1023C",
+    "tamanho": 55,
+    "chave": [
+      "COD-DES-CLIENTE",
+      "CLI-GRUPO",
+      "CLI-CLASSIF",
+      "CLI-ITEM"
+    ],
+    "colunasChave": [
+      "codDesCliente",
+      "grupo",
+      "classif",
+      "item"
+    ],
+    "colunas": [
+      {
+        "coluna": "codDesCliente",
+        "tipo": "campo",
+        "origem": "REG-DESENHO-CLIENTE.CLI-COD-DESENHO.COD-DES-CLIENTE",
+        "prisma": "String?  @db.VarChar(15)"
+      },
+      {
+        "coluna": "grupo",
+        "tipo": "campo",
+        "origem": "REG-DESENHO-CLIENTE.CLI-COD-DESENHO.CLI-DES-PRODUTO.CLI-GRUPO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "classif",
+        "tipo": "campo",
+        "origem": "REG-DESENHO-CLIENTE.CLI-COD-DESENHO.CLI-DES-PRODUTO.CLI-CLASSIF",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "item",
+        "tipo": "campo",
+        "origem": "REG-DESENHO-CLIENTE.CLI-COD-DESENHO.CLI-DES-PRODUTO.CLI-ITEM",
+        "prisma": "Int?"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA02I.DAT",
+    "modelo": "LocalCadastro",
+    "programa": "PC1002",
+    "tamanho": 24,
+    "chave": [
+      "LC-CODIGO"
+    ],
+    "colunasChave": [
+      "codigo"
+    ],
+    "colunas": [
+      {
+        "coluna": "codigo",
+        "tipo": "campo",
+        "origem": "REG-LOCAL.COD-LOCAL.LC-CODIGO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "descLocal",
+        "tipo": "campo",
+        "origem": "REG-LOCAL.LC-DESC-LOCAL",
+        "prisma": "String?  @db.VarChar(20)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA03I.DAT",
+    "modelo": "NaturezaOperacao",
+    "programa": "PC1003",
+    "tamanho": 24,
+    "chave": [
+      "LC-CODIGO"
+    ],
+    "colunasChave": [
+      "codigo"
+    ],
+    "colunas": [
+      {
+        "coluna": "codigo",
+        "tipo": "campo",
+        "origem": "REG-NATOPER.COD-NATOPER.LC-CODIGO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "descNatoper",
+        "tipo": "campo",
+        "origem": "REG-NATOPER.LC-DESC-NATOPER",
+        "prisma": "String?  @db.VarChar(20)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA06I.DAT",
+    "modelo": "Duplicata",
+    "programa": "PC1006",
+    "tamanho": 185,
+    "chave": [
+      "CLIFOR-DUPL",
+      "CODCLIDP",
+      "NDUPLIC",
+      "DESDUPLIC"
+    ],
+    "colunasChave": [
+      "cliforDupl",
+      "codclidp",
+      "nduplic",
+      "desduplic"
+    ],
+    "colunas": [
+      {
+        "coluna": "cliforDupl",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.CHAVE-DP.CLIFOR-DUPL",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "codclidp",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.CHAVE-DP.CODCLIDP",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "nduplic",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.CHAVE-DP.NDUPLIC",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "desduplic",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.CHAVE-DP.DESDUPLIC",
+        "prisma": "String?  @db.VarChar(2)"
+      },
+      {
+        "coluna": "anoDupl",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.DTEMIS-DUPL.ANO-DUPL",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesDupl",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.DTEMIS-DUPL.MES-DUPL",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaDupl",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.DTEMIS-DUPL.DIA-DUPL",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "valorDupl",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.VALOR-DUPL",
+        "prisma": "Decimal? @db.Decimal(14, 2)"
+      },
+      {
+        "coluna": "anoVenc",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.VENC-DUPL.ANO-VENC",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesVenc",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.VENC-DUPL.MES-VENC",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaVenc",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.VENC-DUPL.DIA-VENC",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "locobrDupl",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.LOCOBR-DUPL",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "numcobDupl",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.NUMCOB-DUPL",
+        "prisma": "String?  @db.VarChar(15)"
+      },
+      {
+        "coluna": "flagCrUrv",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.FLAG-CR-URV",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "anoPag",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.DTPAG-DUPL.ANO-PAG",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesPag",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.DTPAG-DUPL.MES-PAG",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaPag",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.DTPAG-DUPL.DIA-PAG",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "jurosDupl",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.JUROS-DUPL",
+        "prisma": "Decimal? @db.Decimal(14, 2)"
+      },
+      {
+        "coluna": "descDupl",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.DESC-DUPL",
+        "prisma": "Decimal? @db.Decimal(14, 2)"
+      },
+      {
+        "coluna": "saldoDupl",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.SALDO-DUPL",
+        "prisma": "Decimal? @db.Decimal(14, 2)"
+      },
+      {
+        "coluna": "flag",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.FLAG",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "lDuplic",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.L-DUPLIC",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "contNumcob",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.CONT-NUMCOB",
+        "prisma": "String?  @db.VarChar(5)"
+      },
+      {
+        "coluna": "qtdeDup",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.QTDE-DUP",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "flagMaquina",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.FLAG-MAQUINA",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "natoprDupl",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.NATOPR-DUPL",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "observacao",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.OBSERVACAO",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "valorPago",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.VALOR-PAGO",
+        "prisma": "Decimal? @db.Decimal(14, 2)"
+      },
+      {
+        "coluna": "lflag",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.LFLAG",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "duplPed",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.DUPL-PED",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "duplNota",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.DUPL-NOTA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "observacao2",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC.OBSERVACAO2",
+        "prisma": "String?  @db.VarChar(10)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA07I.DAT",
+    "modelo": "Beneficiamento",
+    "programa": "PC1007",
+    "tamanho": 160,
+    "chave": [
+      "BE-GRUPO",
+      "BE-CLASSIF",
+      "BE-ITEM",
+      "BE-CODIGO"
+    ],
+    "colunasChave": [
+      "grupo",
+      "classif",
+      "item",
+      "codigo"
+    ],
+    "colunas": [
+      {
+        "coluna": "grupo",
+        "tipo": "campo",
+        "origem": "REG-BENEFICIAMENTO.CODIGO-BENEF.BE-PRODUTO.BE-GRUPO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "classif",
+        "tipo": "campo",
+        "origem": "REG-BENEFICIAMENTO.CODIGO-BENEF.BE-PRODUTO.BE-CLASSIF",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "item",
+        "tipo": "campo",
+        "origem": "REG-BENEFICIAMENTO.CODIGO-BENEF.BE-PRODUTO.BE-ITEM",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "codigo",
+        "tipo": "campo",
+        "origem": "REG-BENEFICIAMENTO.CODIGO-BENEF.BE-CODIGO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "descricao",
+        "tipo": "campo",
+        "origem": "REG-BENEFICIAMENTO.BE-DESCRICAO",
+        "prisma": "String?  @db.VarChar(45)"
+      },
+      {
+        "coluna": "descricao2",
+        "tipo": "campo",
+        "origem": "REG-BENEFICIAMENTO.BE-DESCRICAO2",
+        "prisma": "String?  @db.VarChar(45)"
+      },
+      {
+        "coluna": "descricao3",
+        "tipo": "campo",
+        "origem": "REG-BENEFICIAMENTO.BE-DESCRICAO3",
+        "prisma": "String?  @db.VarChar(45)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA107I.DAT",
+    "modelo": "MaterialCadastro",
+    "programa": "PC1054",
+    "tamanho": 661,
+    "chave": [
+      "MT-CLASSE-L",
+      "MT-CLASSE-N",
+      "MT-ITEN"
+    ],
+    "colunasChave": [
+      "classeL",
+      "classeN",
+      "iten"
+    ],
+    "colunas": [
+      {
+        "coluna": "classeL",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-CODIGO.MT-CLASSE.MT-CLASSE-L",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "classeN",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-CODIGO.MT-CLASSE.MT-CLASSE-N",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "iten",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-CODIGO.MT-ITEN",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "descricao",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-DESCRICAO",
+        "prisma": "String?  @db.VarChar(40)"
+      },
+      {
+        "coluna": "descricao1C",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-DESCRICAO1-C",
+        "prisma": "String?  @db.VarChar(60)"
+      },
+      {
+        "coluna": "descricao2C",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-DESCRICAO2-C",
+        "prisma": "String?  @db.VarChar(75)"
+      },
+      {
+        "coluna": "descricao3C",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-DESCRICAO3-C",
+        "prisma": "String?  @db.VarChar(75)"
+      },
+      {
+        "coluna": "descricao4C",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-DESCRICAO4-C",
+        "prisma": "String?  @db.VarChar(75)"
+      },
+      {
+        "coluna": "unidade",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-UNIDADE",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "espessura",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-ESPESSURA",
+        "prisma": "Decimal? @db.Decimal(5, 2)"
+      },
+      {
+        "coluna": "comprimento",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-COMPRIMENTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "qualidade",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-QUALIDADE",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "dureza",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-DUREZA",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "pesoBruto",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-PESO-BRUTO",
+        "prisma": "Decimal? @db.Decimal(7, 3)"
+      },
+      {
+        "coluna": "largura",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-LARGURA",
+        "prisma": "Decimal? @db.Decimal(8, 3)"
+      },
+      {
+        "coluna": "espesMa",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-ESPES-MA",
+        "prisma": "Decimal? @db.Decimal(3, 2)"
+      },
+      {
+        "coluna": "espesMe",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-ESPES-ME",
+        "prisma": "Decimal? @db.Decimal(3, 2)"
+      },
+      {
+        "coluna": "largMa",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-LARG-MA",
+        "prisma": "Decimal? @db.Decimal(3, 2)"
+      },
+      {
+        "coluna": "largMe",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-LARG-ME",
+        "prisma": "Decimal? @db.Decimal(3, 2)"
+      },
+      {
+        "coluna": "tolCompMax",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-TOL-COMP-MAX",
+        "prisma": "Decimal? @db.Decimal(4, 2)"
+      },
+      {
+        "coluna": "tolCompMin",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-TOL-COMP-MIN",
+        "prisma": "Decimal? @db.Decimal(4, 2)"
+      },
+      {
+        "coluna": "roloDExt",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-ROLO-D-EXT",
+        "prisma": "Decimal? @db.Decimal(7, 2)"
+      },
+      {
+        "coluna": "roloDInt",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-ROLO-D-INT",
+        "prisma": "Decimal? @db.Decimal(7, 2)"
+      },
+      {
+        "coluna": "roloPeso",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-ROLO-PESO",
+        "prisma": "Decimal? @db.Decimal(6, 2)"
+      },
+      {
+        "coluna": "aspecto",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-QUIMICO.MT-ASPECTO",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "cor",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-QUIMICO.MT-COR",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "densidade",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-QUIMICO.MT-DENSIDADE",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "ph",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-QUIMICO.MT-PH",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "ptoCromado",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-QUIMICO.MT-PTO-CROMADO",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "concDureza",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-QUIMICO.MT-CONC-DUREZA",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "teorPrata",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-QUIMICO.MT-TEOR-PRATA",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "acidesTotal",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-QUIMICO.MT-ACIDES-TOTAL",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "acidesLivre",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-QUIMICO.MT-ACIDES-LIVRE",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "acidesForf",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-QUIMICO.MT-ACIDES-FORF",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "cbe",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-QUIMICO.MT-CBE",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "cloroLivre",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-QUIMICO.MT-CLORO-LIVRE",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "ferro",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-QUIMICO.MT-FERRO",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "chumbo",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-QUIMICO.MT-CHUMBO",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "dioxidoEnx",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-QUIMICO.MT-DIOXIDO-ENX",
+        "prisma": "String?  @db.VarChar(10)"
+      },
+      {
+        "coluna": "insoluveis",
+        "tipo": "campo",
+        "origem": "REG-MATERIAL.MT-QUIMICO.MT-INSOLUVEIS",
+        "prisma": "String?  @db.VarChar(10)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA136I.DAT",
+    "modelo": "RemessaItau",
+    "programa": "PC1136",
+    "tamanho": 121,
+    "chave": [
+      "COD-ITAU"
+    ],
+    "colunasChave": [
+      "codItau"
+    ],
+    "colunas": [
+      {
+        "coluna": "codItau",
+        "tipo": "campo",
+        "origem": "REG-ITAU.COD-ITAU",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "agencia",
+        "tipo": "campo",
+        "origem": "REG-ITAU.REM-AGENCIA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "dacAgencia",
+        "tipo": "campo",
+        "origem": "REG-ITAU.REM-DAC-AGENCIA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "conta",
+        "tipo": "campo",
+        "origem": "REG-ITAU.REM-CONTA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "dacConta",
+        "tipo": "campo",
+        "origem": "REG-ITAU.REM-DAC-CONTA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "identCarteira",
+        "tipo": "campo",
+        "origem": "REG-ITAU.REM-IDENT-CARTEIRA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "codCarteira",
+        "tipo": "campo",
+        "origem": "REG-ITAU.REM-COD-CARTEIRA",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "instrucao1",
+        "tipo": "campo",
+        "origem": "REG-ITAU.REM-INSTRUCAO1",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "instrucao2",
+        "tipo": "campo",
+        "origem": "REG-ITAU.REM-INSTRUCAO2",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mensagem",
+        "tipo": "campo",
+        "origem": "REG-ITAU.REM-MENSAGEM",
+        "prisma": "String?  @db.VarChar(30)"
+      },
+      {
+        "coluna": "valorAtraso",
+        "tipo": "campo",
+        "origem": "REG-ITAU.REM-VALOR-ATRASO",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      },
+      {
+        "coluna": "descontoDia",
+        "tipo": "campo",
+        "origem": "REG-ITAU.REM-DESCONTO-DIA",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      },
+      {
+        "coluna": "diaDesconto",
+        "tipo": "campo",
+        "origem": "REG-ITAU.REM-DATA-DESCONTO.REM-DIA-DESCONTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesDesconto",
+        "tipo": "campo",
+        "origem": "REG-ITAU.REM-DATA-DESCONTO.REM-MES-DESCONTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "anoDesconto",
+        "tipo": "campo",
+        "origem": "REG-ITAU.REM-DATA-DESCONTO.REM-ANO-DESCONTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "valorDesconto",
+        "tipo": "campo",
+        "origem": "REG-ITAU.REM-VALOR-DESCONTO",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      },
+      {
+        "coluna": "qtdeDias",
+        "tipo": "campo",
+        "origem": "REG-ITAU.REM-QTDE-DIAS",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "fatura",
+        "tipo": "campo",
+        "origem": "REG-ITAU.REM-FATURA",
+        "prisma": "String?  @db.VarChar(10)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA137I.DAT",
+    "modelo": "EntradaDuplicataItau",
+    "programa": "PC1137",
+    "tamanho": 168,
+    "chave": [
+      "CODCLI-ENT",
+      "NDUPLIC-ENT",
+      "DESDUPLIC-ENT"
+    ],
+    "colunasChave": [
+      "codcliEnt",
+      "nduplicEnt",
+      "desduplicEnt"
+    ],
+    "colunas": [
+      {
+        "coluna": "codcliEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.CHAVE-ENTRADA.CODCLI-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "nduplicEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.CHAVE-ENTRADA.NDUPLIC-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "desduplicEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.CHAVE-ENTRADA.DESDUPLIC-ENT",
+        "prisma": "String?  @db.VarChar(2)"
+      },
+      {
+        "coluna": "flagEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.FLAG-ENT",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "codIdentifEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.COD-IDENTIF-ENT",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "especieEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.ESPECIE-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "especie",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.ESPECIE",
+        "prisma": "String?  @db.VarChar(20)"
+      },
+      {
+        "coluna": "ocorrenciaEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.OCORRENCIA-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "ocorrencia",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.OCORRENCIA",
+        "prisma": "String?  @db.VarChar(20)"
+      },
+      {
+        "coluna": "bancoCobrancaEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.BANCO-COBRANCA-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "agenciaDeposEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.AGENCIA-DEPOS-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "valorAtrasoEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.VALOR-ATRASO-ENT",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      },
+      {
+        "coluna": "descontoDiaEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.DESCONTO-DIA-ENT",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      },
+      {
+        "coluna": "diaDescontoEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.DATA-DESCONTO-ENT.DIA-DESCONTO-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesDescontoEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.DATA-DESCONTO-ENT.MES-DESCONTO-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "anoDescontoEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.DATA-DESCONTO-ENT.ANO-DESCONTO-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "valorDescontoEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.VALOR-DESCONTO-ENT",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA138I.DAT",
+    "modelo": "ArquivoRemessaItau",
+    "programa": "PC1138",
+    "tamanho": 10,
+    "chave": [
+      "MES-ARQ",
+      "DIA-ARQ"
+    ],
+    "colunasChave": [
+      "mesArq",
+      "diaArq"
+    ],
+    "colunas": [
+      {
+        "coluna": "mesArq",
+        "tipo": "campo",
+        "origem": "REG-NOME-ARQ.COD-ARQ.DATA-ARQ.MES-ARQ",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaArq",
+        "tipo": "campo",
+        "origem": "REG-NOME-ARQ.COD-ARQ.DATA-ARQ.DIA-ARQ",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "sequenciaArq",
+        "tipo": "campo",
+        "origem": "REG-NOME-ARQ.SEQUENCIA-ARQ",
+        "prisma": "Int?"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA140I.DAT",
+    "modelo": "RemessaBradesco",
+    "programa": "PC1140",
+    "tamanho": 116,
+    "chave": [
+      "COD-BRADESCO"
+    ],
+    "colunasChave": [
+      "codBradesco"
+    ],
+    "colunas": [
+      {
+        "coluna": "codBradesco",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.COD-BRADESCO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "codEmpresa1",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-COD-EMPRESA.REM-COD-EMPRESA1",
+        "prisma": "BigInt?"
+      },
+      {
+        "coluna": "codEmpresa2",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-COD-EMPRESA.REM-COD-EMPRESA2",
+        "prisma": "BigInt?"
+      },
+      {
+        "coluna": "codAgencia",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-COD-BANCO.REM-COD-AGENCIA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "codADigito",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-COD-BANCO.REM-COD-A-DIGITO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "codRazao",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-COD-BANCO.REM-COD-RAZAO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "codConta",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-COD-BANCO.REM-COD-CONTA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "codCDigito",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-COD-BANCO.REM-COD-C-DIGITO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "enderecamento",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-ENDERECAMENTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "instrucao1",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-INSTRUCAO1",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "instrucao2",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-INSTRUCAO2",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "qtdeDias",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-QTDE-DIAS",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "valorAtraso",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-VALOR-ATRASO",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      },
+      {
+        "coluna": "diaDesconto",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-DATA-DESCONTO.REM-DIA-DESCONTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesDesconto",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-DATA-DESCONTO.REM-MES-DESCONTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "anoDesconto",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-DATA-DESCONTO.REM-ANO-DESCONTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "valorDesconto",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-VALOR-DESCONTO",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      },
+      {
+        "coluna": "valorIof",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-VALOR-IOF",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      },
+      {
+        "coluna": "qtdeAbatimento",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-QTDE-ABATIMENTO",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA141I.DAT",
+    "modelo": "EntradaDuplicataBradesco",
+    "programa": "PC1141",
+    "tamanho": 171,
+    "chave": [
+      "CODCLI-ENT",
+      "NDUPLIC-ENT",
+      "DESDUPLIC-ENT"
+    ],
+    "colunasChave": [
+      "codcliEnt",
+      "nduplicEnt",
+      "desduplicEnt"
+    ],
+    "colunas": [
+      {
+        "coluna": "codcliEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.CHAVE-ENTRADA.CODCLI-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "nduplicEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.CHAVE-ENTRADA.NDUPLIC-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "desduplicEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.CHAVE-ENTRADA.DESDUPLIC-ENT",
+        "prisma": "String?  @db.VarChar(2)"
+      },
+      {
+        "coluna": "flagEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.FLAG-ENT",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "codAceite",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.COD-ACEITE",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "especieEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.ESPECIE-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "especie",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.ESPECIE",
+        "prisma": "String?  @db.VarChar(20)"
+      },
+      {
+        "coluna": "ocorrenciaEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.OCORRENCIA-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "ocorrencia",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.OCORRENCIA",
+        "prisma": "String?  @db.VarChar(20)"
+      },
+      {
+        "coluna": "valorIofEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.VALOR-IOF-ENT",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      },
+      {
+        "coluna": "valorAtrasoEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.VALOR-ATRASO-ENT",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      },
+      {
+        "coluna": "descontoDiaEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.DESCONTO-DIA-ENT",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      },
+      {
+        "coluna": "diaDescontoEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.DATA-DESCONTO-ENT.DIA-DESCONTO-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesDescontoEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.DATA-DESCONTO-ENT.MES-DESCONTO-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "anoDescontoEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.DATA-DESCONTO-ENT.ANO-DESCONTO-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "valorDescontoEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.VALOR-DESCONTO-ENT",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA142B.DAT",
+    "modelo": "DuplicataBanco",
+    "programa": "PC1142",
+    "tamanho": 26,
+    "chave": [
+      "CLIFOR-DUPL-BANCO",
+      "CODCLIDP-BANCO",
+      "NDUPLIC-BANCO",
+      "DESDUPLIC-BANCO"
+    ],
+    "colunasChave": [
+      "cliforDuplBanco",
+      "codclidpBanco",
+      "nduplicBanco",
+      "desduplicBanco"
+    ],
+    "colunas": [
+      {
+        "coluna": "cliforDuplBanco",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC-BANCO.CHAVE-DP-BANCO.CLIFOR-DUPL-BANCO",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "codclidpBanco",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC-BANCO.CHAVE-DP-BANCO.CODCLIDP-BANCO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "nduplicBanco",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC-BANCO.CHAVE-DP-BANCO.NDUPLIC-BANCO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "desduplicBanco",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC-BANCO.CHAVE-DP-BANCO.DESDUPLIC-BANCO",
+        "prisma": "String?  @db.VarChar(2)"
+      },
+      {
+        "coluna": "numeroBanco",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC-BANCO.NUMERO-BANCO",
+        "prisma": "BigInt?"
+      },
+      {
+        "coluna": "digitoBanco",
+        "tipo": "campo",
+        "origem": "REG-DUPLIC-BANCO.DIGITO-BANCO",
+        "prisma": "String?  @db.VarChar(1)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA148I.DAT",
+    "modelo": "RemessaBradesco2",
+    "programa": "PC1148",
+    "tamanho": 116,
+    "chave": [
+      "COD-BRADESCO"
+    ],
+    "colunasChave": [
+      "codBradesco"
+    ],
+    "colunas": [
+      {
+        "coluna": "codBradesco",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.COD-BRADESCO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "codEmpresa1",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-COD-EMPRESA.REM-COD-EMPRESA1",
+        "prisma": "BigInt?"
+      },
+      {
+        "coluna": "codEmpresa2",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-COD-EMPRESA.REM-COD-EMPRESA2",
+        "prisma": "BigInt?"
+      },
+      {
+        "coluna": "codAgencia",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-COD-BANCO.REM-COD-AGENCIA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "codADigito",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-COD-BANCO.REM-COD-A-DIGITO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "codRazao",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-COD-BANCO.REM-COD-RAZAO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "codConta",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-COD-BANCO.REM-COD-CONTA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "codCDigito",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-COD-BANCO.REM-COD-C-DIGITO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "enderecamento",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-ENDERECAMENTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "instrucao1",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-INSTRUCAO1",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "instrucao2",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-INSTRUCAO2",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "qtdeDias",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-QTDE-DIAS",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "valorAtraso",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-VALOR-ATRASO",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      },
+      {
+        "coluna": "diaDesconto",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-DATA-DESCONTO.REM-DIA-DESCONTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesDesconto",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-DATA-DESCONTO.REM-MES-DESCONTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "anoDesconto",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-DATA-DESCONTO.REM-ANO-DESCONTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "valorDesconto",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-VALOR-DESCONTO",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      },
+      {
+        "coluna": "valorIof",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-VALOR-IOF",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      },
+      {
+        "coluna": "qtdeAbatimento",
+        "tipo": "campo",
+        "origem": "REG-BRADESCO.REM-QTDE-ABATIMENTO",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA149I.DAT",
+    "modelo": "EntradaDuplicataBradesco2",
+    "programa": "PC1149",
+    "tamanho": 171,
+    "chave": [
+      "CODCLI-ENT",
+      "NDUPLIC-ENT",
+      "DESDUPLIC-ENT"
+    ],
+    "colunasChave": [
+      "codcliEnt",
+      "nduplicEnt",
+      "desduplicEnt"
+    ],
+    "colunas": [
+      {
+        "coluna": "codcliEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.CHAVE-ENTRADA.CODCLI-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "nduplicEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.CHAVE-ENTRADA.NDUPLIC-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "desduplicEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.CHAVE-ENTRADA.DESDUPLIC-ENT",
+        "prisma": "String?  @db.VarChar(2)"
+      },
+      {
+        "coluna": "flagEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.FLAG-ENT",
+        "prisma": "String?  @db.VarChar(3)"
+      },
+      {
+        "coluna": "codAceite",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.COD-ACEITE",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "especieEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.ESPECIE-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "especie",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.ESPECIE",
+        "prisma": "String?  @db.VarChar(20)"
+      },
+      {
+        "coluna": "ocorrenciaEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.OCORRENCIA-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "ocorrencia",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.OCORRENCIA",
+        "prisma": "String?  @db.VarChar(20)"
+      },
+      {
+        "coluna": "valorIofEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.VALOR-IOF-ENT",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      },
+      {
+        "coluna": "valorAtrasoEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.VALOR-ATRASO-ENT",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      },
+      {
+        "coluna": "descontoDiaEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.DESCONTO-DIA-ENT",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      },
+      {
+        "coluna": "diaDescontoEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.DATA-DESCONTO-ENT.DIA-DESCONTO-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesDescontoEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.DATA-DESCONTO-ENT.MES-DESCONTO-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "anoDescontoEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.DATA-DESCONTO-ENT.ANO-DESCONTO-ENT",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "valorDescontoEnt",
+        "tipo": "campo",
+        "origem": "REG-ENTRADAS.VALOR-DESCONTO-ENT",
+        "prisma": "Decimal? @db.Decimal(11, 2)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA150I.DAT",
+    "modelo": "ArquivoRemessaBradesco2",
+    "programa": "PC1142",
+    "tamanho": 10,
+    "chave": [
+      "MES-ARQ",
+      "DIA-ARQ"
+    ],
+    "colunasChave": [
+      "mesArq",
+      "diaArq"
+    ],
+    "colunas": [
+      {
+        "coluna": "mesArq",
+        "tipo": "campo",
+        "origem": "REG-NOME-ARQ.COD-ARQ.DATA-ARQ.MES-ARQ",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaArq",
+        "tipo": "campo",
+        "origem": "REG-NOME-ARQ.COD-ARQ.DATA-ARQ.DIA-ARQ",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "sequenciaArq",
+        "tipo": "campo",
+        "origem": "REG-NOME-ARQ.SEQUENCIA-ARQ",
+        "prisma": "Int?"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA150N.DAT",
+    "modelo": "SequenciaTransmissaoBradesco2",
+    "programa": "PC1142",
+    "tamanho": 7,
+    "chave": [
+      "SEQUENCIA-TRANSMISSAO"
+    ],
+    "colunasChave": [
+      "sequenciaTransmissao"
+    ],
+    "colunas": [
+      {
+        "coluna": "sequenciaTransmissao",
+        "tipo": "campo",
+        "origem": "REG-NOME-ARQ2.SEQUENCIA-TRANSMISSAO",
+        "prisma": "Int?"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA23II.DAT",
+    "modelo": "PedidoAuxiliar",
+    "programa": "PC1012",
+    "tamanho": 698,
+    "chave": [
+      "PD-AUX-PEDIDO"
+    ],
+    "colunasChave": [
+      "auxPedido"
+    ],
+    "colunas": [
+      {
+        "coluna": "auxPedido",
+        "tipo": "campo",
+        "origem": "REG-AUXILIAR.AUX-PEDIDO.PD-AUX-PEDIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "auxItens",
+        "tipo": "campo",
+        "origem": "REG-AUXILIAR.PD-AUX-ITENS",
+        "prisma": "String?  @db.VarChar(192)"
+      },
+      {
+        "coluna": "etiqItens",
+        "tipo": "campo",
+        "origem": "REG-AUXILIAR.PD-ETIQ-ITENS",
+        "prisma": "String?  @db.VarChar(96)"
+      },
+      {
+        "coluna": "tabPedidoCli",
+        "tipo": "campo",
+        "origem": "REG-AUXILIAR.PD-TAB-PEDIDO-CLI",
+        "prisma": "String?  @db.VarChar(360)"
+      },
+      {
+        "coluna": "anoEmissao",
+        "tipo": "campo",
+        "origem": "REG-AUXILIAR.PD-DATA-EMISSAO.PD-ANO-EMISSAO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesEmissao",
+        "tipo": "campo",
+        "origem": "REG-AUXILIAR.PD-DATA-EMISSAO.PD-MES-EMISSAO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaEmissao",
+        "tipo": "campo",
+        "origem": "REG-AUXILIAR.PD-DATA-EMISSAO.PD-DIA-EMISSAO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "anoLiberado",
+        "tipo": "campo",
+        "origem": "REG-AUXILIAR.PD-DATA-LIBERADO.PD-ANO-LIBERADO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesLiberado",
+        "tipo": "campo",
+        "origem": "REG-AUXILIAR.PD-DATA-LIBERADO.PD-MES-LIBERADO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaLiberado",
+        "tipo": "campo",
+        "origem": "REG-AUXILIAR.PD-DATA-LIBERADO.PD-DIA-LIBERADO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "anoEmitido",
+        "tipo": "campo",
+        "origem": "REG-AUXILIAR.PD-DATA-EMITIDO.PD-ANO-EMITIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesEmitido",
+        "tipo": "campo",
+        "origem": "REG-AUXILIAR.PD-DATA-EMITIDO.PD-MES-EMITIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaEmitido",
+        "tipo": "campo",
+        "origem": "REG-AUXILIAR.PD-DATA-EMITIDO.PD-DIA-EMITIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "nfEmitido",
+        "tipo": "campo",
+        "origem": "REG-AUXILIAR.PD-NF-EMITIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "f",
+        "tipo": "campo",
+        "origem": "REG-AUXILIAR.F",
+        "prisma": "String?  @db.VarChar(11)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA23X.DAT",
+    "modelo": "PedidoAuxiliarProduto",
+    "programa": "PC1012",
+    "tamanho": 25,
+    "chave": [
+      "AUX-COD-PEDIDO",
+      "AUX-GRUPO1",
+      "AUX-CLASSIF1",
+      "AUX-ITEM1"
+    ],
+    "colunasChave": [
+      "codPedido",
+      "grupo1",
+      "classif1",
+      "item1"
+    ],
+    "colunas": [
+      {
+        "coluna": "codPedido",
+        "tipo": "campo",
+        "origem": "REG-AUX-PRODUTO.COD-AUXILIAR.AUX-COD-PEDIDO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "grupo1",
+        "tipo": "campo",
+        "origem": "REG-AUX-PRODUTO.COD-AUXILIAR.AUX-COD-PRODUTO.AUX-GRUPO1",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "classif1",
+        "tipo": "campo",
+        "origem": "REG-AUX-PRODUTO.COD-AUXILIAR.AUX-COD-PRODUTO.AUX-CLASSIF1",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "item1",
+        "tipo": "campo",
+        "origem": "REG-AUX-PRODUTO.COD-AUXILIAR.AUX-COD-PRODUTO.AUX-ITEM1",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "qtde",
+        "tipo": "campo",
+        "origem": "REG-AUX-PRODUTO.AUX-QTDE",
+        "prisma": "Decimal? @db.Decimal(8, 2)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA49I.DAT",
+    "modelo": "CancelamentoNotaFiscal",
+    "programa": "PC1049",
+    "tamanho": 30,
+    "chave": [
+      "CAN-CHAVE"
+    ],
+    "colunasChave": [
+      "canChave"
+    ],
+    "colunas": [
+      {
+        "coluna": "canChave",
+        "tipo": "campo",
+        "origem": "CAN-REG.CAN-CHAVE",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "f",
+        "tipo": "campo",
+        "origem": "CAN-REG.F",
+        "prisma": "String?  @db.VarChar(23)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA60I.DAT",
+    "modelo": "MensagemNotaFiscal",
+    "programa": "PC1021",
+    "tamanho": 802,
+    "chave": [
+      "COD-MENS"
+    ],
+    "colunasChave": [
+      "codMens"
+    ],
+    "colunas": [
+      {
+        "coluna": "codMens",
+        "tipo": "campo",
+        "origem": "REG-MENSAGEM.COD-MENS",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "textoMens",
+        "tipo": "json",
+        "origem": "REG-MENSAGEM.TEXTO-MENS",
+        "prisma": "Json?"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA61I.DAT",
+    "modelo": "EntradaEstoque",
+    "programa": "PC1061",
+    "tamanho": 120,
+    "chave": [
+      "EST-ANO-MOVIMENTO",
+      "EST-MES-MOVIMENTO",
+      "EST-DIA-MOVIMENTO",
+      "EST-CODIGO"
+    ],
+    "colunasChave": [
+      "anoMovimento",
+      "mesMovimento",
+      "diaMovimento",
+      "codigo"
+    ],
+    "colunas": [
+      {
+        "coluna": "anoMovimento",
+        "tipo": "campo",
+        "origem": "REG-ENTRADA.COD-ENTRADA.EST-DATA-MOVIMENTO.EST-ANO-MOVIMENTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesMovimento",
+        "tipo": "campo",
+        "origem": "REG-ENTRADA.COD-ENTRADA.EST-DATA-MOVIMENTO.EST-MES-MOVIMENTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaMovimento",
+        "tipo": "campo",
+        "origem": "REG-ENTRADA.COD-ENTRADA.EST-DATA-MOVIMENTO.EST-DIA-MOVIMENTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "codigo",
+        "tipo": "campo",
+        "origem": "REG-ENTRADA.COD-ENTRADA.EST-PRODUTO.EST-CODIGO",
+        "prisma": "String?  @db.VarChar(15)"
+      },
+      {
+        "coluna": "quantidade",
+        "tipo": "campo",
+        "origem": "REG-ENTRADA.EST-QUANTIDADE",
+        "prisma": "Decimal? @db.Decimal(9, 3)"
+      },
+      {
+        "coluna": "qtdeEmEstoque",
+        "tipo": "campo",
+        "origem": "REG-ENTRADA.EST-QTDE-EM-ESTOQUE",
+        "prisma": "Decimal? @db.Decimal(9, 3)"
+      },
+      {
+        "coluna": "valorEstoque",
+        "tipo": "campo",
+        "origem": "REG-ENTRADA.EST-VALOR-ESTOQUE",
+        "prisma": "Decimal? @db.Decimal(14, 2)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA80I.DAT",
+    "modelo": "SaidaEstoque",
+    "programa": "PC1080",
+    "tamanho": 120,
+    "chave": [
+      "EST-ANO-MOVIMENTO",
+      "EST-MES-MOVIMENTO",
+      "EST-DIA-MOVIMENTO",
+      "EST-PRODUTO"
+    ],
+    "colunasChave": [
+      "anoMovimento",
+      "mesMovimento",
+      "diaMovimento",
+      "produto"
+    ],
+    "colunas": [
+      {
+        "coluna": "anoMovimento",
+        "tipo": "campo",
+        "origem": "REG-SAIDA.COD-SAIDA.EST-DATA-MOVIMENTO.EST-ANO-MOVIMENTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mesMovimento",
+        "tipo": "campo",
+        "origem": "REG-SAIDA.COD-SAIDA.EST-DATA-MOVIMENTO.EST-MES-MOVIMENTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "diaMovimento",
+        "tipo": "campo",
+        "origem": "REG-SAIDA.COD-SAIDA.EST-DATA-MOVIMENTO.EST-DIA-MOVIMENTO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "produto",
+        "tipo": "campo",
+        "origem": "REG-SAIDA.COD-SAIDA.EST-PRODUTO",
+        "prisma": "String?  @db.VarChar(15)"
+      },
+      {
+        "coluna": "quantidade",
+        "tipo": "campo",
+        "origem": "REG-SAIDA.EST-QUANTIDADE",
+        "prisma": "Decimal? @db.Decimal(9, 3)"
+      },
+      {
+        "coluna": "qtdeEmEstoque",
+        "tipo": "campo",
+        "origem": "REG-SAIDA.EST-QTDE-EM-ESTOQUE",
+        "prisma": "Decimal? @db.Decimal(9, 3)"
+      },
+      {
+        "coluna": "valorEstoque",
+        "tipo": "campo",
+        "origem": "REG-SAIDA.EST-VALOR-ESTOQUE",
+        "prisma": "Decimal? @db.Decimal(14, 2)"
+      }
+    ]
+  },
+  {
+    "arquivo": "PCPA99I.DAT",
+    "modelo": "ClassificacaoFiscal",
+    "programa": "PC1021",
+    "tamanho": 38,
+    "chave": [
+      "ITEM-FISCAL"
+    ],
+    "colunasChave": [
+      "itemFiscal"
+    ],
+    "colunas": [
+      {
+        "coluna": "itemFiscal",
+        "tipo": "campo",
+        "origem": "REG-FISCAL.CODIGO-FISCAL.ITEM-FISCAL",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "descricaoFiscal",
+        "tipo": "campo",
+        "origem": "REG-FISCAL.DESCRICAO-FISCAL",
+        "prisma": "String?  @db.VarChar(10)"
+      }
+    ]
+  },
+  {
+    "arquivo": "SALDO.DAT",
+    "modelo": "SaldoControle",
+    "programa": "PC1046",
+    "tamanho": 48,
+    "chave": [
+      "CODIGO-SALDO"
+    ],
+    "colunasChave": [
+      "codigoSaldo"
+    ],
+    "colunas": [
+      {
+        "coluna": "codigoSaldo",
+        "tipo": "campo",
+        "origem": "SAL-RG.CODIGO-SALDO",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "folhaIpi",
+        "tipo": "campo",
+        "origem": "SAL-RG.SAL-FOLHA-IPI",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "credorIpi",
+        "tipo": "campo",
+        "origem": "SAL-RG.SAL-CREDOR-IPI",
+        "prisma": "Decimal? @db.Decimal(13, 2)"
+      },
+      {
+        "coluna": "credorIcm",
+        "tipo": "campo",
+        "origem": "SAL-RG.SAL-CREDOR-ICM",
+        "prisma": "Decimal? @db.Decimal(13, 2)"
+      },
+      {
+        "coluna": "folhaIcm",
+        "tipo": "campo",
+        "origem": "SAL-RG.SAL-FOLHA-ICM",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "branco",
+        "tipo": "campo",
+        "origem": "SAL-RG.SAL-BRANCO",
+        "prisma": "String?  @db.VarChar(13)"
+      }
+    ]
+  },
+  {
+    "arquivo": "STATUS.DAT",
+    "modelo": "StatusFerramenta",
+    "programa": "PC1131",
+    "tamanho": 133,
+    "chave": [
+      "SF-FABR",
+      "SF-NUM",
+      "SF-MATR",
+      "SF-SEQ"
+    ],
+    "colunasChave": [
+      "fabr",
+      "num",
+      "matr",
+      "seq"
+    ],
+    "colunas": [
+      {
+        "coluna": "fabr",
+        "tipo": "campo",
+        "origem": "REG-STATUS-FERR.CHAVE-STATUS-FERR.SF-FERRAMENTA.SF-FABR",
+        "prisma": "String?  @db.VarChar(1)"
+      },
+      {
+        "coluna": "num",
+        "tipo": "campo",
+        "origem": "REG-STATUS-FERR.CHAVE-STATUS-FERR.SF-FERRAMENTA.SF-NUM",
+        "prisma": "String?  @db.VarChar(15)"
+      },
+      {
+        "coluna": "matr",
+        "tipo": "campo",
+        "origem": "REG-STATUS-FERR.CHAVE-STATUS-FERR.SF-FERRAMENTA.SF-MATR",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "seq",
+        "tipo": "campo",
+        "origem": "REG-STATUS-FERR.CHAVE-STATUS-FERR.SF-SEQ",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "status",
+        "tipo": "campo",
+        "origem": "REG-STATUS-FERR.SF-STATUS",
+        "prisma": "String?  @db.VarChar(2)"
+      },
+      {
+        "coluna": "ano",
+        "tipo": "campo",
+        "origem": "REG-STATUS-FERR.SF-DATA.SF-ANO",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mes",
+        "tipo": "campo",
+        "origem": "REG-STATUS-FERR.SF-DATA.SF-MES",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "dia",
+        "tipo": "campo",
+        "origem": "REG-STATUS-FERR.SF-DATA.SF-DIA",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "hr",
+        "tipo": "campo",
+        "origem": "REG-STATUS-FERR.SF-HORA.SF-HR",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "mn",
+        "tipo": "campo",
+        "origem": "REG-STATUS-FERR.SF-HORA.SF-MN",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "sg",
+        "tipo": "campo",
+        "origem": "REG-STATUS-FERR.SF-HORA.SF-SG",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "obs",
+        "tipo": "campo",
+        "origem": "REG-STATUS-FERR.SF-OBS",
+        "prisma": "String?  @db.VarChar(50)"
+      },
+      {
+        "coluna": "op",
+        "tipo": "campo",
+        "origem": "REG-STATUS-FERR.SF-OP",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "pecas",
+        "tipo": "campo",
+        "origem": "REG-STATUS-FERR.SF-PECAS",
+        "prisma": "Int?"
+      },
+      {
+        "coluna": "f",
+        "tipo": "campo",
+        "origem": "REG-STATUS-FERR.F",
+        "prisma": "String?  @db.VarChar(30)"
+      }
+    ]
+  }
+]

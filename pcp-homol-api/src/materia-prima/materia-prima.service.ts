@@ -102,16 +102,75 @@ export class MateriaPrimaService {
     return { ok: true };
   }
 
+  /**
+   * Busca por código legado (ex.: "P4500160", "P45", "P", "p-45-160") ou por texto
+   * em descrição, descrições complementares, qualidade e desenho do cliente.
+   */
   private buildSearchWhere(search?: string): Prisma.MateriaPrimaWhereInput {
-    if (!search?.trim()) return {};
+    const termo = search?.trim();
+    if (!termo) return {};
 
-    const term = search.trim().toUpperCase();
+    const texto = (campo: keyof Prisma.MateriaPrimaWhereInput) => ({
+      [campo]: { contains: termo, mode: 'insensitive' as const },
+    });
+    const OR: Prisma.MateriaPrimaWhereInput[] = [
+      texto('descricao'),
+      texto('descricaoCompl1'),
+      texto('descricaoCompl2'),
+      texto('qualidade'),
+      texto('desenhoCliente'),
+    ];
+
+    const codigo = parseCodigoMateriaPrima(termo);
+    // "S" ou "P4" casariam com quase toda descrição — termo curto com cara de código busca só o código
+    if (codigo && termo.replace(/[\s.\-/]/g, '').length < 4) return codigo;
+    if (codigo) OR.unshift(codigo);
+
+    return { OR };
+  }
+}
+
+/**
+ * Interpreta o termo como código de MP (letra + classe 2 dígitos + item 5 dígitos).
+ * Aceita código parcial ("P", "P45", "P4500160") e separadores ("P-45-160", "P 45 160").
+ * Retorna null se o termo não parece um código.
+ */
+export function parseCodigoMateriaPrima(
+  termo: string,
+): Prisma.MateriaPrimaWhereInput | null {
+  const t = termo.trim().toUpperCase();
+
+  // Com separadores: P-45-160 / P 45 160 / P.45.160
+  const sep = t.match(/^([A-Z])[\s.\-/]*(\d{1,2})[\s.\-/]+(\d{1,5})$/);
+  if (sep) {
     return {
-      OR: [
-        { descricao: { contains: search.trim(), mode: 'insensitive' } },
-        { qualidade: { contains: search.trim(), mode: 'insensitive' } },
-        { classeLetra: { startsWith: term.charAt(0) } },
-      ],
+      classeLetra: sep[1],
+      classeNumero: Number(sep[2]),
+      itemCodigo: Number(sep[3]),
     };
   }
+
+  // Compacto: P, P4, P45, P45001, P4500160
+  const m = t.match(/^([A-Z])(\d{0,7})$/);
+  if (!m) return null;
+  const [, letra, digitos] = m;
+  if (digitos.length === 0) return { classeLetra: letra };
+  if (digitos.length <= 2) {
+    // "P4" pode ser classe 4 ou o começo de 40–49; tratamos como classe exata
+    return { classeLetra: letra, classeNumero: Number(digitos) };
+  }
+  const classeNumero = Number(digitos.slice(0, 2));
+  const itemTexto = digitos.slice(2);
+  if (itemTexto.length === 5) {
+    return { classeLetra: letra, classeNumero, itemCodigo: Number(itemTexto) };
+  }
+  // Item parcial (ex.: "P45001" → itens 00100–00199): faixa pelo prefixo
+  const faltam = 5 - itemTexto.length;
+  const min = Number(itemTexto) * 10 ** faltam;
+  const max = min + 10 ** faltam - 1;
+  return {
+    classeLetra: letra,
+    classeNumero,
+    itemCodigo: { gte: min, lte: max },
+  };
 }

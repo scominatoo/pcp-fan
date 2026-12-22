@@ -1,0 +1,1115 @@
+// ===========================================================================
+// Tabelas do PCP antigo geradas dos FDs COBOL — NÃO editar à mão.
+// Regenerar: pcp-homol-migracao → npm run gerar:modelos-legado
+// ===========================================================================
+
+/// Cadastro de fornecedores — PCPA05I.DAT (FD de PC1005, 374 bytes). Gerado por gerar-modelos-legado.ts
+model Fornecedor {
+  id            Int      @id @default(autoincrement())
+  codigo        Int?                      // FOR-CODIGO
+  empresa       String?  @db.VarChar(40)  // FOR-EMPRESA
+  sufixo        String?  @db.VarChar(20)  // FOR-SUFIXO
+  endereco      String?  @db.VarChar(40)  // FOR-ENDERECO
+  cobrcf        String?  @db.VarChar(40)  // FOR-COBRCF
+  cidade        String?  @db.VarChar(20)  // FOR-CIDADE
+  estado        String?  @db.VarChar(2)   // FOR-ESTADO
+  cep1          Int?                      // FOR-CEP1
+  cep2          Int?                      // FOR-CEP2
+  fone1         String?  @db.VarChar(9)   // FOR-FONE1
+  fone2         String?  @db.VarChar(9)   // FOR-FONE2
+  fone3         String?  @db.VarChar(9)   // FOR-FONE3
+  fone4         String?  @db.VarChar(9)   // FOR-FONE4
+  fone5         String?  @db.VarChar(9)   // FOR-FONE5
+  ddd           Int?                      // FOR-DDD
+  inscr         String?  @db.VarChar(18)  // FOR-INSCR
+  cgc           String?  @db.VarChar(18)  // FOR-CGC
+  contato1      String?  @db.VarChar(14)  // FOR-CONTATO1
+  contato2      String?  @db.VarChar(14)  // FOR-CONTATO2
+  contato3      String?  @db.VarChar(14)  // FOR-CONTATO3
+  ddi           Int?                      // FOR-DDI
+  fax           String?  @db.VarChar(8)   // FOR-FAX
+  telex         String?  @db.VarChar(10)  // FOR-TELEX
+  bairro        String?  @db.VarChar(20)  // FOR-BAIRRO
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([codigo])
+}
+
+/// Alíquota de ICMS por estado — PCPA15I.DAT (FD de PC1004, 5 bytes). Gerado por gerar-modelos-legado.ts
+model IcmsEstado {
+  id            Int      @id @default(autoincrement())
+  estacm        String?  @db.VarChar(2)   // ESTACM
+  porcentagem   Decimal? @db.Decimal(3, 1) // PORCENTAGEM
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([estacm])
+}
+
+/// Cadastro de transportadoras — PCPA17I.DAT (FD de PC1004, 202 bytes). Gerado por gerar-modelos-legado.ts
+model Transportadora {
+  id            Int      @id @default(autoincrement())
+  codigo        Int?                      // TR-CODIGO
+  empresa       String?  @db.VarChar(40)  // TR-EMPRESA
+  endereco      String?  @db.VarChar(40)  // TR-ENDERECO
+  cidade        String?  @db.VarChar(20)  // TR-CIDADE
+  estado        String?  @db.VarChar(2)   // TR-ESTADO
+  cep           Int?                      // TR-CEP
+  fone1         String?  @db.VarChar(8)   // TR-FONE1
+  fone2         String?  @db.VarChar(8)   // TR-FONE2
+  ddd           Int?                      // TR-DDD
+  cgc           String?  @db.VarChar(18)  // TR-CGC
+  inscricao     String?  @db.VarChar(18)  // TR-INSCRICAO
+  cep2          Int?                      // TR-CEP2
+  bairro        String?  @db.VarChar(20)  // TR-BAIRRO
+  tipo          String?  @db.VarChar(3)   // TR-TIPO
+  sufixo        String?  @db.VarChar(10)  // TR-SUFIXO
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([codigo])
+}
+
+/// Lançamentos do cadastro de produtos — PCPA18M.DAT (FD de PC1018, 113 bytes). Gerado por gerar-modelos-legado.ts
+model ProdutoCadastroLancamento {
+  id            Int      @id @default(autoincrement())
+  lctoCad       Int?                      // LCTO-CAD
+  grupoCad      Int?                      // GRUPO-CAD
+  classifCad    Int?                      // CLASSIF-CAD
+  itemCad       Int?                      // ITEM-CAD
+  quantidadeCad Decimal? @db.Decimal(12, 3) // QUANTIDADE-CAD
+  anoCad        Int?                      // ANO-CAD
+  mesCad        Int?                      // MES-CAD
+  diaCad        Int?                      // DIA-CAD
+  flagCad       String?  @db.VarChar(3)   // FLAG-CAD
+  ultLcto       Int?                      // ULT-LCTO
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([lctoCad])
+}
+
+/// Complemento do grupo de produto — PCPA19II.DAT (FD de PC1019, 253 bytes). Gerado por gerar-modelos-legado.ts
+model ProdutoGrupoAuxiliar {
+  id            Int      @id @default(autoincrement())
+  codigoAux     Int?                      // GRU-CODIGO-AUX
+  obs1          String?  @db.VarChar(50)  // GRU-OBS1
+  obs2          String?  @db.VarChar(50)  // GRU-OBS2
+  obs3          String?  @db.VarChar(50)  // GRU-OBS3
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([codigoAux])
+}
+
+/// Pedidos para valorização do planejamento — PCPA23I.DAT (FD de PC1025, 1131 bytes). Gerado por gerar-modelos-legado.ts
+model PedidoPlanejamento {
+  id            Int      @id @default(autoincrement())
+  codPedido     Int?                      // PD-COD-PEDIDO
+  tabItens      String?  @db.VarChar(840) // PD-TAB-ITENS
+  comisR        Decimal? @db.Decimal(4, 2) // PD-COMIS-R
+  frete         Decimal? @db.Decimal(8, 3) // PD-FRETE
+  op            Int?                      // PD-OP
+  totalFS       Decimal? @db.Decimal(8, 3) // PD-TOTAL-F-S
+  icm           Int?                      // PD-ICM
+  codCliente    Int?                      // PD-COD-CLIENTE
+  codTransp     Int?                      // PD-COD-TRANSP
+  marca         String?  @db.VarChar(8)   // PD-MARCA
+  numero        String?  @db.VarChar(8)   // PD-NUMERO
+  quantidade    String?  @db.VarChar(8)   // PD-QUANTIDADE
+  especie       String?  @db.VarChar(8)   // PD-ESPECIE
+  natoper       String?  @db.VarChar(4)   // PD-NATOPER
+  viatransp     String?  @db.VarChar(10)  // PD-VIATRANSP
+  condicoes1    Int?                      // PD-CONDICOES1
+  condicoes2    Int?                      // PD-CONDICOES2
+  condicoes3    Int?                      // PD-CONDICOES3
+  condicoes4    Int?                      // PD-CONDICOES4
+  condicoes5    Int?                      // PD-CONDICOES5
+  condicoes6    Int?                      // PD-CONDICOES6
+  locentr       String?  @db.VarChar(32)  // PD-LOCENTR
+  flag          String?  @db.VarChar(1)   // PD-FLAG
+  mensagem1     String?  @db.VarChar(20)  // PD-MENSAGEM1
+  mensagem2     String?  @db.VarChar(20)  // PD-MENSAGEM2
+  fiscal2       String?  @db.VarChar(4)   // PD-FISCAL2
+  contabil      Decimal? @db.Decimal(16, 2) // PD-CONTABIL
+  cancela       String?  @db.VarChar(3)   // PD-CANCELA
+  liberacao     String?  @db.VarChar(3)   // PD-LIBERACAO
+  desconto      Decimal? @db.Decimal(4, 2) // PD-DESCONTO
+  consrev       String?  @db.VarChar(1)   // PD-CONSREV
+  branco        String?  @db.VarChar(3)   // PD-BRANCO
+  descarga      String?  @db.VarChar(15)  // PD-DESCARGA
+  anoEmissao    Int?                      // PD-ANO-EMISSAO
+  mesEmissao    Int?                      // PD-MES-EMISSAO
+  diaEmissao    Int?                      // PD-DIA-EMISSAO
+  tpPedido      String?  @db.VarChar(3)   // PD-TP-PEDIDO
+  atualizacao   String?  @db.VarChar(10)  // PD-ATUALIZACAO
+  branco2       String?  @db.VarChar(2)   // BRANCO
+  anoDolar      Int?                      // PD-ANO-DOLAR
+  mesDolar      Int?                      // PD-MES-DOLAR
+  diaDolar      Int?                      // PD-DIA-DOLAR
+  nfEmitida     String?  @db.VarChar(3)   // PD-NF-EMITIDA
+  tipoFrete     String?  @db.VarChar(1)   // PD-TIPO-FRETE
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([codPedido])
+}
+
+/// Classes de matéria-prima — PCPA33I.DAT (FD de PC1033, 64 bytes). Gerado por gerar-modelos-legado.ts
+model ClasseMateriaPrima {
+  id            Int      @id @default(autoincrement())
+  letra         String?  @db.VarChar(1)   // CL-LETRA
+  classe        Int?                      // CL-CLASSE
+  descricao     String?  @db.VarChar(40)  // CL-DESCRICAO
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([letra, classe])
+}
+
+/// Requisição de compras de MP — PCPA34I.DAT (FD de PC1034, 1863 bytes). Gerado por gerar-modelos-legado.ts
+model RequisicaoCompra {
+  id             Int      @id @default(autoincrement())
+  codPedido      Int?                      // PD-COD-PEDIDO
+  spaces         String?  @db.VarChar(5)   // PD-SPACES
+  pedFor         Int?                      // PD-PED-FOR
+  ipi            Decimal? @db.Decimal(4, 2) // PD-IPI
+  despfin        Decimal? @db.Decimal(4, 2) // PD-DESPFIN
+  frete          Decimal? @db.Decimal(8, 2) // PD-FRETE
+  codTransp      Int?                      // PD-COD-TRANSP
+  condicoes1     Int?                      // PD-CONDICOES1
+  condicoes2     Int?                      // PD-CONDICOES2
+  condicoes3     Int?                      // PD-CONDICOES3
+  mensagem       String?  @db.VarChar(1)   // PD-MENSAGEM
+  flag           String?  @db.VarChar(1)   // PD-FLAG
+  mensagem1      String?  @db.VarChar(62)  // PD-MENSAGEM1
+  mensagem2      String?  @db.VarChar(18)  // PD-MENSAGEM2
+  mensagem3      String?  @db.VarChar(78)  // PD-MENSAGEM3
+  mensagem4      String?  @db.VarChar(2)   // PD-MENSAGEM4
+  mensagem5      String?  @db.VarChar(78)  // PD-MENSAGEM5
+  mensagem6      String?  @db.VarChar(2)   // PD-MENSAGEM6
+  desconto       Decimal? @db.Decimal(4, 2) // PD-DESCONTO
+  cancela        String?  @db.VarChar(3)   // PD-CANCELA
+  liberacao      String?  @db.VarChar(3)   // PD-LIBERACAO
+  locent         String?  @db.VarChar(25)  // PD-LOCENT
+  nome           String?  @db.VarChar(15)  // PD-NOME
+  codFor         Int?                      // PD-COD-FOR
+  branco         String?  @db.VarChar(3)   // PD-BRANCO
+  dtLib          Int?                      // PD-DT-LIB
+  dtReq          Int?                      // PD-DT-REQ
+  anoPedido      Int?                      // ANO-PEDIDO
+  mesPedido      Int?                      // MES-PEDIDO
+  diaPedido      Int?                      // DIA-PEDIDO
+  tabComplemetar Json?                     // PD-TAB-COMPLEMETAR (OCCURS → array JSON)
+  tabNfFornec    Json?                     // PD-TAB-NF-FORNEC (OCCURS → array JSON)
+  anoEntrega     Int?                      // PD-ANO-ENTREGA
+  mesEntrega     Int?                      // PD-MES-ENTREGA
+  diaEntrega     Int?                      // PD-DIA-ENTREGA
+  cliente        Int?                      // PD-CLIENTE
+  depto          String?  @db.VarChar(10)  // PD-DEPTO
+  setor          String?  @db.VarChar(10)  // PD-SETOR
+  condEnt        String?  @db.VarChar(10)  // PD-COND-ENT
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado  Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([codPedido, spaces])
+}
+
+/// Itens em aberto da requisição de compras — PCPA34II.DAT (FD de PC1034, 32 bytes). Gerado por gerar-modelos-legado.ts
+model RequisicaoCompraItem {
+  id            Int      @id @default(autoincrement())
+  pdAbGrupoL    String?  @db.VarChar(1)   // PD-AB-GRUPO-L
+  pdAbGrupoN    Int?                      // PD-AB-GRUPO-N
+  abIten        Int?                      // PED-AB-ITEN
+  abPedido      Int?                      // PED-AB-PEDIDO
+  abIndice      Int?                      // PED-AB-INDICE
+  abQuantid     Decimal? @db.Decimal(9, 3) // PED-AB-QUANTID
+  abFlag        String?  @db.VarChar(1)   // PED-AB-FLAG
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([pdAbGrupoL, pdAbGrupoN, abIten, abPedido, abIndice])
+}
+
+/// Mensagens da requisição de compras — PCPA34M.DAT (FD de PC1034, 460 bytes). Gerado por gerar-modelos-legado.ts
+model RequisicaoCompraMensagem {
+  id            Int      @id @default(autoincrement())
+  codPedidoM    Int?                      // PD-COD-PEDIDO-M
+  spacesM       String?  @db.VarChar(5)   // PD-SPACES-M
+  mensagem7     String?  @db.VarChar(80)  // PD-MENSAGEM7
+  mensagem8     String?  @db.VarChar(80)  // PD-MENSAGEM8
+  mensagem9     String?  @db.VarChar(80)  // PD-MENSAGEM9
+  mensagem10    String?  @db.VarChar(80)  // PD-MENSAGEM10
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([codPedidoM, spacesM])
+}
+
+/// Requisições de compra em aberto por data — PCPA34A.DAT (FD de PC1034, 25 bytes). Gerado por gerar-modelos-legado.ts
+model RequisicaoCompraAberta {
+  id            Int      @id @default(autoincrement())
+  anoAberto     Int?                      // ANO-ABERTO
+  mesAberto     Int?                      // MES-ABERTO
+  diaAberto     Int?                      // DIA-ABERTO
+  pedidoAberto  Int?                      // PEDIDO-ABERTO
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([anoAberto, mesAberto, diaAberto, pedidoAberto])
+}
+
+/// Numeração da requisição de compras — IND-COMP.DAT (FD de PC1034, 10 bytes). Gerado por gerar-modelos-legado.ts
+model RequisicaoCompraIndice {
+  id            Int      @id @default(autoincrement())
+  windice       Int?                      // WINDICE
+  flagInd       String?  @db.VarChar(3)   // FLAG-IND
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([windice])
+}
+
+/// Atrasos da programação (acerto mensal) — PCPA50I.DAT (FD de PC1050, 66 bytes). Gerado por gerar-modelos-legado.ts
+model AtrasoProgramacao {
+  id            Int      @id @default(autoincrement())
+  prgAno        Int?                      // ATRASO-PRG-ANO
+  prgMes        Int?                      // ATRASO-PRG-MES
+  prgDia        Int?                      // ATRASO-PRG-DIA
+  prgGrupo      Int?                      // ATRASO-PRG-GRUPO
+  prgClassif    Int?                      // ATRASO-PRG-CLASSIF
+  prgItem       Int?                      // ATRASO-PRG-ITEM
+  prgPlano      String?  @db.VarChar(2)   // ATRASO-PRG-PLANO
+  prgSpaces     String?  @db.VarChar(3)   // ATRASO-PRG-SPACES
+  prgQtde       Decimal? @db.Decimal(15, 3) // ATRASO-PRG-QTDE
+  prgPedidoCli  String?  @db.VarChar(15)  // ATRASO-PRG-PEDIDO-CLI
+  flagMZ        String?  @db.VarChar(1)   // ATRASO-FLAG-M-Z
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([prgAno, prgMes, prgDia, prgGrupo, prgClassif, prgItem, prgPlano, prgSpaces])
+}
+
+/// Movimento de entrada de MP — pedidos — PCPA53I.DAT (FD de PC1038, 2863 bytes). Gerado por gerar-modelos-legado.ts
+model EntradaMpPedido {
+  id             Int      @id @default(autoincrement())
+  codPedido      Int?                      // PD-COD-PEDIDO
+  spaces         String?  @db.VarChar(5)   // PD-SPACES
+  pedFor         Int?                      // PD-PED-FOR
+  ipi            Decimal? @db.Decimal(4, 2) // PD-IPI
+  despfin        Decimal? @db.Decimal(4, 2) // PD-DESPFIN
+  frete          Decimal? @db.Decimal(8, 2) // PD-FRETE
+  codTransp      Int?                      // PD-COD-TRANSP
+  condicoes1     Int?                      // PD-CONDICOES1
+  condicoes2     Int?                      // PD-CONDICOES2
+  condicoes3     Int?                      // PD-CONDICOES3
+  mensagem       String?  @db.VarChar(1)   // PD-MENSAGEM
+  flag           String?  @db.VarChar(1)   // PD-FLAG
+  mensagem1      String?  @db.VarChar(40)  // PD-MENSAGEM1
+  mensagem2      String?  @db.VarChar(40)  // PD-MENSAGEM2
+  mensagem3      String?  @db.VarChar(40)  // PD-MENSAGEM3
+  mensagem4      String?  @db.VarChar(40)  // PD-MENSAGEM4
+  mensagem5      String?  @db.VarChar(40)  // PD-MENSAGEM5
+  mensagem6      String?  @db.VarChar(40)  // PD-MENSAGEM6
+  desconto       Decimal? @db.Decimal(4, 2) // PD-DESCONTO
+  cancela        String?  @db.VarChar(3)   // PD-CANCELA
+  liberacao      String?  @db.VarChar(3)   // PD-LIBERACAO
+  locent         String?  @db.VarChar(25)  // PD-LOCENT
+  nome           String?  @db.VarChar(15)  // PD-NOME
+  codFor         Int?                      // PD-COD-FOR
+  condEnt        Int?                      // PD-COND-ENT
+  dtLib          Int?                      // PD-DT-LIB
+  dtReq          Int?                      // PD-DT-REQ
+  anoPedido      Int?                      // ANO-PEDIDO
+  mesPedido      Int?                      // MES-PEDIDO
+  diaPedido      Int?                      // DIA-PEDIDO
+  tabComplemetar Json?                     // PD-TAB-COMPLEMETAR (OCCURS → array JSON)
+  tabNfFornec    Json?                     // PD-TAB-NF-FORNEC (OCCURS → array JSON)
+  dataEntrega    String?  @db.VarChar(8)   // PD-DATA-ENTREGA
+  cliente        Int?                      // PD-CLIENTE
+  branco         Int?                      // PD-BRANCO
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado  Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([codPedido, spaces])
+}
+
+/// Movimento de entrada de MP — itens em aberto — PCPA53II.DAT (FD de PC1038, 32 bytes). Gerado por gerar-modelos-legado.ts
+model EntradaMpItemAberto {
+  id            Int      @id @default(autoincrement())
+  pdAbGrupoL    String?  @db.VarChar(1)   // PD-AB-GRUPO-L
+  pdAbGrupoN    Int?                      // PD-AB-GRUPO-N
+  abIten        Int?                      // PED-AB-ITEN
+  abPedido      Int?                      // PED-AB-PEDIDO
+  abIndice      Int?                      // PED-AB-INDICE
+  abQuantid     Decimal? @db.Decimal(9, 3) // PED-AB-QUANTID
+  abFlag        String?  @db.VarChar(1)   // PED-AB-FLAG
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([pdAbGrupoL, pdAbGrupoN, abIten, abPedido, abIndice])
+}
+
+/// Movimento de entrada de MP — em aberto por data — PCPA53A.DAT (FD de PC1038, 25 bytes). Gerado por gerar-modelos-legado.ts
+model EntradaMpAberto {
+  id            Int      @id @default(autoincrement())
+  anoAberto     Int?                      // ANO-ABERTO
+  mesAberto     Int?                      // MES-ABERTO
+  diaAberto     Int?                      // DIA-ABERTO
+  pedidoAberto  Int?                      // PEDIDO-ABERTO
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([anoAberto, mesAberto, diaAberto, pedidoAberto])
+}
+
+/// Grupos de equipamento — PCPA65I.DAT (FD de PC1065, 32 bytes). Gerado por gerar-modelos-legado.ts
+model EquipamentoGrupo {
+  id             Int      @id @default(autoincrement())
+  eqptoCodigo    Int?                      // GR-EQPTO-CODIGO
+  eqptoDescricao String?  @db.VarChar(25)  // GR-EQPTO-DESCRICAO
+  f              String?  @db.VarChar(5)   // F
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado  Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([eqptoCodigo])
+}
+
+/// Requisição de estoque de MP — PCPA86I.DAT (FD de PC1086, 1863 bytes). Gerado por gerar-modelos-legado.ts
+model RequisicaoEstoque {
+  id             Int      @id @default(autoincrement())
+  codPedido      Int?                      // PD-COD-PEDIDO
+  spaces         String?  @db.VarChar(5)   // PD-SPACES
+  pedFor         Int?                      // PD-PED-FOR
+  ipi            Decimal? @db.Decimal(4, 2) // PD-IPI
+  despfin        Decimal? @db.Decimal(4, 2) // PD-DESPFIN
+  frete          Decimal? @db.Decimal(8, 2) // PD-FRETE
+  codTransp      Int?                      // PD-COD-TRANSP
+  condicoes1     Int?                      // PD-CONDICOES1
+  condicoes2     Int?                      // PD-CONDICOES2
+  condicoes3     Int?                      // PD-CONDICOES3
+  mensagem       String?  @db.VarChar(1)   // PD-MENSAGEM
+  flag           String?  @db.VarChar(1)   // PD-FLAG
+  mensagem1      String?  @db.VarChar(40)  // PD-MENSAGEM1
+  mensagem2      String?  @db.VarChar(40)  // PD-MENSAGEM2
+  mensagem3      String?  @db.VarChar(40)  // PD-MENSAGEM3
+  mensagem4      String?  @db.VarChar(40)  // PD-MENSAGEM4
+  mensagem5      String?  @db.VarChar(40)  // PD-MENSAGEM5
+  mensagem6      String?  @db.VarChar(40)  // PD-MENSAGEM6
+  desconto       Decimal? @db.Decimal(4, 2) // PD-DESCONTO
+  cancela        String?  @db.VarChar(3)   // PD-CANCELA
+  liberacao      String?  @db.VarChar(3)   // PD-LIBERACAO
+  locent         String?  @db.VarChar(25)  // PD-LOCENT
+  nome           String?  @db.VarChar(15)  // PD-NOME
+  codFor         Int?                      // PD-COD-FOR
+  condEnt        Int?                      // PD-COND-ENT
+  dtLib          Int?                      // PD-DT-LIB
+  dtReq          Int?                      // PD-DT-REQ
+  anoPedido      Int?                      // ANO-PEDIDO
+  mesPedido      Int?                      // MES-PEDIDO
+  diaPedido      Int?                      // DIA-PEDIDO
+  tabComplemetar Json?                     // PD-TAB-COMPLEMETAR (OCCURS → array JSON)
+  tabNfFornec    Json?                     // PD-TAB-NF-FORNEC (OCCURS → array JSON)
+  anoEntrega     Int?                      // PD-ANO-ENTREGA
+  mesEntrega     Int?                      // PD-MES-ENTREGA
+  diaEntrega     Int?                      // PD-DIA-ENTREGA
+  cliente        Int?                      // PD-CLIENTE
+  depto          String?  @db.VarChar(10)  // PD-DEPTO
+  setor          String?  @db.VarChar(10)  // PD-SETOR
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado  Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([codPedido, spaces])
+}
+
+/// Almoxarifado de ferramentas — PCPA94I.DAT (FD de PC1094, 137 bytes). Gerado por gerar-modelos-legado.ts
+model AlmoxarifadoFerramenta {
+  id            Int      @id @default(autoincrement())
+  cliente       Int?                      // C-CLIENTE
+  codigo        String?  @db.VarChar(20)  // C-CODIGO
+  descricao     String?  @db.VarChar(40)  // C-DESCRICAO
+  obs           String?  @db.VarChar(40)  // C-OBS
+  box           String?  @db.VarChar(6)   // C-BOX
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([cliente, codigo])
+}
+
+/// Ferramentas × peças — PCPA102I.DAT (FD de PC1070, 33 bytes). Gerado por gerar-modelos-legado.ts
+model FerramentaPeca {
+  id            Int      @id @default(autoincrement())
+  frFabr        String?  @db.VarChar(1)   // CONS-FR-FABR
+  frNum         String?  @db.VarChar(15)  // CONS-FR-NUM
+  frMatr        Int?                      // CONS-FR-MATR
+  produto       String?  @db.VarChar(15)  // CONS-PRODUTO
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([frFabr, frNum, frMatr, produto])
+}
+
+/// Locais de entrega — PCPA113I.DAT (FD de PC1113, 73 bytes). Gerado por gerar-modelos-legado.ts
+model LocalEntrega {
+  id              Int      @id @default(autoincrement())
+  codigo          String?  @db.VarChar(2)   // LC-CODIGO
+  codLocalCliente String?  @db.VarChar(15)  // COD-LOCAL-CLIENTE
+  descLocal       String?  @db.VarChar(40)  // LC-DESC-LOCAL
+  cliente         Int?                      // LC-CLIENTE
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado   Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([codigo])
+}
+
+/// Controle de OP por produto (emissão) — CONT_OP5.DAT (FD de PC1028, 60 bytes). Gerado por gerar-modelos-legado.ts
+model OpControleProduto {
+  id            Int      @id @default(autoincrement())
+  produto       String?  @db.VarChar(15)  // OP5-PRODUTO
+  op1           Int?                      // OP5-OP1
+  op2           Int?                      // OP5-OP2
+  op3           Int?                      // OP5-OP3
+  op4           Int?                      // OP5-OP4
+  op5           Int?                      // OP5-OP5
+  ultima5       Int?                      // OP5-5ULTIMA
+  ultima4       Int?                      // OP5-4ULTIMA
+  ultima3       Int?                      // OP5-3ULTIMA
+  ultima2       Int?                      // OP5-2ULTIMA
+  ultima        Int?                      // OP5-ULTIMA
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([produto])
+}
+
+/// OPs em aberto por produto — ABERTO.DAT (FD de PC1028, 55 bytes). Gerado por gerar-modelos-legado.ts
+model OpAbertaProduto {
+  id            Int      @id @default(autoincrement())
+  produto       String?  @db.VarChar(15)  // AB-PRODUTO
+  op            Int?                      // AB-OP
+  op2           Int?                      // AB-OP2
+  op3           Int?                      // AB-OP3
+  op4           Int?                      // AB-OP4
+  op5           Int?                      // AB-OP5
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([produto])
+}
+
+/// Operações de processo excluídas (log) — DEL70XI.DAT (FD de PC1070, 668 bytes). Gerado por gerar-modelos-legado.ts
+model ProcessoOperacaoExcluida {
+  id            Int      @id @default(autoincrement())
+  opProd        String?  @db.VarChar(15)  // YPROC-OP-PROD
+  opCod         Int?                      // YPROC-OP-COD
+  opDescricao   String?  @db.VarChar(60)  // YPROC-OP-DESCRICAO
+  opObs1        String?  @db.VarChar(65)  // YPROC-OP-OBS1
+  opObs2        String?  @db.VarChar(35)  // YPROC-OP-OBS2
+  opPlano       String?  @db.VarChar(20)  // YPROC-OP-PLANO
+  opSecao       Int?                      // YPROC-OP-SECAO
+  opPpHr        Int?                      // YPROC-OP-PP-HR
+  opPpMn        Int?                      // YPROC-OP-PP-MN
+  opPpSg        Int?                      // YPROC-OP-PP-SG
+  opPdHr        Int?                      // YPROC-OP-PD-HR
+  opPdMn        Int?                      // YPROC-OP-PD-MN
+  opPdSg        Int?                      // YPROC-OP-PD-SG
+  opCacamba     String?  @db.VarChar(15)  // YPROC-OP-CACAMBA
+  opPecas       Int?                      // YPROC-OP-PECAS
+  opTab         Json?                     // YPROC-OP-TAB (OCCURS → array JSON)
+  opEqptoEsc    Int?                      // YPROC-OP-EQPTO-ESC
+  f             String?  @db.VarChar(71)  // F
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([opProd, opCod])
+}
+
+/// Desenho do cliente × produto (até 1998) — DES-CLI.DAT (FD de PC1023C, 55 bytes). Gerado por gerar-modelos-legado.ts
+model DesenhoClienteProduto {
+  id            Int      @id @default(autoincrement())
+  codDesCliente String?  @db.VarChar(15)  // COD-DES-CLIENTE
+  grupo         Int?                      // CLI-GRUPO
+  classif       Int?                      // CLI-CLASSIF
+  item          Int?                      // CLI-ITEM
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([codDesCliente, grupo, classif, item])
+}
+
+/// Locais (PC1002) — PCPA02I.DAT (FD de PC1002, 24 bytes). Gerado por gerar-modelos-legado.ts
+model LocalCadastro {
+  id            Int      @id @default(autoincrement())
+  codigo        Int?                      // LC-CODIGO
+  descLocal     String?  @db.VarChar(20)  // LC-DESC-LOCAL
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([codigo])
+}
+
+/// Naturezas de operação — PCPA03I.DAT (FD de PC1003, 24 bytes). Gerado por gerar-modelos-legado.ts
+model NaturezaOperacao {
+  id            Int      @id @default(autoincrement())
+  codigo        Int?                      // LC-CODIGO
+  descNatoper   String?  @db.VarChar(20)  // LC-DESC-NATOPER
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([codigo])
+}
+
+/// Duplicatas a receber/pagar (até 2015) — PCPA06I.DAT (FD de PC1006, 185 bytes). Gerado por gerar-modelos-legado.ts
+model Duplicata {
+  id            Int      @id @default(autoincrement())
+  cliforDupl    String?  @db.VarChar(1)   // CLIFOR-DUPL
+  codclidp      Int?                      // CODCLIDP
+  nduplic       Int?                      // NDUPLIC
+  desduplic     String?  @db.VarChar(2)   // DESDUPLIC
+  anoDupl       Int?                      // ANO-DUPL
+  mesDupl       Int?                      // MES-DUPL
+  diaDupl       Int?                      // DIA-DUPL
+  valorDupl     Decimal? @db.Decimal(14, 2) // VALOR-DUPL
+  anoVenc       Int?                      // ANO-VENC
+  mesVenc       Int?                      // MES-VENC
+  diaVenc       Int?                      // DIA-VENC
+  locobrDupl    Int?                      // LOCOBR-DUPL
+  numcobDupl    String?  @db.VarChar(15)  // NUMCOB-DUPL
+  flagCrUrv     Int?                      // FLAG-CR-URV
+  anoPag        Int?                      // ANO-PAG
+  mesPag        Int?                      // MES-PAG
+  diaPag        Int?                      // DIA-PAG
+  jurosDupl     Decimal? @db.Decimal(14, 2) // JUROS-DUPL
+  descDupl      Decimal? @db.Decimal(14, 2) // DESC-DUPL
+  saldoDupl     Decimal? @db.Decimal(14, 2) // SALDO-DUPL
+  flag          String?  @db.VarChar(3)   // FLAG
+  lDuplic       String?  @db.VarChar(1)   // L-DUPLIC
+  contNumcob    String?  @db.VarChar(5)   // CONT-NUMCOB
+  qtdeDup       String?  @db.VarChar(1)   // QTDE-DUP
+  flagMaquina   String?  @db.VarChar(3)   // FLAG-MAQUINA
+  natoprDupl    Int?                      // NATOPR-DUPL
+  observacao    String?  @db.VarChar(10)  // OBSERVACAO
+  valorPago     Decimal? @db.Decimal(14, 2) // VALOR-PAGO
+  lflag         String?  @db.VarChar(1)   // LFLAG
+  duplPed       Int?                      // DUPL-PED
+  duplNota      Int?                      // DUPL-NOTA
+  observacao2   String?  @db.VarChar(10)  // OBSERVACAO2
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([cliforDupl, codclidp, nduplic, desduplic])
+}
+
+/// Beneficiamento — PCPA07I.DAT (FD de PC1007, 160 bytes). Gerado por gerar-modelos-legado.ts
+model Beneficiamento {
+  id            Int      @id @default(autoincrement())
+  grupo         Int?                      // BE-GRUPO
+  classif       Int?                      // BE-CLASSIF
+  item          Int?                      // BE-ITEM
+  codigo        Int?                      // BE-CODIGO
+  descricao     String?  @db.VarChar(45)  // BE-DESCRICAO
+  descricao2    String?  @db.VarChar(45)  // BE-DESCRICAO2
+  descricao3    String?  @db.VarChar(45)  // BE-DESCRICAO3
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([grupo, classif, item, codigo])
+}
+
+/// Cadastro de material (PC1054) — PCPA107I.DAT (FD de PC1054, 661 bytes). Gerado por gerar-modelos-legado.ts
+model MaterialCadastro {
+  id            Int      @id @default(autoincrement())
+  classeL       String?  @db.VarChar(1)   // MT-CLASSE-L
+  classeN       Int?                      // MT-CLASSE-N
+  iten          Int?                      // MT-ITEN
+  descricao     String?  @db.VarChar(40)  // MT-DESCRICAO
+  descricao1C   String?  @db.VarChar(60)  // MT-DESCRICAO1-C
+  descricao2C   String?  @db.VarChar(75)  // MT-DESCRICAO2-C
+  descricao3C   String?  @db.VarChar(75)  // MT-DESCRICAO3-C
+  descricao4C   String?  @db.VarChar(75)  // MT-DESCRICAO4-C
+  unidade       String?  @db.VarChar(3)   // MT-UNIDADE
+  espessura     Decimal? @db.Decimal(5, 2) // MT-ESPESSURA
+  comprimento   Int?                      // MT-COMPRIMENTO
+  qualidade     String?  @db.VarChar(10)  // MT-QUALIDADE
+  dureza        String?  @db.VarChar(10)  // MT-DUREZA
+  pesoBruto     Decimal? @db.Decimal(7, 3) // MT-PESO-BRUTO
+  largura       Decimal? @db.Decimal(8, 3) // MT-LARGURA
+  espesMa       Decimal? @db.Decimal(3, 2) // MT-ESPES-MA
+  espesMe       Decimal? @db.Decimal(3, 2) // MT-ESPES-ME
+  largMa        Decimal? @db.Decimal(3, 2) // MT-LARG-MA
+  largMe        Decimal? @db.Decimal(3, 2) // MT-LARG-ME
+  tolCompMax    Decimal? @db.Decimal(4, 2) // MT-TOL-COMP-MAX
+  tolCompMin    Decimal? @db.Decimal(4, 2) // MT-TOL-COMP-MIN
+  roloDExt      Decimal? @db.Decimal(7, 2) // MT-ROLO-D-EXT
+  roloDInt      Decimal? @db.Decimal(7, 2) // MT-ROLO-D-INT
+  roloPeso      Decimal? @db.Decimal(6, 2) // MT-ROLO-PESO
+  aspecto       String?  @db.VarChar(10)  // MT-ASPECTO
+  cor           String?  @db.VarChar(10)  // MT-COR
+  densidade     String?  @db.VarChar(10)  // MT-DENSIDADE
+  ph            String?  @db.VarChar(10)  // MT-PH
+  ptoCromado    String?  @db.VarChar(10)  // MT-PTO-CROMADO
+  concDureza    String?  @db.VarChar(10)  // MT-CONC-DUREZA
+  teorPrata     String?  @db.VarChar(10)  // MT-TEOR-PRATA
+  acidesTotal   String?  @db.VarChar(10)  // MT-ACIDES-TOTAL
+  acidesLivre   String?  @db.VarChar(10)  // MT-ACIDES-LIVRE
+  acidesForf    String?  @db.VarChar(10)  // MT-ACIDES-FORF
+  cbe           String?  @db.VarChar(10)  // MT-CBE
+  cloroLivre    String?  @db.VarChar(10)  // MT-CLORO-LIVRE
+  ferro         String?  @db.VarChar(10)  // MT-FERRO
+  chumbo        String?  @db.VarChar(10)  // MT-CHUMBO
+  dioxidoEnx    String?  @db.VarChar(10)  // MT-DIOXIDO-ENX
+  insoluveis    String?  @db.VarChar(10)  // MT-INSOLUVEIS
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([classeL, classeN, iten])
+}
+
+/// Parâmetros de cobrança Itaú — PCPA136I.DAT (FD de PC1136, 121 bytes). Gerado por gerar-modelos-legado.ts
+model RemessaItau {
+  id            Int      @id @default(autoincrement())
+  codItau       Int?                      // COD-ITAU
+  agencia       Int?                      // REM-AGENCIA
+  dacAgencia    Int?                      // REM-DAC-AGENCIA
+  conta         Int?                      // REM-CONTA
+  dacConta      Int?                      // REM-DAC-CONTA
+  identCarteira Int?                      // REM-IDENT-CARTEIRA
+  codCarteira   String?  @db.VarChar(1)   // REM-COD-CARTEIRA
+  instrucao1    Int?                      // REM-INSTRUCAO1
+  instrucao2    Int?                      // REM-INSTRUCAO2
+  mensagem      String?  @db.VarChar(30)  // REM-MENSAGEM
+  valorAtraso   Decimal? @db.Decimal(11, 2) // REM-VALOR-ATRASO
+  descontoDia   Decimal? @db.Decimal(11, 2) // REM-DESCONTO-DIA
+  diaDesconto   Int?                      // REM-DIA-DESCONTO
+  mesDesconto   Int?                      // REM-MES-DESCONTO
+  anoDesconto   Int?                      // REM-ANO-DESCONTO
+  valorDesconto Decimal? @db.Decimal(11, 2) // REM-VALOR-DESCONTO
+  qtdeDias      Int?                      // REM-QTDE-DIAS
+  fatura        String?  @db.VarChar(10)  // REM-FATURA
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([codItau])
+}
+
+/// Duplicatas enviadas ao Itaú — PCPA137I.DAT (FD de PC1137, 168 bytes). Gerado por gerar-modelos-legado.ts
+model EntradaDuplicataItau {
+  id               Int      @id @default(autoincrement())
+  codcliEnt        Int?                      // CODCLI-ENT
+  nduplicEnt       Int?                      // NDUPLIC-ENT
+  desduplicEnt     String?  @db.VarChar(2)   // DESDUPLIC-ENT
+  flagEnt          String?  @db.VarChar(3)   // FLAG-ENT
+  codIdentifEnt    String?  @db.VarChar(1)   // COD-IDENTIF-ENT
+  especieEnt       Int?                      // ESPECIE-ENT
+  especie          String?  @db.VarChar(20)  // ESPECIE
+  ocorrenciaEnt    Int?                      // OCORRENCIA-ENT
+  ocorrencia       String?  @db.VarChar(20)  // OCORRENCIA
+  bancoCobrancaEnt Int?                      // BANCO-COBRANCA-ENT
+  agenciaDeposEnt  Int?                      // AGENCIA-DEPOS-ENT
+  valorAtrasoEnt   Decimal? @db.Decimal(11, 2) // VALOR-ATRASO-ENT
+  descontoDiaEnt   Decimal? @db.Decimal(11, 2) // DESCONTO-DIA-ENT
+  diaDescontoEnt   Int?                      // DIA-DESCONTO-ENT
+  mesDescontoEnt   Int?                      // MES-DESCONTO-ENT
+  anoDescontoEnt   Int?                      // ANO-DESCONTO-ENT
+  valorDescontoEnt Decimal? @db.Decimal(11, 2) // VALOR-DESCONTO-ENT
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado    Int?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([codcliEnt, nduplicEnt, desduplicEnt])
+}
+
+/// Arquivos de remessa Itaú — PCPA138I.DAT (FD de PC1138, 10 bytes). Gerado por gerar-modelos-legado.ts
+model ArquivoRemessaItau {
+  id            Int      @id @default(autoincrement())
+  mesArq        Int?                      // MES-ARQ
+  diaArq        Int?                      // DIA-ARQ
+  sequenciaArq  Int?                      // SEQUENCIA-ARQ
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([mesArq, diaArq])
+}
+
+/// Parâmetros de cobrança Bradesco — PCPA140I.DAT (FD de PC1140, 116 bytes). Gerado por gerar-modelos-legado.ts
+model RemessaBradesco {
+  id             Int      @id @default(autoincrement())
+  codBradesco    Int?                      // COD-BRADESCO
+  codEmpresa1    BigInt?                   // REM-COD-EMPRESA1
+  codEmpresa2    BigInt?                   // REM-COD-EMPRESA2
+  codAgencia     Int?                      // REM-COD-AGENCIA
+  codADigito     Int?                      // REM-COD-A-DIGITO
+  codRazao       Int?                      // REM-COD-RAZAO
+  codConta       Int?                      // REM-COD-CONTA
+  codCDigito     Int?                      // REM-COD-C-DIGITO
+  enderecamento  Int?                      // REM-ENDERECAMENTO
+  instrucao1     Int?                      // REM-INSTRUCAO1
+  instrucao2     Int?                      // REM-INSTRUCAO2
+  qtdeDias       Int?                      // REM-QTDE-DIAS
+  valorAtraso    Decimal? @db.Decimal(11, 2) // REM-VALOR-ATRASO
+  diaDesconto    Int?                      // REM-DIA-DESCONTO
+  mesDesconto    Int?                      // REM-MES-DESCONTO
+  anoDesconto    Int?                      // REM-ANO-DESCONTO
+  valorDesconto  Decimal? @db.Decimal(11, 2) // REM-VALOR-DESCONTO
+  valorIof       Decimal? @db.Decimal(11, 2) // REM-VALOR-IOF
+  qtdeAbatimento Decimal? @db.Decimal(11, 2) // REM-QTDE-ABATIMENTO
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado  Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([codBradesco])
+}
+
+/// Duplicatas enviadas ao Bradesco — PCPA141I.DAT (FD de PC1141, 171 bytes). Gerado por gerar-modelos-legado.ts
+model EntradaDuplicataBradesco {
+  id               Int      @id @default(autoincrement())
+  codcliEnt        Int?                      // CODCLI-ENT
+  nduplicEnt       Int?                      // NDUPLIC-ENT
+  desduplicEnt     String?  @db.VarChar(2)   // DESDUPLIC-ENT
+  flagEnt          String?  @db.VarChar(3)   // FLAG-ENT
+  codAceite        String?  @db.VarChar(1)   // COD-ACEITE
+  especieEnt       Int?                      // ESPECIE-ENT
+  especie          String?  @db.VarChar(20)  // ESPECIE
+  ocorrenciaEnt    Int?                      // OCORRENCIA-ENT
+  ocorrencia       String?  @db.VarChar(20)  // OCORRENCIA
+  valorIofEnt      Decimal? @db.Decimal(11, 2) // VALOR-IOF-ENT
+  valorAtrasoEnt   Decimal? @db.Decimal(11, 2) // VALOR-ATRASO-ENT
+  descontoDiaEnt   Decimal? @db.Decimal(11, 2) // DESCONTO-DIA-ENT
+  diaDescontoEnt   Int?                      // DIA-DESCONTO-ENT
+  mesDescontoEnt   Int?                      // MES-DESCONTO-ENT
+  anoDescontoEnt   Int?                      // ANO-DESCONTO-ENT
+  valorDescontoEnt Decimal? @db.Decimal(11, 2) // VALOR-DESCONTO-ENT
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado    Int?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([codcliEnt, nduplicEnt, desduplicEnt])
+}
+
+/// Duplicatas × banco — PCPA142B.DAT (FD de PC1142, 26 bytes). Gerado por gerar-modelos-legado.ts
+model DuplicataBanco {
+  id              Int      @id @default(autoincrement())
+  cliforDuplBanco String?  @db.VarChar(1)   // CLIFOR-DUPL-BANCO
+  codclidpBanco   Int?                      // CODCLIDP-BANCO
+  nduplicBanco    Int?                      // NDUPLIC-BANCO
+  desduplicBanco  String?  @db.VarChar(2)   // DESDUPLIC-BANCO
+  numeroBanco     BigInt?                   // NUMERO-BANCO
+  digitoBanco     String?  @db.VarChar(1)   // DIGITO-BANCO
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado   Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([cliforDuplBanco, codclidpBanco, nduplicBanco, desduplicBanco])
+}
+
+/// Parâmetros de cobrança Bradesco (2013) — PCPA148I.DAT (FD de PC1148, 116 bytes). Gerado por gerar-modelos-legado.ts
+model RemessaBradesco2 {
+  id             Int      @id @default(autoincrement())
+  codBradesco    Int?                      // COD-BRADESCO
+  codEmpresa1    BigInt?                   // REM-COD-EMPRESA1
+  codEmpresa2    BigInt?                   // REM-COD-EMPRESA2
+  codAgencia     Int?                      // REM-COD-AGENCIA
+  codADigito     Int?                      // REM-COD-A-DIGITO
+  codRazao       Int?                      // REM-COD-RAZAO
+  codConta       Int?                      // REM-COD-CONTA
+  codCDigito     Int?                      // REM-COD-C-DIGITO
+  enderecamento  Int?                      // REM-ENDERECAMENTO
+  instrucao1     Int?                      // REM-INSTRUCAO1
+  instrucao2     Int?                      // REM-INSTRUCAO2
+  qtdeDias       Int?                      // REM-QTDE-DIAS
+  valorAtraso    Decimal? @db.Decimal(11, 2) // REM-VALOR-ATRASO
+  diaDesconto    Int?                      // REM-DIA-DESCONTO
+  mesDesconto    Int?                      // REM-MES-DESCONTO
+  anoDesconto    Int?                      // REM-ANO-DESCONTO
+  valorDesconto  Decimal? @db.Decimal(11, 2) // REM-VALOR-DESCONTO
+  valorIof       Decimal? @db.Decimal(11, 2) // REM-VALOR-IOF
+  qtdeAbatimento Decimal? @db.Decimal(11, 2) // REM-QTDE-ABATIMENTO
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado  Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([codBradesco])
+}
+
+/// Duplicatas enviadas ao Bradesco (2013–2015) — PCPA149I.DAT (FD de PC1149, 171 bytes). Gerado por gerar-modelos-legado.ts
+model EntradaDuplicataBradesco2 {
+  id               Int      @id @default(autoincrement())
+  codcliEnt        Int?                      // CODCLI-ENT
+  nduplicEnt       Int?                      // NDUPLIC-ENT
+  desduplicEnt     String?  @db.VarChar(2)   // DESDUPLIC-ENT
+  flagEnt          String?  @db.VarChar(3)   // FLAG-ENT
+  codAceite        String?  @db.VarChar(1)   // COD-ACEITE
+  especieEnt       Int?                      // ESPECIE-ENT
+  especie          String?  @db.VarChar(20)  // ESPECIE
+  ocorrenciaEnt    Int?                      // OCORRENCIA-ENT
+  ocorrencia       String?  @db.VarChar(20)  // OCORRENCIA
+  valorIofEnt      Decimal? @db.Decimal(11, 2) // VALOR-IOF-ENT
+  valorAtrasoEnt   Decimal? @db.Decimal(11, 2) // VALOR-ATRASO-ENT
+  descontoDiaEnt   Decimal? @db.Decimal(11, 2) // DESCONTO-DIA-ENT
+  diaDescontoEnt   Int?                      // DIA-DESCONTO-ENT
+  mesDescontoEnt   Int?                      // MES-DESCONTO-ENT
+  anoDescontoEnt   Int?                      // ANO-DESCONTO-ENT
+  valorDescontoEnt Decimal? @db.Decimal(11, 2) // VALOR-DESCONTO-ENT
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado    Int?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([codcliEnt, nduplicEnt, desduplicEnt])
+}
+
+/// Arquivos de remessa Bradesco (2013–2015) — PCPA150I.DAT (FD de PC1142, 10 bytes). Gerado por gerar-modelos-legado.ts
+model ArquivoRemessaBradesco2 {
+  id            Int      @id @default(autoincrement())
+  mesArq        Int?                      // MES-ARQ
+  diaArq        Int?                      // DIA-ARQ
+  sequenciaArq  Int?                      // SEQUENCIA-ARQ
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([mesArq, diaArq])
+}
+
+/// Sequência de transmissão Bradesco — PCPA150N.DAT (FD de PC1142, 7 bytes). Gerado por gerar-modelos-legado.ts
+model SequenciaTransmissaoBradesco2 {
+  id                   Int      @id @default(autoincrement())
+  sequenciaTransmissao Int?                      // SEQUENCIA-TRANSMISSAO
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado        Int?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([sequenciaTransmissao])
+}
+
+/// Pedido auxiliar (1998) — PCPA23II.DAT (FD de PC1012, 698 bytes). Gerado por gerar-modelos-legado.ts
+model PedidoAuxiliar {
+  id            Int      @id @default(autoincrement())
+  auxPedido     Int?                      // PD-AUX-PEDIDO
+  auxItens      String?  @db.VarChar(192) // PD-AUX-ITENS
+  etiqItens     String?  @db.VarChar(96)  // PD-ETIQ-ITENS
+  tabPedidoCli  String?  @db.VarChar(360) // PD-TAB-PEDIDO-CLI
+  anoEmissao    Int?                      // PD-ANO-EMISSAO
+  mesEmissao    Int?                      // PD-MES-EMISSAO
+  diaEmissao    Int?                      // PD-DIA-EMISSAO
+  anoLiberado   Int?                      // PD-ANO-LIBERADO
+  mesLiberado   Int?                      // PD-MES-LIBERADO
+  diaLiberado   Int?                      // PD-DIA-LIBERADO
+  anoEmitido    Int?                      // PD-ANO-EMITIDO
+  mesEmitido    Int?                      // PD-MES-EMITIDO
+  diaEmitido    Int?                      // PD-DIA-EMITIDO
+  nfEmitido     Int?                      // PD-NF-EMITIDO
+  f             String?  @db.VarChar(11)  // F
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([auxPedido])
+}
+
+/// Produtos do pedido auxiliar (1998) — PCPA23X.DAT (FD de PC1012, 25 bytes). Gerado por gerar-modelos-legado.ts
+model PedidoAuxiliarProduto {
+  id            Int      @id @default(autoincrement())
+  codPedido     Int?                      // AUX-COD-PEDIDO
+  grupo1        Int?                      // AUX-GRUPO1
+  classif1      Int?                      // AUX-CLASSIF1
+  item1         Int?                      // AUX-ITEM1
+  qtde          Decimal? @db.Decimal(8, 2) // AUX-QTDE
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([codPedido, grupo1, classif1, item1])
+}
+
+/// Cancelamentos (PC1049) — PCPA49I.DAT (FD de PC1049, 30 bytes). Gerado por gerar-modelos-legado.ts
+model CancelamentoNotaFiscal {
+  id            Int      @id @default(autoincrement())
+  canChave      Int?                      // CAN-CHAVE
+  f             String?  @db.VarChar(23)  // F
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([canChave])
+}
+
+/// Mensagens de nota fiscal — PCPA60I.DAT (FD de PC1021, 802 bytes). Gerado por gerar-modelos-legado.ts
+model MensagemNotaFiscal {
+  id            Int      @id @default(autoincrement())
+  codMens       Int?                      // COD-MENS
+  textoMens     Json?                     // TEXTO-MENS (OCCURS → array JSON)
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([codMens])
+}
+
+/// Entradas de estoque (1999) — PCPA61I.DAT (FD de PC1061, 120 bytes). Gerado por gerar-modelos-legado.ts
+model EntradaEstoque {
+  id            Int      @id @default(autoincrement())
+  anoMovimento  Int?                      // EST-ANO-MOVIMENTO
+  mesMovimento  Int?                      // EST-MES-MOVIMENTO
+  diaMovimento  Int?                      // EST-DIA-MOVIMENTO
+  codigo        String?  @db.VarChar(15)  // EST-CODIGO
+  quantidade    Decimal? @db.Decimal(9, 3) // EST-QUANTIDADE
+  qtdeEmEstoque Decimal? @db.Decimal(9, 3) // EST-QTDE-EM-ESTOQUE
+  valorEstoque  Decimal? @db.Decimal(14, 2) // EST-VALOR-ESTOQUE
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([anoMovimento, mesMovimento, diaMovimento, codigo])
+}
+
+/// Saídas de estoque (1999) — PCPA80I.DAT (FD de PC1080, 120 bytes). Gerado por gerar-modelos-legado.ts
+model SaidaEstoque {
+  id            Int      @id @default(autoincrement())
+  anoMovimento  Int?                      // EST-ANO-MOVIMENTO
+  mesMovimento  Int?                      // EST-MES-MOVIMENTO
+  diaMovimento  Int?                      // EST-DIA-MOVIMENTO
+  produto       String?  @db.VarChar(15)  // EST-PRODUTO
+  quantidade    Decimal? @db.Decimal(9, 3) // EST-QUANTIDADE
+  qtdeEmEstoque Decimal? @db.Decimal(9, 3) // EST-QTDE-EM-ESTOQUE
+  valorEstoque  Decimal? @db.Decimal(14, 2) // EST-VALOR-ESTOQUE
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([anoMovimento, mesMovimento, diaMovimento, produto])
+}
+
+/// Classificação fiscal — PCPA99I.DAT (FD de PC1021, 38 bytes). Gerado por gerar-modelos-legado.ts
+model ClassificacaoFiscal {
+  id              Int      @id @default(autoincrement())
+  itemFiscal      Int?                      // ITEM-FISCAL
+  descricaoFiscal String?  @db.VarChar(10)  // DESCRICAO-FISCAL
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado   Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([itemFiscal])
+}
+
+/// Saldos de IPI/ICMS (1998) — SALDO.DAT (FD de PC1046, 48 bytes). Gerado por gerar-modelos-legado.ts
+model SaldoControle {
+  id            Int      @id @default(autoincrement())
+  codigoSaldo   String?  @db.VarChar(1)   // CODIGO-SALDO
+  folhaIpi      Int?                      // SAL-FOLHA-IPI
+  credorIpi     Decimal? @db.Decimal(13, 2) // SAL-CREDOR-IPI
+  credorIcm     Decimal? @db.Decimal(13, 2) // SAL-CREDOR-ICM
+  folhaIcm      Int?                      // SAL-FOLHA-ICM
+  branco        String?  @db.VarChar(13)  // SAL-BRANCO
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([codigoSaldo])
+}
+
+/// Status de ferramenta (2005) — STATUS.DAT (FD de PC1131, 133 bytes). Gerado por gerar-modelos-legado.ts
+model StatusFerramenta {
+  id            Int      @id @default(autoincrement())
+  fabr          String?  @db.VarChar(1)   // SF-FABR
+  num           String?  @db.VarChar(15)  // SF-NUM
+  matr          Int?                      // SF-MATR
+  seq           Int?                      // SF-SEQ
+  status        String?  @db.VarChar(2)   // SF-STATUS
+  ano           Int?                      // SF-ANO
+  mes           Int?                      // SF-MES
+  dia           Int?                      // SF-DIA
+  hr            Int?                      // SF-HR
+  mn            Int?                      // SF-MN
+  sg            Int?                      // SF-SG
+  obs           String?  @db.VarChar(50)  // SF-OBS
+  op            Int?                      // SF-OP
+  pecas         Int?                      // SF-PECAS
+  f             String?  @db.VarChar(30)  // F
+  /// Posição do registro no .DAT (rastreabilidade)
+  posicaoLegado Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([fabr, num, matr, seq])
+}

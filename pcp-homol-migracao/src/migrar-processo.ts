@@ -102,8 +102,12 @@ function codigoProcessoValido(codigo: string, lookup: LookupProduto): boolean {
   const limpo = normalizarProdutoCodigo(codigo);
   if (!limpo || limpo.length > 15) return false;
   if (lookup.porDesenhoCliente.has(limpo)) return true;
-  // Referências alfanuméricas curtas do legado (ex.: N01525)
-  return /^[A-Z0-9][A-Z0-9.\-]{2,14}$/i.test(limpo);
+  // Qualquer código imprimível do legado ("CLIP 001", "0738 ARRUELA", "1/26386/21",
+  // "15683292(0457)"...). A regra antiga (só [A-Z0-9.-]) servia para barrar o lixo da
+  // leitura por passo fixo — com a leitura estrutural esse lixo não existe mais.
+  if (/[\x00-\x1f\x7f-\x9f]/.test(limpo)) return false;
+  if (!/[A-Z0-9]/i.test(limpo) || /^[0\s]+$/.test(limpo)) return false;
+  return limpo.length >= 2;
 }
 
 async function garantirProcessosDeRoteiro(

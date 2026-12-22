@@ -59,6 +59,12 @@ export const CATALOGO_PERMISSOES: ModuloPermissao[] = [
   },
   { modulo: 'secoes', rotulo: 'Seções', grupo: 'Cadastros', acoes: crud('secoes') },
   {
+    modulo: 'compras',
+    rotulo: 'Compras (pedidos, fornecedores, transportadoras)',
+    grupo: 'Compras',
+    acoes: crud('compras', ['ver']),
+  },
+  {
     modulo: 'ordens_producao',
     rotulo: 'Ordens de produção',
     grupo: 'Produção',
@@ -90,6 +96,12 @@ export const CATALOGO_PERMISSOES: ModuloPermissao[] = [
       especial('relatorios', 'mp_estoque_critico', 'MP em estoque crítico'),
       especial('relatorios', 'programacao_sintetico', 'Programação sintético'),
     ],
+  },
+  {
+    modulo: 'legado',
+    rotulo: 'Histórico do sistema antigo',
+    grupo: 'Administração',
+    acoes: crud('legado', ['ver']),
   },
   {
     modulo: 'usuarios',

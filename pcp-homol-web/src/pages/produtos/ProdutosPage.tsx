@@ -5,6 +5,7 @@ import { listarProdutos } from '../../api/produtos';
 import { useAuth } from '../../auth/AuthContext';
 import { PageHeader } from '../../components/PageHeader';
 import { Pagination } from '../../components/Pagination';
+import { formatarNumero } from '../../lib/formatar';
 
 export function ProdutosPage() {
   const { can } = useAuth();
@@ -68,6 +69,8 @@ export function ProdutosPage() {
                   <th>Un.</th>
                   <th>Grupo</th>
                   <th>Classif.</th>
+                  <th>Desenho cliente</th>
+                  <th className="num">Estoque</th>
                   <th></th>
                 </tr>
               </thead>
@@ -80,6 +83,10 @@ export function ProdutosPage() {
                     <td title={p.grupoDescricao ?? ''}>{p.grupoCodigo}</td>
                     <td title={p.classificacaoDescricao ?? ''}>
                       {p.classificacaoCodigo}
+                    </td>
+                    <td className="mono">{p.desenhoCliente ?? '—'}</td>
+                    <td className={`num${Number(p.quantidadeEstoque) < 0 ? ' erro' : ''}`}>
+                      {formatarNumero(p.quantidadeEstoque, 0)}
                     </td>
                     <td>
                       <Link to={`/produtos/${p.id}`} className="link">

@@ -15,6 +15,8 @@ export function formatarCodigoProduto(p: Produto): string {
   ].join('-');
 }
 
+const dataIso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
+
 export function serializeProduto(produto: ProdutoComRelacoes) {
   return {
     id: produto.id,
@@ -34,6 +36,25 @@ export function serializeProduto(produto: ProdutoComRelacoes) {
     planejamento: produto.planejamento,
     peso: decimalToString(produto.peso),
     pesoBruto: decimalToString(produto.pesoBruto),
+    // Campos do PCPA18I trazidos na conferência de 22/12/2026
+    estoqueProcesso: decimalToString(produto.estoqueProcesso),
+    valorEstoque: decimalToString(produto.valorEstoque),
+    codigoFiscal: produto.codigoFiscal,
+    codigoTributario: produto.codigoTributario,
+    classifAbc: produto.classifAbc,
+    classifAbc2: produto.classifAbc2,
+    percentualIpi: decimalToString(produto.percentualIpi),
+    dataUltimaEntrada: dataIso(produto.dataUltimaEntrada),
+    dataUltimaSaida: dataIso(produto.dataUltimaSaida),
+    dataUltimoPreco: dataIso(produto.dataUltimoPreco),
+    qtdeEmbalagemInterna: produto.qtdeEmbalagemInterna,
+    embalagem: produto.embalagem,
+    descarga: produto.descarga,
+    almoxarifado: produto.almoxarifado,
+    delivery: produto.delivery,
+    usingLegado: produto.usingLegado,
+    equipamento: produto.equipamento,
+    ferramenta: produto.ferramenta,
     grupoDescricao: produto.grupo?.descricao ?? null,
     classificacaoDescricao: produto.classificacao?.descricao ?? null,
     createdAt: produto.createdAt,
