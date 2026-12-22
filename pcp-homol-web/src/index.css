@@ -800,6 +800,21 @@ th {
   font-size: 0.82rem;
 }
 
+/* Colunas numéricas (estoque, valores) alinhadas à direita */
+th.num,
+td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* .erro como cor em célula/valor (sem o espaçamento de mensagem) */
+td.erro,
+dd.erro {
+  margin-top: 0;
+  font-size: inherit;
+}
+
 /* ==========================================================================
    Botões
    ========================================================================== */
@@ -1661,4 +1676,51 @@ button.link {
     padding-top: 0;
     margin-top: 0;
   }
+}
+
+/* ==========================================================================
+   Histórico do sistema antigo (LegadoRegistro)
+   ========================================================================== */
+
+.legado-registros {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.legado-registro {
+  border: 1px solid var(--steel-200);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.legado-registro > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+}
+
+.legado-registro > summary .meta {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legado-registro[open] > summary {
+  border-bottom: 1px solid var(--steel-200);
+}
+
+.legado-registro .detail-grid {
+  border: none;
+  max-width: none;
+}
+
+.legado-registro pre {
+  margin: 0;
+  font-size: 0.78rem;
+  white-space: pre-wrap;
 }

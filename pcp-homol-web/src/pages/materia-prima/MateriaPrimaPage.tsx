@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { listarMateriaPrima } from '../../api/materia-prima';
+import type { MateriaPrima } from '../../api/types';
 import { useAuth } from '../../auth/AuthContext';
 import { PageHeader } from '../../components/PageHeader';
 import { Pagination } from '../../components/Pagination';
@@ -41,7 +42,7 @@ export function MateriaPrimaPage() {
       <form className="search-form" onSubmit={aplicarBusca}>
         <input
           type="search"
-          placeholder="Buscar por descrição, qualidade ou classe..."
+          placeholder="Buscar por código (ex.: P4500160, P45), descrição, qualidade ou desenho..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -69,6 +70,8 @@ export function MateriaPrimaPage() {
                   <th>Un.</th>
                   <th>Qualidade</th>
                   <th>Dureza</th>
+                  <th>Esp. × Larg. (mm)</th>
+                  <th className="num">Estoque</th>
                   <th></th>
                 </tr>
               </thead>
@@ -76,10 +79,19 @@ export function MateriaPrimaPage() {
                 {data.data.map((mp) => (
                   <tr key={mp.id}>
                     <td className="mono">{mp.codigo}</td>
-                    <td>{mp.descricao}</td>
+                    <td>
+                      {mp.descricao}
+                      {mp.descricaoCompl1 && <div className="meta">{mp.descricaoCompl1}</div>}
+                    </td>
                     <td>{mp.unidade ?? '—'}</td>
                     <td>{mp.qualidade ?? '—'}</td>
                     <td>{mp.dureza ?? '—'}</td>
+                    <td className="mono">{dimensoes(mp)}</td>
+                    <td className={`num${mp.quantidade != null && Number(mp.quantidade) < 0 ? ' erro' : ''}`}>
+                      {mp.quantidade == null
+                        ? '—'
+                        : Number(mp.quantidade).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    </td>
                     <td>
                       <Link to={`/materia-prima/${mp.id}`} className="link">
                         Editar
@@ -100,4 +112,12 @@ export function MateriaPrimaPage() {
     </section>
     </>
   );
+}
+
+/** "0,40 × 63,000" — espessura × largura (e comprimento, quando houver) */
+function dimensoes(mp: MateriaPrima) {
+  const fmt = (v: string | number | null) =>
+    v == null ? null : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+  const partes = [fmt(mp.espessura), fmt(mp.largura), fmt(mp.comprimento)].filter(Boolean);
+  return partes.length ? partes.join(' × ') : '—';
 }

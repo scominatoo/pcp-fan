@@ -24,6 +24,23 @@ export type Cliente = {
   tipo: string | null;
   vendedorCodigo: number | null;
   enderecoEntrega: string | null;
+  // Campos do PCPA04I trazidos na conferência de 22/12/2026 (decimais como string)
+  telefone3: string | null;
+  telefone4: string | null;
+  telefone5: string | null;
+  contato3: string | null;
+  ddi: number | null;
+  telex: string | null;
+  codigoSparta: number | null;
+  comissao: string | null;
+  faturamento: string | null;
+  dataUltimaCompra: string | null;
+  acumulado: string | null;
+  condicaoPagamento: number | null;
+  transportadoraCodigo: number | null;
+  cidade2: string | null;
+  estado2: string | null;
+  cep2: string | null;
   createdAt: string;
   updatedAt: string;
 };

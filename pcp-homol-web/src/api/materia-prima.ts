@@ -6,9 +6,32 @@ export type MateriaPrimaInput = {
   classeNumero: number;
   itemCodigo: number;
   descricao: string;
-  unidade?: string;
-  qualidade?: string;
-  dureza?: string;
+  unidade?: string | null;
+  qualidade?: string | null;
+  dureza?: string | null;
+  espessura?: number | null;
+  espessuraTolMais?: number | null;
+  espessuraTolMenos?: number | null;
+  largura?: number | null;
+  larguraTolMais?: number | null;
+  larguraTolMenos?: number | null;
+  comprimento?: number | null;
+  comprimentoTolMax?: number | null;
+  comprimentoTolMin?: number | null;
+  qtdeRolos?: number | null;
+  pesoBruto?: number | null;
+  roloDiametroExterno?: number | null;
+  roloDiametroInterno?: number | null;
+  roloPeso?: number | null;
+  estoqueMin?: number | null;
+  estoqueMax?: number | null;
+  previsao?: number | null;
+  precoCompra?: number | null;
+  ipi?: number | null;
+  classeFiscal?: string | null;
+  descricaoCompl1?: string | null;
+  descricaoCompl2?: string | null;
+  desenhoCliente?: string | null;
 };
 
 export function listarMateriaPrima(params: {

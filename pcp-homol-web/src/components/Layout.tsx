@@ -23,6 +23,14 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     ],
   },
   {
+    label: 'Compras',
+    items: [
+      { to: '/compras/pedidos', label: 'Pedidos de compra', perm: ['compras.ver'] },
+      { to: '/compras/fornecedores', label: 'Fornecedores', perm: ['compras.ver'] },
+      { to: '/compras/transportadoras', label: 'Transportadoras', perm: ['compras.ver'] },
+    ],
+  },
+  {
     label: 'Produção',
     items: [
       { to: '/ordens-producao', label: 'Ordens de produção', perm: ['ordens_producao.ver'] },
@@ -35,7 +43,10 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   },
   {
     label: 'Administração',
-    items: [{ to: '/usuarios', label: 'Usuários', perm: ['usuarios.gerenciar'] }],
+    items: [
+      { to: '/usuarios', label: 'Usuários', perm: ['usuarios.gerenciar'] },
+      { to: '/legado', label: 'Histórico do sistema antigo', perm: ['legado.ver'] },
+    ],
   },
 ];
 

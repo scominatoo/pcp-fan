@@ -11,10 +11,29 @@ export type ProdutoInput = {
   classificacaoCodigo: number;
   itemCodigo: number;
   descricao: string;
-  unidade?: string;
-  desenhoSparta?: string;
-  desenhoCliente?: string;
-  planejamento?: string;
+  unidade?: string | null;
+  desenhoSparta?: string | null;
+  desenhoCliente?: string | null;
+  planejamento?: string | null;
+  precoCusto?: number | null;
+  precoVenda?: number | null;
+  estoqueMin?: number | null;
+  estoqueMax?: number | null;
+  peso?: number | null;
+  pesoBruto?: number | null;
+  percentualIpi?: number | null;
+  qtdeEmbalagemInterna?: number | null;
+  embalagem?: number | null;
+  codigoFiscal?: string | null;
+  codigoTributario?: string | null;
+  classifAbc?: string | null;
+  classifAbc2?: string | null;
+  descarga?: string | null;
+  almoxarifado?: string | null;
+  delivery?: string | null;
+  usingLegado?: string | null;
+  equipamento?: string | null;
+  ferramenta?: string | null;
 };
 
 export function listarProdutos(params: {
