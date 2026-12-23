@@ -25,7 +25,8 @@
     "limpar:processos-lixo": "tsx src/limpar-processos-lixo.ts",
     "gerar:modelos-legado": "tsx src/gerar-modelos-legado.ts",
     "migrar:legado": "tsx src/migrar-legado.ts",
-    "rotinas": "tsx src/levantar-rotinas-em-uso.ts"
+    "rotinas": "tsx src/levantar-rotinas-em-uso.ts",
+    "homologar": "tsx src/homologar-tecnica.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.0.0",

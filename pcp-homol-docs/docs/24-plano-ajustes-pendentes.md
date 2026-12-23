@@ -158,11 +158,19 @@ Menor prioridade (o legado não mexia nisso no último ano, doc 23):
 
 Roteiro e critérios: `07-plano-homologacao.md`.
 
-- [ ] **4.1 F3.7** Fase 3a (baixas de OP).
-- [ ] **4.2 F3b.7** Fase 3b (baixa de MP).
-- [ ] **4.3 F5.4** Fase 5 (relatórios).
-- [ ] **4.4** Etapas 2–3: homologação técnica das rotinas novas (processo alterado, desenho, ferramentas etc.) e da requisição de material na emissão da OP.
-- [ ] **4.5** Rodar `npm run conferir` e `npm run rotinas` de novo; docs 21 e 23 sem regressão.
+> **23/12/2026: Etapa 4 concluída.** Resultado em [`25-homologacao-tecnica.md`](./25-homologacao-tecnica.md), gerado por
+> `npm run homologar` (pcp-homol-migracao, somente leitura): o legado é lido pelo FD do fonte COBOL, independente
+> dos layouts da migração, e comparado com o banco.
+
+- [x] **4.1 F3.7** Fase 3a: PCPA71I 26.350 × 26.350 e PCPA132I 20.825 × 20.825 (com OP existente); amostra 10/10 em
+      cada, campo a campo. Hora zerada no legado = não informada (vazio no banco).
+- [x] **4.2 F3b.7** Fase 3b: PCPA76I 1.562 × 1.562 (1 registro em branco no .DAT, sem lote/data/MP); amostra 10/10.
+      PCPA109I: o único registro só tem a chave (OP 66520, sem MP) — não é baixa.
+- [x] **4.3 F5.4** Fase 5: OP em aberto, OP baixadas, produção por setor, MP crítica e programação sintética
+      calculados direto do legado batem com o banco (11 totais).
+- [x] **4.4** Etapas 2–3: 84/84 testes de integração da API (cada rotina de ponta a ponta, com bloqueios e
+      permissões); novo teste da requisição de material na emissão da OP (numeração, quantidade, reemissão).
+- [x] **4.5** `npm run conferir` (doc 21: 0 problemas) e `npm run rotinas` (doc 23: A=0, B=0) sem regressão.
 
 ---
 

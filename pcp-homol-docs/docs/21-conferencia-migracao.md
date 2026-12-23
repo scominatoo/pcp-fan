@@ -1,6 +1,6 @@
 # 21 — Conferência legado × sistema novo
 
-Gerado por `npm run conferir` (pcp-homol-migracao) em 2026-12-22.
+Gerado por `npm run conferir` (pcp-homol-migracao) em 2026-12-23.
 Origem: `/Users/scominato/FANANDRI`. Detalhes linha a linha em `pcp-homol-migracao/conferencia/*.csv`.
 
 ## 1. Cadastros: resumo

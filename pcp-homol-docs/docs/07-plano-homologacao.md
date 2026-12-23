@@ -50,7 +50,7 @@ Validação executada em 10/07/2026 no ambiente `pcp-homol`.
 | Frontend | Seção de baixas no detalhe da OP (baixar operação + encerrar) |
 | Regra legado | OP baixada bloqueia nova baixa de operação e encerramento duplicado |
 
-**Pendência:** homologação técnica F3.7/F3b.7 (amostra campo a campo) e aceite FANANDRI.
+**Homologação técnica F3.7/F3b.7:** ✅ 23/12/2026 — contagem e amostra 10/10 campo a campo (doc 25). **Pendência:** aceite FANANDRI.
 
 ---
 
@@ -79,7 +79,7 @@ Validação executada em 10/07/2026.
 | API | `GET /relatorios/op-abertas`, `op-baixadas`, `producao-setor`, `mp-estoque-critico`, `programacao-sintetico` |
 | Frontend | Hub `/relatorios` + telas por relatório com filtros, totais e impressão |
 
-**Pendência:** homologação técnica F5.6 (amostra campo a campo) e aceite FANANDRI.
+**Homologação técnica F5.4:** ✅ 23/12/2026 — totais calculados do legado batem com o banco (doc 25); os 19 relatórios da Etapa 3 em docs/16 §8. **Pendência:** aceite FANANDRI (F5.6).
 
 ---
 

@@ -37,6 +37,7 @@ Toda decisão de arquitetura, escopo, modelo de dados e plano de execução deve
 | 22 | [Conferência: achados e correções](22-conferencia-achados.md) | O que faltava na migração, o que foi corrigido e as decisões do cliente |
 | 23 | [Rotinas em uso × sistema novo](23-rotinas-em-uso.md) | O que o cliente ainda usava no legado (pelos dados) e a cobertura de cada programa no novo — `npm run rotinas` |
 | 24 | [Plano dos ajustes pendentes](24-plano-ajustes-pendentes.md) | Checklist, em ordem, de tudo que está pendente nos docs |
+| 25 | [Homologação técnica](25-homologacao-tecnica.md) | Etapa 4: legado × banco (contagem, amostra campo a campo, totais dos relatórios) e testes — `npm run homologar` |
 
 ---
 

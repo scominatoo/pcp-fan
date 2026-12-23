@@ -13,7 +13,7 @@ Ações na ordem recomendada. Atualize este arquivo conforme for concluindo.
 | **Dados do legado** | ✅ Todos os 77 arquivos do PCP com dados carregados; conferência campo a campo (docs 21 e 22) |
 | **Telas de consulta do legado** | ✅ Clientes, fornecedores, compras, desenhos, equipamentos, seções, histórico `/legado` (22/12/2026) |
 | **Rotinas em uso × novo** | ✅ Levantamento feito (doc 23) — lacunas viram a Etapa 2 do doc 24 |
-| **Homologação técnica** | ✅ Fase 2 (E5); ⬜ Fases 3a, 3b e 5 (F3.7, F3b.7, F5.4) |
+| **Homologação técnica** | ✅ Fases 2 (E5), 3a, 3b e 5 (F3.7, F3b.7, F5.4 — doc 25, 23/12/2026) |
 | **Aceite funcional FANANDRI** | ⬜ Pendente (Fases 1–5) |
 | **B8** | ✅ fechado — cliente aceitou a conferência técnica (23/12/2026) |
 | **Bloco G (auditoria completude OP)** | ✅ G1, G2 e G3 (G3: pedido de venda não será usado, fica no histórico) |
@@ -152,7 +152,7 @@ automatizável neste ambiente).
 | F3.4 | Script `migrar:baixas` | ✅ (26.350 consolidadas + 20.825 por operação) |
 | F3.5 | API: `GET /baixas`, `POST /baixas/operacao`, `POST /encerrar` | ✅ |
 | F3.6 | Tela de baixas no detalhe da OP | ✅ |
-| F3.7 | Homologação técnica Fase 3a | ⬜ |
+| F3.7 | Homologação técnica Fase 3a | ✅ (doc 25) |
 | F3.8 | Aceite funcional FANANDRI | ⬜ |
 
 ---
@@ -167,7 +167,7 @@ automatizável neste ambiente).
 | F3b.4 | Script `migrar:baixas-mp` | ✅ (1.562 movimentos PCPA76I) |
 | F3b.5 | API: `GET/POST /baixas-mp` + atualização estoque | ✅ |
 | F3b.6 | Tela baixa MP no detalhe da OP | ✅ |
-| F3b.7 | Homologação técnica Fase 3b | ⬜ |
+| F3b.7 | Homologação técnica Fase 3b | ✅ (doc 25) |
 
 ---
 
@@ -199,7 +199,7 @@ Detalhes completos, layout COBOL e plano em [`19-auditoria-completude-op.md`](./
 | F5.1 | Engenharia reversa PC1078/PC1071/PC1135/PC1059 (`16-engenharia-reversa-relatorios.md`) | ✅ |
 | F5.2 | API: op abertas, op baixadas, produção setor, MP crítico, programação sintético | ✅ |
 | F5.3 | Telas: hub `/relatorios` + relatórios com filtros e impressão | ✅ |
-| F5.4 | Homologação técnica Fase 5 | ⬜ |
+| F5.4 | Homologação técnica Fase 5 | ✅ (doc 25) |
 
 ---
 
@@ -296,3 +296,4 @@ legado e telas de consulta (docs 21–22), levantamento de rotinas em uso (doc 2
 | 23/12/2026 | Lotes de MP — NRMP: cadastro do lote (PC1073), baixa/retorno por lote e relatório de saídas/retornos (PC1076) — doc 24, item 2.12 |
 | 23/12/2026 | Relatórios da Etapa 3: 10 dos 19 feitos (PC1105, PC1171, PC1146, PC1079, PC1056, PC1081, PC1102, PC1085, PC1077, PC1096); 9 leem arquivos parados e esperam o cliente — doc 24, item 3.1; filtro "até" dos relatórios de OP passa a contar o dia inteiro |
 | 23/12/2026 | Relatórios da Etapa 3: os 9 restantes entram com os dados antigos (PC1123, PC1134, PC1039, PC1121, PC1037/PC1037M, PC1088, PC1083, PC1084), com aviso de histórico — doc 24, item 3.1 concluído |
+| 23/12/2026 | Homologação técnica (Etapa 4 do doc 24): baixas de OP, baixa de MP e relatórios conferidos legado × banco pelo FD do fonte — doc 25 (`npm run homologar`); 84/84 testes; doc 21 e 23 sem regressão |

@@ -1288,3 +1288,28 @@ describe('relatórios do histórico de compras e estoque (PC1039 / PC1121 / PC11
     expect((await http.get('/api/relatorios/saidas-estoque').set(auth(await loginLeitor()))).status).toBe(403);
   });
 });
+
+describe('requisição de material na emissão da OP (PC1041)', () => {
+  it('numera uma requisição por MP do processo (qtde = OP × peso), reemissão mantém os números e a OP seguinte continua a sequência', async () => {
+    const criar = () => http.post('/api/ordens-producao').set(auth(tokenAdmin)).send({ produtoCodigo: 'REL-D1', quantidade: 300 });
+    const op1 = await criar();
+    const op2 = await criar();
+    const emitir = async (id: number) => (await http.get(`/api/ordens-producao/${id}/emissao`).set(auth(tokenAdmin))).body.requisicoes;
+
+    const r1 = await emitir(op1.body.id);
+    expect(r1).toEqual([
+      expect.objectContaining({ itemOrdem: 1, codigo: 'R0100001', quantidade: 150 }),
+      expect.objectContaining({ itemOrdem: 2, codigo: 'R0100002', quantidade: null }), // MP sem peso no processo
+    ]);
+    const numero = (x: { numeroFormatado: string }) => Number(x.numeroFormatado.split('/')[0]);
+    expect(numero(r1[1])).toBe(numero(r1[0]) + 1);
+    expect(r1[0].numeroFormatado).toMatch(/^\d{5}\/\d{2}$/);
+
+    expect((await emitir(op1.body.id)).map((x: { numeroFormatado: string }) => x.numeroFormatado)).toEqual(
+      r1.map((x: { numeroFormatado: string }) => x.numeroFormatado),
+    );
+    const r2 = await emitir(op2.body.id);
+    expect(numero(r2[0])).toBe(numero(r1[1]) + 1);
+    expect(await prisma.requisicaoMaterial.count({ where: { ordemProducaoId: op1.body.id } })).toBe(2);
+  });
+});
