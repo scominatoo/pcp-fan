@@ -176,9 +176,15 @@ Roteiro e critérios: `07-plano-homologacao.md`.
 
 ## Etapa 5 — Aceite do cliente
 
-- [ ] **5.1 Regerar os documentos do cliente** com as telas novas:
+- [x] **5.1 Regerar os documentos do cliente** com as telas novas:
       `scripts/gerar-checklist-homologacao.py` → `17-checklist-homologacao-cliente.docx`;
       `scripts/gerar-manual-usuario.py` → `18-manual-usuario-pcp-homol.docx`.
+      Feito 23/12/2026: os dois reescritos com o sistema atual (Etapas 2–3: cadastros com edição, OP com
+      amostra/alterar/excluir e requisição, baixas, lotes NRMP, programação com alterar/excluir, os 21 relatórios,
+      permissões e Histórico do sistema antigo). O checklist foca na operação: a conferência dos dados já foi
+      aceita (0.3, docs 21/22/25). Caminhos e "COBOL em paralelo" removidos (legado parado desde 06/07/2026).
+> 5.2–5.7: sessão com a FANANDRI usando o checklist do doc 17 (uma fase por item).
+
 - [ ] **5.2 D6** Fase 1 (cadastros).
 - [ ] **5.3** Fase 2 (processo + OP): amostra de OPs legado × novo.
 - [ ] **5.4 F3.8** Fases 3a/3b (baixas). Só o que entrou em 0.2.

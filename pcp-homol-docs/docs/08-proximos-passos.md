@@ -297,3 +297,4 @@ legado e telas de consulta (docs 21–22), levantamento de rotinas em uso (doc 2
 | 23/12/2026 | Relatórios da Etapa 3: 10 dos 19 feitos (PC1105, PC1171, PC1146, PC1079, PC1056, PC1081, PC1102, PC1085, PC1077, PC1096); 9 leem arquivos parados e esperam o cliente — doc 24, item 3.1; filtro "até" dos relatórios de OP passa a contar o dia inteiro |
 | 23/12/2026 | Relatórios da Etapa 3: os 9 restantes entram com os dados antigos (PC1123, PC1134, PC1039, PC1121, PC1037/PC1037M, PC1088, PC1083, PC1084), com aviso de histórico — doc 24, item 3.1 concluído |
 | 23/12/2026 | Homologação técnica (Etapa 4 do doc 24): baixas de OP, baixa de MP e relatórios conferidos legado × banco pelo FD do fonte — doc 25 (`npm run homologar`); 84/84 testes; doc 21 e 23 sem regressão |
+| 23/12/2026 | Etapa 5, item 5.1: checklist de homologação (doc 17) e manual do usuário (doc 18) reescritos com o sistema atual; 5.2–5.7 aguardam a sessão com a FANANDRI |
