@@ -12,15 +12,12 @@ import {
   proximoCodigoOp,
   type DesenhoClienteSugestao,
   type PrepararCriacaoOp,
+  TIPOS_OP,
 } from '../../api/ordens-producao';
+import { AlertaEstoqueMp } from '../../components/AlertaEstoqueMp';
 import { PageHeader } from '../../components/PageHeader';
 
-const TIPOS = [
-  { value: 'PRD', label: 'PRD — Produção' },
-  { value: 'PRO', label: 'PRO — Protótipo' },
-  { value: 'PIL', label: 'PIL — Piloto' },
-  { value: 'TRY', label: 'TRY — Try-out' },
-];
+const TIPOS = TIPOS_OP;
 
 /** Exemplo real migrado — use se quiser validar o botão rápido. */
 const EXEMPLO_DESENHO = '90531014';
@@ -554,6 +551,8 @@ export function OrdemProducaoFormPage() {
               </div>
             </label>
           </div>
+
+          {preparo && <AlertaEstoqueMp itens={preparo.estoqueMp} quantidade={quantidade} />}
 
           {preparo && preparo.operacoes.length > 0 && (
             <>

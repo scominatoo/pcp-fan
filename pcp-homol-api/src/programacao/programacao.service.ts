@@ -141,32 +141,54 @@ export class ProgramacaoService {
     }
   }
 
+  /**
+   * PC1066 (MENU-ALTERA → DE-PARA): a quantidade pode mudar mesmo depois de entrega,
+   * desde que não fique abaixo do entregue ("QTDE ENTREGUE E' MAIOR QUE A DIGITADA");
+   * a qtde a produzir é refeita (qtde − entregue). O nº do pedido só muda enquanto não
+   * houve entrega (o COBOL só pede o pedido nesse caso). O saldo do mês (PCPA68I) que o
+   * legado ajustava é calculado no novo, então não há o que regravar.
+   */
   async update(id: number, dto: UpdateProgramacaoDto) {
     const atual = await this.carregar(id);
-
-    if (atual.qtdeEntregue > 0 && dto.quantidade != null) {
-      throw new BadRequestException(
-        'Não é possível alterar quantidade após entregas registradas',
-      );
-    }
-
     const data: Prisma.ProgramacaoEntregaUpdateInput = {};
+
     if (dto.quantidade != null) {
+      if (dto.quantidade < atual.qtdeEntregue) {
+        throw new BadRequestException(
+          `Quantidade entregue (${atual.qtdeEntregue}) é maior que a digitada`,
+        );
+      }
       data.quantidade = dto.quantidade;
       data.qtdeAProduzir = dto.quantidade - atual.qtdeEntregue;
     }
-    if (dto.pedidoRef != null) data.pedidoRef = dto.pedidoRef;
-    if (dto.pedidoRef2 != null) data.pedidoRef2 = dto.pedidoRef2;
-    if (dto.plano != null) data.plano = dto.plano;
+    const texto = (v: string | null | undefined) => v?.trim() || null;
+    if (dto.pedidoRef !== undefined && texto(dto.pedidoRef) !== (atual.pedidoRef?.trim() || null)) {
+      if (atual.qtdeEntregue > 0) {
+        throw new BadRequestException('Não é possível trocar o pedido depois de entrega registrada');
+      }
+      data.pedidoRef = texto(dto.pedidoRef);
+    }
+    if (dto.pedidoRef2 !== undefined) data.pedidoRef2 = texto(dto.pedidoRef2);
+    if (dto.plano !== undefined) data.plano = dto.plano?.trim() ?? '';
+    if (dto.dataProgramacao) data.dataProgramacao = new Date(dto.dataProgramacao);
 
-    const row = await this.prisma.programacaoEntrega.update({
-      where: { id },
-      data,
-      include: {
-        produto: { include: { grupo: true, classificacao: true } },
-      },
-    });
-    return serializeProgramacao(row);
+    try {
+      const row = await this.prisma.programacaoEntrega.update({
+        where: { id },
+        data,
+        include: {
+          produto: { include: { grupo: true, classificacao: true } },
+        },
+      });
+      return serializeProgramacao(row);
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+        throw new BadRequestException(
+          'Já existe programação com esta chave (data/produto/plano/flag)',
+        );
+      }
+      throw e;
+    }
   }
 
   /** Registra entrega parcial ou total (PC1066 — baixa de programação). */

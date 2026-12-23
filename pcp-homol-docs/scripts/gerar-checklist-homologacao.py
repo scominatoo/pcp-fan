@@ -118,13 +118,24 @@ def add_signature_block(doc: Document) -> None:
     )
 
 
+W7 = [1, 4.6, 3.6, 0.8, 0.8, 0.8, 3.4]
+H7 = ['#', 'Item de validação', 'Como testar no sistema novo', 'OK', 'NOK', 'Pend.', 'Observações']
+
+
+def fase(doc: Document, titulo: str, intro: str, rows: list[list[str]], resultado: str | None = None) -> None:
+    add_heading(doc, titulo, level=1)
+    add_paragraph(doc, intro)
+    add_checklist_table(doc, H7, [r + ['☐', '☐', '☐', ''] for r in rows], W7)
+    if resultado:
+        add_result_line(doc, resultado)
+
+
 def main() -> None:
     out_dir = Path(__file__).resolve().parent.parent / 'docs'
     out_file = out_dir / '17-checklist-homologacao-cliente.docx'
 
     doc = Document()
 
-    # Margens
     for section in doc.sections:
         section.top_margin = Cm(2)
         section.bottom_margin = Cm(2)
@@ -141,7 +152,7 @@ def main() -> None:
 
     sub = doc.add_paragraph()
     sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r2 = sub.add_run('Módulo PCP — Sistema Web (pcp-homol)\n')
+    r2 = sub.add_run('Módulo PCP — Sistema Web\n')
     r2.font.size = Pt(14)
     r2.bold = True
 
@@ -164,22 +175,23 @@ def main() -> None:
         [
             ('Data da homologação', ''),
             ('Local / ambiente', '☐ Presencial   ☐ Remoto'),
-            ('URL do sistema novo', 'http://localhost:5175 (ajustar se necessário)'),
-            ('Sistema legado (referência)', 'COBOL/DOS — FANANDRI'),
+            ('Endereço do sistema novo', ''),
+            ('Sistema legado (referência)', 'COBOL/DOS — FANANDRI (parado desde 06/07/2026; cópia só para leitura)'),
             ('Responsável FANANDRI (usuário-chave)', ''),
             ('Responsável técnico / líder do projeto', ''),
-            ('Especialista legado (se houver)', ''),
         ],
     )
 
-    add_heading(doc, '2. Instruções de uso', level=1)
+    add_heading(doc, '2. Como usar este checklist', level=1)
     bullets = [
-        'Marque ☐ Sim, ☐ Não ou ☐ Pendente em cada item conforme o teste.',
-        'Para itens de amostra, anote códigos conferidos na coluna Observações.',
-        'Compare sempre o sistema novo com o COBOL usando cópia dos dados migrados (.DAT).',
-        'Não altere os mesmos registros nos dois sistemas ao mesmo tempo durante os testes.',
-        'Registre divergências com detalhes (código, campo, valor legado vs. valor novo).',
-        'Ao final de cada fase, marque o resultado: Aprovado / Ressalvas / Reprovado / Pendente.',
+        'Marque OK, NOK ou Pend. em cada item conforme o teste.',
+        'O legado parou em 06/07/2026 e o sistema novo já está em uso. Os testes são feitos no sistema novo; '
+        'para comparar com o passado, use os dados migrados (tela Histórico do sistema antigo).',
+        'A conferência técnica dos dados (contagem e amostra campo a campo, legado × novo) já foi feita e '
+        'aceita (docs 21, 22 e 25). Aqui o foco é a operação: o usuário consegue fazer o trabalho do dia a dia?',
+        'Ao testar inclusões e baixas, use registros de teste e exclua-os depois (ou anote para exclusão).',
+        'Registre divergências com detalhes (tela, código, valor esperado × valor mostrado) na tabela do final.',
+        'Ao final de cada fase, marque: Aprovado / Ressalvas / Reprovado / Pendente.',
     ]
     for b in bullets:
         doc.add_paragraph(b, style='List Bullet')
@@ -189,172 +201,159 @@ def main() -> None:
         doc,
         ['#', 'Critério', 'Como verificar', 'OK', 'NOK', 'Pend.', 'Observações'],
         [
-            ['G1', 'Contagem de registros', 'Totais migrados batem com o legado (±0)', '☐', '☐', '☐', ''],
-            ['G2', 'Amostra campo a campo', '10 itens por módulo conferidos', '☐', '☐', '☐', ''],
-            ['G3', 'Fluxo operacional', 'Usuário executa sem bloqueio indevido', '☐', '☐', '☐', ''],
-            ['G4', 'Relatórios', 'Saída equivale ao impresso COBOL', '☐', '☐', '☐', ''],
+            ['G1', 'Dados migrados completos', 'Totais da Fase 0 (conferidos no doc 21)', '☐', '☐', '☐', ''],
+            ['G2', 'Rotinas do dia a dia', 'Cada rotina usada no legado tem tela no novo (doc 23)', '☐', '☐', '☐', ''],
+            ['G3', 'Regras do legado', 'Bloqueios e cálculos iguais aos do COBOL', '☐', '☐', '☐', ''],
+            ['G4', 'Relatórios', 'Totais e colunas equivalentes aos impressos do COBOL', '☐', '☐', '☐', ''],
+            ['G5', 'Acesso por usuário', 'Cada usuário só vê o que a permissão dele libera', '☐', '☐', '☐', ''],
         ],
         [1, 3.5, 4.5, 0.8, 0.8, 0.8, 3.5],
     )
 
     # FASE 0
     doc.add_page_break()
-    add_heading(doc, 'Fase 0 — Fundação', level=1)
-    add_paragraph(doc, 'Objetivo: confirmar que a base técnica e os dados migrados estão corretos.')
-    add_checklist_table(
-        doc,
-        ['#', 'Item de validação', 'Referência legado', 'OK', 'NOK', 'Pend.', 'Observações'],
-        [
-            ['0.1', 'Banco PostgreSQL acessível e API respondendo', '—', '☐', '☐', '☐', ''],
-            ['0.2', 'Total de produtos migrados: esperado 1.834', 'PCPA18I', '☐', '☐', '☐', ''],
-            ['0.3', 'Total de matérias-primas migradas: esperado 3.298', 'PCPA22I', '☐', '☐', '☐', ''],
-            ['0.4', 'Total de grupos: esperado 256', 'PCPA19I', '☐', '☐', '☐', ''],
-            ['0.5', 'Total de classificações: esperado 35', 'PCPA20I', '☐', '☐', '☐', ''],
-            ['0.6', 'Amostra de 10 produtos — campos principais', 'PC1018', '☐', '☐', '☐', ''],
-            ['0.7', 'Amostra de 10 MPs — saldo, mín/máx, descrição', 'PC1022', '☐', '☐', '☐', ''],
-        ],
-        [1, 5.5, 2.5, 0.8, 0.8, 0.8, 3.5],
-    )
-    add_result_line(doc, 'Resultado Fase 0')
+    fase(doc, 'Fase 0 — Acesso e dados migrados',
+         'Objetivo: entrar no sistema e confirmar que os dados do legado estão lá.',
+         [
+             ['0.1', 'Entrar com usuário e senha; trocar a senha', 'Tela de login; Trocar senha no menu'],
+             ['0.2', 'Menu mostra só as áreas liberadas ao usuário', 'Entrar com 2 usuários de perfis diferentes'],
+             ['0.3', 'Produtos: 1.834', 'Cadastros → Produtos (total da lista)'],
+             ['0.4', 'Matérias-primas: 3.298', 'Cadastros → Matéria-prima'],
+             ['0.5', 'Clientes: 813 · Desenhos do cliente: 2.763', 'Cadastros → Clientes / Desenhos do cliente'],
+             ['0.6', 'Processos: 1.859 · Ferramentas: 2.052', 'Cadastros → Processos / Ferramentas'],
+             ['0.7', 'Equipamentos: 191 · Seções: 22', 'Cadastros → Equipamentos / Seções'],
+             ['0.8', 'OPs migradas: 72.000 (mais as abertas depois de 06/07/2026)', 'Produção → Ordens de produção'],
+             ['0.9', 'Programação de entregas: 1.383', 'Produção → Programação'],
+             ['0.10', 'Histórico do sistema antigo abre os arquivos do legado', 'Administração → Histórico do sistema antigo'],
+         ], 'Resultado Fase 0')
 
     # FASE 1
-    add_heading(doc, 'Fase 1 — Cadastros', level=1)
-    add_paragraph(doc, 'Telas: Produtos e Matéria-prima. Programas COBOL: PC1018, PC1022.')
-    add_checklist_table(
-        doc,
-        ['#', 'Item de validação', 'Como testar no sistema novo', 'OK', 'NOK', 'Pend.', 'Observações'],
-        [
-            ['1.1', 'Listar produtos com busca e paginação', 'Menu Produtos', '☐', '☐', '☐', ''],
-            ['1.2', 'Abrir detalhe/edição de produto', 'Clicar em um produto', '☐', '☐', '☐', ''],
-            ['1.3', 'Código formatado (001-01-00001) correto', 'Comparar com COBOL', '☐', '☐', '☐', ''],
-            ['1.4', 'Descrição, unidade, desenho cliente', 'Campo a campo', '☐', '☐', '☐', ''],
-            ['1.5', 'Estoque mín/máx e quantidade', 'Campo a campo', '☐', '☐', '☐', ''],
-            ['1.6', 'Listar matéria-prima com busca', 'Menu Matéria-prima', '☐', '☐', '☐', ''],
-            ['1.7', 'Abrir detalhe/edição de MP', 'Clicar em uma MP', '☐', '☐', '☐', ''],
-            ['1.8', 'Código MP (classe + item) correto', 'Comparar com COBOL', '☐', '☐', '☐', ''],
-            ['1.9', 'Amostra 10 produtos — conferência completa', 'Planilha anexa', '☐', '☐', '☐', ''],
-            ['1.10', 'Amostra 10 MPs — conferência completa', 'Planilha anexa', '☐', '☐', '☐', ''],
-        ],
-        [1, 4.5, 3.5, 0.8, 0.8, 0.8, 3.5],
-    )
-    add_paragraph(doc, 'Códigos da amostra — Produtos (preencher):', bold=True)
-    add_info_table(
-        doc,
-        [(f'Produto {i}', '') for i in range(1, 11)],
-    )
-    add_paragraph(doc, 'Códigos da amostra — Matéria-prima (preencher):', bold=True)
-    add_info_table(
-        doc,
-        [(f'MP {i}', '') for i in range(1, 11)],
-    )
-    add_result_line(doc, 'Resultado Fase 1')
+    doc.add_page_break()
+    fase(doc, 'Fase 1 — Cadastros',
+         'Programas COBOL: PC1018 produto, PC1022 MP, PC1106 desenho do cliente, PC1103 peças × MP, PC1070 processo, '
+         'PC1128/1129/1130/1131 ferramentas, PC1064/1065 equipamentos, PC1069 seções, PC1055 zerar estoque.',
+         [
+             ['1.1', 'Produto: buscar, incluir, alterar, excluir (recusa produto em uso)', 'Cadastros → Produtos'],
+             ['1.2', 'MP: buscar, incluir, alterar, excluir (recusa MP em uso)', 'Cadastros → Matéria-prima'],
+             ['1.3', 'MP: ver as peças que usam a MP', 'Ficha da MP → Usada nas peças'],
+             ['1.4', 'Desenho do cliente: incluir, alterar estoque/datas/amostra, excluir', 'Cadastros → Desenhos do cliente'],
+             ['1.5', 'Desenho com processo ou OP não pode ser excluído', 'Tentar excluir um desenho em uso'],
+             ['1.6', 'Peças × MP: incluir e remover MP da peça', 'Ficha do desenho → Matérias-primas da peça'],
+             ['1.7', 'Zerar estoque: prévia, planilha antes, confirmar com ZERAR', 'Desenhos do cliente → Zerar estoque (só com permissão)'],
+             ['1.8', 'Processo: incluir com MPs e roteiro', 'Cadastros → Processos → Novo processo'],
+             ['1.9', 'Processo: incluir operação no meio, mover, remover (renumera)', 'Processo → Alterar'],
+             ['1.10', 'Processo: recusa MP/ferramenta/equipamento não cadastrado', 'Informar código inexistente'],
+             ['1.11', 'Processo: 1º equipamento tem de constar na ferramenta', 'Equipamento fora da ferramenta'],
+             ['1.12', 'Ferramenta: incluir, alterar, excluir (até 10 MPs e 8 grupos)', 'Cadastros → Ferramentas'],
+             ['1.13', 'Ferramenta: peças que usam a ferramenta (PC1102)', 'Ficha da ferramenta'],
+             ['1.14', 'Status de ferramenta: lançar (PM/PP/M), status atual atualiza', 'Ficha da ferramenta → Status; Ferramentas → Status de ferramentas'],
+             ['1.15', 'Equipamento: incluir/alterar (custo por minuto calculado)', 'Cadastros → Equipamentos'],
+             ['1.16', 'Grupos de equipamento', 'Equipamentos → Grupos de equipamento'],
+             ['1.17', 'Seção: incluir/alterar (até 14 máquinas)', 'Cadastros → Seções'],
+             ['1.18', 'Clientes, fornecedores e transportadoras: consulta', 'Cadastros → Clientes; Compras → Fornecedores'],
+         ], 'Resultado Fase 1')
 
     # FASE 2
     doc.add_page_break()
-    add_heading(doc, 'Fase 2 — Processo produtivo e Ordens de Produção', level=1)
-    add_paragraph(doc, 'Programas COBOL: PC1028 (cadastro OP), PC1041 (emissão). Total migrado: 72.000 OPs.')
-    add_checklist_table(
-        doc,
-        ['#', 'Item de validação', 'Como testar', 'OK', 'NOK', 'Pend.', 'Observações'],
-        [
-            ['2.1', 'Listar OPs com filtros (aberta/baixada)', 'Menu Ordens de produção', '☐', '☐', '☐', ''],
-            ['2.2', 'Abrir detalhe de OP migrada', 'Ex.: OP 1 ou 79814', '☐', '☐', '☐', ''],
-            ['2.3', 'Operações da OP exibidas corretamente', 'Comparar com COBOL', '☐', '☐', '☐', ''],
-            ['2.4', 'Cliente da OP correto', 'PCPA28II', '☐', '☐', '☐', ''],
-            ['2.5', 'Criar nova OP por desenho do cliente', 'Nova OP — desenho 90531014', '☐', '☐', '☐', ''],
-            ['2.6', 'Roteiro carregado automaticamente', 'Operações do processo', '☐', '☐', '☐', ''],
-            ['2.7', 'Emitir OP (impressão/visualização)', 'Tela de emissão', '☐', '☐', '☐', ''],
-            ['2.8', 'Bloqueio de emissão de OP já baixada', 'Tentar emitir OP baixada', '☐', '☐', '☐', ''],
-            ['2.9', 'Amostra 10 OPs abertas — conferência', 'Código, produto, qtde, data', '☐', '☐', '☐', ''],
-            ['2.10', 'Emissão impressa comparável ao PC1041', 'Imprimir e comparar', '☐', '☐', '☐', ''],
-        ],
-        [1, 4.5, 3.5, 0.8, 0.8, 0.8, 3.5],
-    )
-    add_paragraph(doc, 'Códigos OP da amostra (preencher):', bold=True)
-    add_info_table(doc, [(f'OP {i}', '') for i in range(1, 11)])
-    add_result_line(doc, 'Resultado Fase 2')
+    fase(doc, 'Fase 2 — Ordens de produção',
+         'Programas COBOL: PC1028 (cadastro da OP) e PC1041 (emissão e requisição de material).',
+         [
+             ['2.1', 'Listar OPs, filtrar abertas/baixadas, buscar por código/desenho', 'Produção → Ordens de produção'],
+             ['2.2', 'Abrir OP migrada: operações, baixas, cliente', 'Ex.: OP 79814'],
+             ['2.3', 'Nova OP: código sugerido, roteiro carregado pelo desenho', 'Nova OP → Buscar roteiro'],
+             ['2.4', 'OP só abre se o desenho tiver amostra preenchida', 'Desenho sem amostra → mensagem de bloqueio'],
+             ['2.5', 'Quadro de estoque de MP muda com a quantidade', 'Digitar a quantidade na nova OP'],
+             ['2.6', 'Trocar equipamento de uma operação', 'Roteiro — equipamentos por operação'],
+             ['2.7', 'Alterar OP; trocar o desenho refaz o roteiro', 'Detalhe → Alterar'],
+             ['2.8', 'OP com baixa: desenho não pode ser trocado', 'Alterar OP que já tem baixa'],
+             ['2.9', 'Excluir OP (recusa OP com baixa)', 'Detalhe → Excluir'],
+             ['2.10', 'Emitir OP com requisição de material numerada', 'Detalhe → Emitir OP; conferir a requisição'],
+             ['2.11', 'Reemitir mantém os números da requisição', 'Emitir a mesma OP de novo'],
+             ['2.12', 'OP baixada não emite', 'Tentar emitir OP baixada'],
+             ['2.13', 'Impressão da OP aprovada (layout já validado em 0.6)', 'Imprimir'],
+         ], 'Resultado Fase 2')
 
     # FASE 3
-    add_heading(doc, 'Fase 3 — Baixas (OP e Matéria-prima)', level=1)
+    doc.add_page_break()
+    add_heading(doc, 'Fase 3 — Baixas e lotes de MP', level=1)
     add_paragraph(
         doc,
-        'Programas COBOL: PC1132 (baixa operação), PC1028 baixa (consolidada), '
-        'PC1076/PC1109 (baixa MP).',
+        'Programas COBOL: PC1132 (baixa de operação), PC1028 (encerramento), PC1109 (baixa de MP na OP), '
+        'PC1073/PC1076/PC1077/PC1085 (lote de MP — NRMP). As três rotinas de baixa estavam paradas no legado; '
+        'o cliente decidiu voltar a usá-las (doc 02, Decisão 11).',
     )
-    add_heading(doc, '3a — Baixa de operações da OP', level=2)
-    add_checklist_table(
-        doc,
-        ['#', 'Item de validação', 'Como testar', 'OK', 'NOK', 'Pend.', 'Observações'],
-        [
-            ['3.1', 'Visualizar baixas existentes (migradas)', 'Detalhe OP com baixas', '☐', '☐', '☐', ''],
-            ['3.2', 'Registrar baixa de operação em OP aberta', 'POST baixa operação', '☐', '☐', '☐', ''],
-            ['3.3', 'Encerrar OP (baixa consolidada)', 'Botão encerrar', '☐', '☐', '☐', ''],
-            ['3.4', 'Bloqueio de nova baixa em OP encerrada', 'Tentar baixar novamente', '☐', '☐', '☐', ''],
-            ['3.5', 'Peças produzidas na baixa consolidada', 'Comparar PCPA71I', '☐', '☐', '☐', ''],
-            ['3.6', 'Amostra 5 OPs baixadas — dados consolidados', 'Campo a campo', '☐', '☐', '☐', ''],
-        ],
-        [1, 4.5, 3.5, 0.8, 0.8, 0.8, 3.5],
-    )
-    add_heading(doc, '3b — Baixa de matéria-prima', level=2)
-    add_checklist_table(
-        doc,
-        ['#', 'Item de validação', 'Como testar', 'OK', 'NOK', 'Pend.', 'Observações'],
-        [
-            ['3.7', 'Listar MPs do roteiro na OP', 'Seção baixa MP', '☐', '☐', '☐', ''],
-            ['3.8', 'Registrar baixa de MP', 'Debitar estoque', '☐', '☐', '☐', ''],
-            ['3.9', 'Saldo de MP atualizado após baixa', 'Conferir cadastro MP', '☐', '☐', '☐', ''],
-            ['3.10', 'Flag baixadaMp na OP', 'Detalhe da OP', '☐', '☐', '☐', ''],
-            ['3.11', 'Amostra 5 MPs — saldo antes/depois', 'Movimento PCPA76I', '☐', '☐', '☐', ''],
-        ],
-        [1, 4.5, 3.5, 0.8, 0.8, 0.8, 3.5],
-    )
+    add_heading(doc, '3a — Baixa de operações e encerramento da OP', level=2)
+    add_checklist_table(doc, H7, [r + ['☐', '☐', '☐', ''] for r in [
+        ['3.1', 'Ver baixas migradas', 'Detalhe de OP baixada → Baixas'],
+        ['3.2', 'Baixar operação em OP aberta', 'Detalhe → Baixar operação (PC1132)'],
+        ['3.3', 'Encerrar OP (peças, MP consumida, rolos)', 'Detalhe → Encerrar OP (PC1028)'],
+        ['3.4', 'OP encerrada não aceita nova baixa', 'Tentar baixar de novo'],
+    ]], W7)
+    add_heading(doc, '3b — Baixa de matéria-prima na OP', level=2)
+    add_checklist_table(doc, H7, [r + ['☐', '☐', '☐', ''] for r in [
+        ['3.5', 'MPs do roteiro aparecem na baixa', 'Detalhe → Baixa de matéria-prima'],
+        ['3.6', 'Baixar MP debita o estoque da MP', 'Baixar MP (PC1109); conferir a ficha da MP'],
+        ['3.7', 'OP marcada com MP baixada', 'Detalhe da OP'],
+    ]], W7)
+    add_heading(doc, '3c — Lotes de MP (NRMP)', level=2)
+    add_checklist_table(doc, H7, [r + ['☐', '☐', '☐', ''] for r in [
+        ['3.8', 'Incluir lote (número em branco = próximo livre da letra)', 'Compras → Lotes de MP (NRMP) → Novo lote'],
+        ['3.9', 'Lote recusa fornecedor ou MP inexistente', 'Informar código inexistente'],
+        ['3.10', 'Baixa e retorno no lote; saldo e estoque da MP atualizam', 'Ficha do lote → Baixa e retorno (PC1076)'],
+        ['3.11', 'Lote com movimento não pode ser excluído', 'Tentar excluir'],
+        ['3.12', 'Relatório de baixas/retornos no período', 'Lotes de MP → Saídas e retornos'],
+        ['3.13', 'Consulta de MP por lote (com saldo)', 'Lotes de MP → Consulta por MP (PC1085)'],
+        ['3.14', 'Emissão da ficha NRMP (até 200, mesma letra)', 'Lotes de MP → Emitir fichas (PC1077)'],
+    ]], W7)
     add_result_line(doc, 'Resultado Fase 3')
 
     # FASE 4
     doc.add_page_break()
-    add_heading(doc, 'Fase 4 — Programação de entregas', level=1)
-    add_paragraph(doc, 'Programas COBOL: PC1066, PC1133. Migrados: 1.383 registros (PCPA66I).')
-    add_checklist_table(
-        doc,
-        ['#', 'Item de validação', 'Como testar', 'OK', 'NOK', 'Pend.', 'Observações'],
-        [
-            ['4.1', 'Listar programação com filtros de data', 'Menu Programação', '☐', '☐', '☐', ''],
-            ['4.2', 'Resumo (programado, entregue, a produzir)', 'Painel superior', '☐', '☐', '☐', ''],
-            ['4.3', 'Consultar atrasos', 'Aba Atrasos', '☐', '☐', '☐', ''],
-            ['4.4', 'Criar nova programação', 'Nova programação', '☐', '☐', '☐', ''],
-            ['4.5', 'Registrar entrega parcial/total', 'Detalhe + entrega', '☐', '☐', '☐', ''],
-            ['4.6', 'Saldo pendente calculado corretamente', 'Comparar PC1066', '☐', '☐', '☐', ''],
-            ['4.7', 'Amostra 10 programações — conferência', 'Data, produto, qtde', '☐', '☐', '☐', ''],
-        ],
-        [1, 4.5, 3.5, 0.8, 0.8, 0.8, 3.5],
-    )
-    add_result_line(doc, 'Resultado Fase 4')
+    fase(doc, 'Fase 4 — Programação de entregas',
+         'Programas COBOL: PC1066 (programação e entrega), PC1097 (saldo). Estava parada no legado desde 2000; '
+         'o cliente decidiu voltar a usar.',
+         [
+             ['4.1', 'Listar com filtro de data; resumo programado/entregue/a produzir', 'Produção → Programação'],
+             ['4.2', 'Consultar atrasos', 'Aba Atrasos'],
+             ['4.3', 'Incluir programação', 'Programação → Nova programação'],
+             ['4.4', 'Registrar entrega parcial e total; saldo recalcula', 'Detalhe → Registrar entrega'],
+             ['4.5', 'Alterar data/plano/quantidade (não abaixo do entregue)', 'Detalhe → Alterar programação'],
+             ['4.6', 'Excluir (recusa programação com entrega)', 'Detalhe → Excluir'],
+         ], 'Resultado Fase 4')
 
     # FASE 5
     add_heading(doc, 'Fase 5 — Relatórios', level=1)
     add_paragraph(
         doc,
-        'Programas COBOL: PC1078, PC1071, PC1135, PC1059, PC1067. '
-        'Menu: Relatórios no sistema web.',
+        'Menu Análise → Relatórios. Para cada um: gerar com filtros, conferir colunas e totais, imprimir. '
+        'Os relatórios marcados "histórico" usam dados antigos que ninguém mais grava (pedido do cliente) e mostram '
+        'a data do último registro.',
     )
-    add_checklist_table(
-        doc,
-        ['#', 'Relatório', 'Programa COBOL', 'OK', 'NOK', 'Pend.', 'Observações'],
-        [
-            ['5.1', 'OP em aberto', 'PC1078', '☐', '☐', '☐', ''],
-            ['5.2', 'OP baixadas', 'PC1071', '☐', '☐', '☐', ''],
-            ['5.3', 'Produção por setor', 'PC1135', '☐', '☐', '☐', ''],
-            ['5.4', 'Estoque MP crítico (mín/máx)', 'PC1059', '☐', '☐', '☐', ''],
-            ['5.5', 'Programação sintética por mês', 'PC1067', '☐', '☐', '☐', ''],
-            ['5.6', 'Totais do relatório batem com COBOL', 'Impresso legado', '☐', '☐', '☐', ''],
-            ['5.7', 'Filtros por período funcionam', 'Data início/fim', '☐', '☐', '☐', ''],
-            ['5.8', 'Impressão (botão Imprimir) legível', 'window.print', '☐', '☐', '☐', ''],
-        ],
-        [1, 4, 2.5, 0.8, 0.8, 0.8, 4],
-    )
+    rel = [
+        ('OP em aberto', 'PC1078'), ('OP baixadas', 'PC1071'), ('Produção por setor', 'PC1135'),
+        ('Estoque MP crítico', 'PC1059'), ('Programação sintética', 'PC1067'),
+        ('Compras de MP pela programação', 'PC1105'), ('Relatório da posição da OP', 'PC1171'),
+        ('Consulta da OP por desenho do cliente', 'PC1146'), ('Relatório de MP para compras', 'PC1079'),
+        ('Posição do estoque mín./máx.', 'PC1056'), ('Posição do estoque', 'PC1081'),
+        ('Etiquetas de caçambas GM (arquivo para a Zebra)', 'PC1096'),
+        ('Posição de compras (histórico)', 'PC1123'), ('Última compra de MP (histórico)', 'PC1134'),
+        ('Relatório de entradas de MP (histórico)', 'PC1039'), ('Mapa de compras (histórico)', 'PC1121'),
+        ('Cotação para compra (histórico)', 'PC1037'), ('Requisição de estoque de MP (histórico)', 'PC1088'),
+        ('Relatório de entradas de estoque (histórico)', 'PC1083'), ('Relatório de saídas de estoque (histórico)', 'PC1084'),
+        ('Status de ferramentas (Ferramentas → Status)', 'PC1131'),
+    ]
+    rows = [[f'5.{i}', t, p, '☐', '☐', '☐', ''] for i, (t, p) in enumerate(rel, 1)]
+    n = len(rel)
+    rows += [
+        [f'5.{n + 1}', 'Filtro de período inclui o dia final inteiro', 'Data início/fim', '☐', '☐', '☐', ''],
+        [f'5.{n + 2}', 'Impressão (botão Imprimir) legível', 'Imprimir', '☐', '☐', '☐', ''],
+    ]
+    add_checklist_table(doc, ['#', 'Relatório', 'Programa COBOL', 'OK', 'NOK', 'Pend.', 'Observações'], rows,
+                        [1, 5, 2, 0.8, 0.8, 0.8, 3.8])
     add_result_line(doc, 'Resultado Fase 5')
 
     # FASE 6 + divergências
+    doc.add_page_break()
     add_heading(doc, 'Fase 6 — Aceite final', level=1)
     add_checklist_table(
         doc,
@@ -362,19 +361,17 @@ def main() -> None:
         [
             ['6.1', 'Todas as fases anteriores aprovadas ou com plano de correção', '☐', '☐', '☐', ''],
             ['6.2', 'Divergências críticas corrigidas', '☐', '☐', '☐', ''],
-            ['6.3', 'Usuário-chave consegue operar o dia a dia sem apoio técnico', '☐', '☐', '☐', ''],
-            ['6.4', 'Documentação básica de uso entregue', '☐', '☐', '☐', ''],
-            ['6.5', 'Aceite formal assinado', '☐', '☐', '☐', ''],
+            ['6.3', 'Usuários cadastrados com as permissões certas', '☐', '☐', '☐', ''],
+            ['6.4', 'Usuário-chave opera o dia a dia sem apoio técnico', '☐', '☐', '☐', ''],
+            ['6.5', 'Manual do usuário entregue (doc 18)', '☐', '☐', '☐', ''],
+            ['6.6', 'Aceite formal assinado', '☐', '☐', '☐', ''],
         ],
         [1, 8, 0.8, 0.8, 0.8, 5],
     )
     add_result_line(doc, 'Resultado Fase 6 — ACEITE FINAL DO PCP')
 
     add_heading(doc, 'Registro de divergências', level=1)
-    add_paragraph(
-        doc,
-        'Use esta tabela para anotar problemas encontrados durante a homologação.',
-    )
+    add_paragraph(doc, 'Use esta tabela para anotar problemas encontrados durante a homologação.')
     div_headers = ['#', 'Fase', 'Descrição da divergência', 'Gravidade', 'Status', 'Responsável', 'Prazo']
     div_rows = [[str(i), '', '', '☐ Alta ☐ Média ☐ Baixa', '☐ Aberta ☐ Corrigida', '', ''] for i in range(1, 11)]
     add_checklist_table(doc, div_headers, div_rows, [0.8, 1, 5, 2.5, 2, 2, 1.5])

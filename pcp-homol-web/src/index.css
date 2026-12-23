@@ -865,6 +865,28 @@ dd.erro {
   border-color: var(--forge-500);
 }
 
+.btn-danger {
+  border-color: var(--err);
+  color: var(--err);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--err-bg);
+  border-color: var(--err);
+}
+
+.btn-danger.confirmar {
+  background: var(--err);
+  color: #fff;
+}
+
+.confirmar-exclusao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+}
+
 .link {
   color: var(--forge-600);
   text-decoration: none;
@@ -1723,4 +1745,186 @@ button.link {
   margin: 0;
   font-size: 0.78rem;
   white-space: pre-wrap;
+}
+
+/* Cadastro de processo (PC1070) */
+.form.form-largo {
+  max-width: 960px;
+}
+
+.cartao-operacao {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--steel-200);
+  border-radius: 8px;
+  background: var(--surface-raised);
+}
+
+.cartao-operacao legend {
+  padding: 0 0.35rem;
+  font-weight: 600;
+}
+
+.linha-mp {
+  align-items: start;
+}
+
+.linha-acoes {
+  display: flex;
+  align-items: center;
+  padding-top: 1.35rem;
+}
+
+.sugestoes {
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  border: 1px solid var(--steel-200);
+  border-radius: 6px;
+  background: var(--surface-card);
+  max-height: 14rem;
+  overflow-y: auto;
+}
+
+.sugestoes button {
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.sugestoes button:hover,
+.sugestoes button:focus-visible {
+  background: var(--forge-soft);
+}
+
+fieldset.sem-borda {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.lista-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alerta-estoque {
+  margin: 0.75rem 0;
+}
+.alerta-estoque h4 {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* ---------- Ficha NRMP (PC1077) ---------- */
+.nrmp-ficha {
+  margin-bottom: 1.5rem;
+  font-size: 0.85rem;
+}
+.nrmp-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--text-primary);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.nrmp-codigo {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.nrmp-grade {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--steel-300, #999);
+}
+.nrmp-campo {
+  border: 1px solid var(--steel-200, #ccc);
+  padding: 0.3rem 0.45rem;
+  min-height: 2.6rem;
+}
+.nrmp-campo > span:first-child {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.nrmp-largo {
+  grid-column: span 2;
+}
+.nrmp-duas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+.nrmp-duas section,
+.nrmp-liberacao {
+  border: 1px solid var(--steel-300, #999);
+  padding: 0.5rem 0.65rem;
+}
+.nrmp-liberacao {
+  margin-top: 0.75rem;
+}
+.nrmp-ficha h3 {
+  text-align: center;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  margin-bottom: 0.4rem;
+}
+.nrmp-sub {
+  font-weight: 600;
+  margin: 0.5rem 0 0.25rem;
+}
+.nrmp-item {
+  display: flex;
+  gap: 0.3rem;
+  margin: 0.3rem 0;
+}
+.nrmp-linha-inline {
+  flex: 1;
+  border-bottom: 1px solid var(--steel-300, #999);
+}
+.nrmp-linha {
+  border-bottom: 1px solid var(--steel-300, #999);
+  height: 1.3rem;
+}
+.nrmp-visto {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+}
+.nrmp-rodape {
+  margin-top: 0.75rem;
+  border: 1px dashed var(--steel-300, #999);
+  padding: 0.6rem;
+  text-align: center;
+  letter-spacing: 0.15em;
+  font-weight: 600;
+}
+@media print {
+  .nrmp-ficha {
+    break-after: page;
+    margin: 0;
+  }
+  .nrmp-ficha:last-child {
+    break-after: auto;
+  }
 }

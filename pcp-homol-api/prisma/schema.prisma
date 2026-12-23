@@ -564,7 +564,7 @@ model SaldoPlanejamento {
 
 // ---------------------------------------------------------------------------
 // Compras / NRMP
-// Fonte: PCPA41I, PCPA41II, PCPA73I, PCPA73II (PC1034 / PC1041 / PC1073)
+// Fonte: PCPA41I, PCPA41II (gravados pelo PC1041 na emissão da OP), PCPA73I, PCPA73II (PC1073)
 // ---------------------------------------------------------------------------
 
 /// Pedido de compra de MP — cabeçalho PCPA41I

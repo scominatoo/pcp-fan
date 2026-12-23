@@ -56,7 +56,7 @@ export type Fd = {
 // ---------------------------------------------------------------------------
 // Leitura do fonte
 
-function linhasCobol(arquivoCob: string): string[] {
+export function linhasCobol(arquivoCob: string): string[] {
   const bruto = decodificarLegado(fs.readFileSync(arquivoCob));
   return bruto
     .split(/\r?\n/)
@@ -65,7 +65,7 @@ function linhasCobol(arquivoCob: string): string[] {
 }
 
 /** Junta as linhas em sentenças COBOL (terminadas por ponto). */
-function sentencas(linhas: string[]): string[] {
+export function sentencas(linhas: string[]): string[] {
   const texto = linhas.join(' ');
   return texto
     .split(/\.(?=\s|$)/)

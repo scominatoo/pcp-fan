@@ -1,149 +1,57 @@
-# 11 — Repositórios separados (não monorepo)
+# 11 — Repositório do projeto (decisão revista)
 
-## Decisão
+## Decisão atual
 
 | | |
 |---|---|
-| **Decisão** | O projeto PCP **não será monorepo** |
-| **Motivo** | Backend, frontend e ferramentas de migração evoluem em ritmos diferentes; equipes e deploys independentes; alinhamento com prática comum de micro-serviços / apps separados |
-| **Estado atual** | Repositórios Git **independentes** em `/Users/scominato/pcp-homol/pcp-homol-*` |
-| **Estado alvo** | Repositórios Git **independentes** (ver abaixo) |
-| **Data** | Julho/2026 |
+| **Decisão** | **Um único repositório Git** — `github.com/scominatoo/pcp-fan` — com uma pasta por parte: `pcp-homol-api`, `pcp-homol-web`, `pcp-homol-migracao`, `pcp-homol-docs` |
+| **Motivo** | Os quatro repositórios locais criados em 09/07/2026 nunca ganharam remoto e foram se desencontrando. Um repositório só mantém API, web, migração e docs na mesma versão, com um PR por mudança |
+| **Data** | 11/08/2026 (decisão original de repositórios separados: julho/2026) |
+| **Estrutura** | `04-estrutura-projeto.md` e `README.md` da raiz |
 
----
+O que continua valendo da decisão original: as partes **não se acoplam** por código. Cada pasta tem seu
+`package.json`, seu `.env` e seu ciclo:
 
-## O que é monorepo (e por que não queremos)
-
-**Monorepo** = backend + frontend + scripts + docs no **mesmo repositório Git**, como está hoje em `pcp-homol/`.
-
-**Problemas para o nosso caso:**
-
-- Deploy do frontend (estático/CDN) é diferente do backend (API/servidor)
-- Ferramenta de migração roda **poucas vezes** — não precisa ir junto no deploy da API
-- Versionamento e permissões podem ser separados no futuro
-- Na incorporação ao Synex, fica mais claro o que vira produto e o que foi só ferramenta de migração
-
----
-
-## Workspace local (desde 10/07/2026)
-
-Todos os repositórios ficam **dentro** da pasta principal do projeto:
-
-```
-/Users/scominato/pcp-homol/
-├── pcp-homol-api/
-├── pcp-homol-web/
-├── pcp-homol-migracao/
-└── pcp-homol-docs/
-```
-
-Cada um continua sendo um **repo Git separado** (para CI/CD e deploy independentes), mas fisicamente agrupados para organização no computador.
-
-As pastas legadas do antigo monorepo (`backend/`, `frontend/`, `tools/migracao/` e `docs/` na raiz) foram **removidas em 10/07/2026** — todo o código vive nos repos acima.
-
----
-
-## Repositórios alvo
+| Pasta | Conteúdo | Vai para produção? |
+|-------|----------|--------------------|
+| `pcp-homol-api` | NestJS, Prisma, `schema.prisma`, migrations, `docker-compose.yml` (PostgreSQL de dev) | Sim — `pcp-api.service` |
+| `pcp-homol-web` | React + Vite | Sim — build estático servido pelo nginx |
+| `pcp-homol-migracao` | Scripts `.DAT` → PostgreSQL, conferências (`conferir`, `rotinas`) | Não — roda só na máquina com a cópia do legado |
+| `pcp-homol-docs` | Documentação e geradores dos `.docx` do cliente | Não |
 
 ```mermaid
 flowchart LR
-    subgraph repos [Repositórios Git separados]
-        API[pcp-homol-api]
-        WEB[pcp-homol-web]
-        MIG[pcp-homol-migracao]
-        DOCS[pcp-homol-docs]
-    end
-
-    WEB -->|HTTP REST| API
-    MIG -->|carga inicial| API
-    DOCS -.->|fonte da verdade| API
+    WEB[pcp-homol-web] -->|HTTP REST /api| API[pcp-homol-api]
+    MIG[pcp-homol-migracao] -->|carga e conferência| DB[(PostgreSQL)]
+    API --> DB
+    DOCS[pcp-homol-docs] -.->|fonte da verdade| API
     DOCS -.->|fonte da verdade| WEB
 ```
 
-| Repositório | Conteúdo | Stack |
-|-------------|----------|-------|
-| **`pcp-homol-api`** | NestJS, Prisma, `schema.prisma`, migrations, `docker-compose.yml` (PostgreSQL) | Node + PostgreSQL |
-| **`pcp-homol-web`** | React + Vite, telas PCP | React |
-| **`pcp-homol-migracao`** | Scripts `.DAT` → PostgreSQL, layouts, validadores | Node (CLI) |
-| **`pcp-homol-docs`** | Pasta `docs/` inteira — decisões, escopo, modelo de dados | Markdown |
-
-> **Alternativa aceitável:** manter `docs/` dentro de `pcp-homol-api` se preferir menos repositórios — mas backend e frontend **sempre separados**.
-
----
-
-## Mapeamento: pasta atual → repositório futuro
-
-| Caminho atual em `pcp-homol/` | Vai para |
-|------------------------------|----------|
-| `backend/` | `pcp-homol-api/` (raiz do repo) |
-| `frontend/` | `pcp-homol-web/` (raiz do repo) |
-| `tools/migracao/` | `pcp-homol-migracao/` (raiz do repo) |
-| `docs/` | `pcp-homol-docs/` **ou** `pcp-homol-api/docs/` |
-| `docker-compose.yml` | `pcp-homol-api/` (banco é dependência da API) |
-| `.env.example` | Um por repositório (variáveis específicas) |
-| `scripts/env-node.sh` | Cada repo documenta seu próprio Node; ou script em `migracao` |
-
----
-
-## Variáveis de ambiente por repositório
-
-### `pcp-homol-api`
-
-```env
-DATABASE_URL=postgresql://pcp:...@localhost:5432/pcp_homol
-BACKEND_PORT=3001
-CORS_ORIGIN=http://localhost:5175
-JWT_SECRET=...
-```
-
-### `pcp-homol-web`
-
-```env
-VITE_API_URL=http://localhost:3000
-```
-
-### `pcp-homol-migracao`
-
-```env
-DATABASE_URL=postgresql://pcp:...@localhost:5432/pcp_homol
-LEGACY_DATA_PATH=/Users/scominato/FANANDRI
-```
-
-A migração aponta para o **mesmo** PostgreSQL da API, mas vive em repo próprio.
+Deploy: `scripts/deploy.sh` (ver `20-producao.md`). CI: `scripts/ci/github-actions-ci.yml`, a ativar (C5).
 
 ---
 
 ## Contrato entre frontend e backend
 
 - API REST em `/api/*`
-- OpenAPI/Swagger (a adicionar na API) como contrato formal
-- Frontend **não** acessa banco diretamente
-- Versão da API comunicada via header ou `/api` info endpoint
+- Frontend **não** acessa o banco
+- `schema.prisma` da API é a fonte da verdade; a cópia em `pcp-homol-migracao/prisma/` deve ficar igual
 
----
-
-**Status:** divisão executada em 09/07/2026 (repos locais). Próximo: publicar no GitHub/GitLab (C5 CI/CD).
-
----
-
-## Plano de divisão (executado em 09/07/2026)
-
-| Passo | Ação | Status |
-|-------|------|--------|
-| 1 | Criar 4 repositórios | ✅ Pastas locais |
-| 2 | `backend/` → `pcp-homol-api` | ✅ |
-| 3 | `frontend/` → `pcp-homol-web` | ✅ |
-| 4 | `tools/migracao/` → `pcp-homol-migracao` | ✅ |
-| 5 | `docs/` → `pcp-homol-docs` | ✅ |
-| 6 | Ajustar paths Prisma na migração | ✅ |
-| 7 | Publicar no remoto + CI/CD | ⬜ |
-| 8 | Agrupar repos sob pasta `pcp-homol/` | ✅ (10/07/2026) |
-| 9 | Remover pastas legadas `backend/`, `frontend/`, `tools/`, `docs/` | ✅ (10/07/2026) |
-
----
-
-## O que NÃO fazer
+## O que não fazer
 
 - Não criar pacote npm compartilhado entre front e back só por conveniência (acopla de novo)
 - Não colocar Prisma no frontend
-- Não unificar migração dentro do backend em produção — só em dev se simplificar; ideal é repo `migracao` separado
+- Não levar os scripts de migração para o deploy da API
+
+---
+
+## Histórico
+
+| Data | O que aconteceu |
+|------|-----------------|
+| Jul/2026 | Projeto começa como pasta única `pcp-homol/` (`backend/`, `frontend/`, `tools/migracao/`, `docs/`) |
+| 09/07/2026 | Decisão "não monorepo": as pastas viram quatro repositórios locais `pcp-homol-*` |
+| 10/07/2026 | Repositórios agrupados sob `/Users/scominato/pcp-homol/`; pastas antigas removidas |
+| 14/07/2026 | Primeiro commit do repositório `pcp-fan` (api, web, migração, docs) |
+| 11/08/2026 | As quatro pastas, que tinham virado repositórios locais sem remoto, são reunidas de novo no `pcp-fan` — decisão revista |

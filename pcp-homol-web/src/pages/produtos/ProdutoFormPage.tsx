@@ -3,6 +3,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   atualizarProduto,
+  excluirProduto,
   criarProduto,
   listarClassificacoes,
   listarGrupos,
@@ -11,6 +12,7 @@ import {
 } from '../../api/produtos';
 import type { Produto } from '../../api/types';
 import { useAuth } from '../../auth/AuthContext';
+import { ConfirmarExclusao } from '../../components/ConfirmarExclusao';
 import { formatarData, formatarNumero, numero, texto } from '../../lib/formatar';
 
 /** Campos numéricos editáveis — texto no estado para o input aceitar vazio. */
@@ -122,6 +124,15 @@ export function ProdutoFormPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['produtos'] });
       queryClient.invalidateQueries({ queryKey: ['produto', produtoId] });
+      navigate('/produtos');
+    },
+  });
+
+  const excluir = useMutation({
+    mutationFn: () => excluirProduto(produtoId!),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['produtos'] });
+      queryClient.removeQueries({ queryKey: ['produto', produtoId] });
       navigate('/produtos');
     },
   });
@@ -281,7 +292,15 @@ export function ProdutoFormPage() {
               {salvar.isPending ? 'Salvando...' : 'Salvar'}
             </button>
           )}
+          {!isNovo && can('produtos.excluir') && (
+            <ConfirmarExclusao
+              pergunta="Excluir este produto?"
+              pendente={excluir.isPending}
+              onConfirmar={() => excluir.mutate()}
+            />
+          )}
         </div>
+        {excluir.isError && <p className="erro">{(excluir.error as Error).message}</p>}
       </form>
     </section>
   );

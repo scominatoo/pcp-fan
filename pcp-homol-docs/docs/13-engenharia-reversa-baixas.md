@@ -122,7 +122,9 @@ Rotina `ENTRA-BAIXA-OP` (menu opção 5 — Baixa):
 | Tela: baixas no detalhe da OP | Alta | — |
 | Atualizar `dataEncerramento` na operação | Média | `PCPA28E` |
 
-**Status implementação (10/07/2026):** itens acima ✅ concluídos no código; pendente homologação técnica e aceite FANANDRI.
+**Status implementação (10/07/2026):** itens acima ✅ concluídos no código; pendente homologação técnica (F3.7) e aceite FANANDRI (F3.8).
+
+> **Uso no fim do legado (doc 23):** a baixa por operação (PC1132) não teve nenhum lançamento depois de 2005; as OPs eram encerradas direto pelo PC1028 (74 no último ano). Confirmar com o cliente se a baixa por operação entra no uso do sistema novo (decisão 0.2 do doc 24).
 
 ### Fase 3b — Baixa de MP
 

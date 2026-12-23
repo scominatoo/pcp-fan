@@ -94,6 +94,13 @@ Rodada seguinte (somente consulta):
 
 Só no `/legado` (sem tela própria): módulo financeiro/fiscal (duplicatas, cobrança Itaú/Bradesco) e os arquivos pequenos de apoio.
 
+## Rotinas em uso (4ª rodada)
+
+Levantamento de quais programas do legado o cliente ainda usava no fim (12 meses até a última OP, 06/07/2026)
+e comparação programa por programa com o sistema novo: [23-rotinas-em-uso.md](23-rotinas-em-uso.md)
+(`npm run rotinas`). Achado de dados: a partir de ~09/2025 o relógio do micro do legado estava em 01/01/2007,
+então parte das OPs e quase todas as requisições de MP do fim estão com ano 2007.
+
 ## Pendências da 1ª rodada (resolvidas)
 
 Itens 1–4 e 6 viraram os achados 8–12 e 15; item 5 virou o 13; item 7 foi respondido pelo cliente (não usa mais o sistema antigo).

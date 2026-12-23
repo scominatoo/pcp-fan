@@ -156,3 +156,26 @@ export function relatorioProgramacaoSintetico(params: {
     `/api/relatorios/programacao-sintetico${qs(params)}`,
   );
 }
+
+// ------------------------------------------------- relatórios em tabela (doc 24, Etapa 3)
+
+export type ColunaRelatorio = {
+  campo: string;
+  rotulo: string;
+  tipo?: 'texto' | 'mono' | 'numero' | 'data';
+  casas?: number;
+  link?: { prefixo: string; campoId: string };
+};
+
+export type RelatorioTabelaResponse = {
+  titulo: string;
+  referencia: string;
+  colunas: ColunaRelatorio[];
+  itens: Array<Record<string, unknown>>;
+  totais?: Record<string, number>;
+  aviso?: string;
+};
+
+export function relatorioTabela(slug: string, params: Record<string, string | number | undefined>) {
+  return apiFetch<RelatorioTabelaResponse>(`/api/relatorios/${slug}${qs(params)}`);
+}

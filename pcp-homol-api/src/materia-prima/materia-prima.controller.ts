@@ -25,6 +25,13 @@ export class MateriaPrimaController {
     return this.materiaPrimaService.findAll(query);
   }
 
+  /** PC1103 ao contrário: desenhos (peças) que usam a MP — PCPA103I. */
+  @RequirePermission('materia_prima.ver')
+  @Get(':id/pecas')
+  pecas(@Param('id', ParseIntPipe) id: number) {
+    return this.materiaPrimaService.pecas(id);
+  }
+
   @RequirePermission('materia_prima.ver')
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {

@@ -2,14 +2,15 @@ import { useQuery } from '@tanstack/react-query';
 import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { listarProcessos } from '../../api/processos';
+import { useAuth } from '../../auth/AuthContext';
 import { PageHeader } from '../../components/PageHeader';
 import { Pagination } from '../../components/Pagination';
 
 /**
  * Listagem do cadastro de processo produtivo (legado PC1070).
- * Só consulta — a edição ainda não faz parte do escopo.
  */
 export function ProcessosPage() {
+  const { can } = useAuth();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [busca, setBusca] = useState('');
@@ -31,12 +32,17 @@ export function ProcessosPage() {
       <PageHeader
         eyebrow="Cadastros"
         title="Processos produtivos"
-        subtitle="Roteiros migrados do PC1070 (PCPA70I / PCPA70XI). Use o código do desenho ao criar uma OP."
+        subtitle="Roteiro de operações e MPs por desenho (PC1070). Use o código do desenho ao criar uma OP."
       />
 
       <section className="card">
         <div className="toolbar">
           <h2>Listagem</h2>
+          {can('processos.criar') && (
+            <Link to="/processos/novo" className="btn btn-primary">
+              Novo processo
+            </Link>
+          )}
         </div>
 
         <form className="search-form" onSubmit={aplicarBusca}>

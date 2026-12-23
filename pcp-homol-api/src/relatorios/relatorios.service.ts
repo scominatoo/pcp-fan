@@ -128,7 +128,7 @@ export class RelatoriosService {
     const dataInicio = query.dataInicio
       ? new Date(query.dataInicio)
       : undefined;
-    const dataFim = query.dataFim ? new Date(query.dataFim) : undefined;
+    const dataFim = query.dataFim ? fimDoDia(query.dataFim) : undefined;
 
     const [baixas, operacoesProcesso, secoes] = await Promise.all([
       this.prisma.ordemProducaoBaixaOperacao.findMany({
@@ -137,7 +137,7 @@ export class RelatoriosService {
             ? {
                 dataFim: {
                   ...(dataInicio ? { gte: dataInicio } : {}),
-                  ...(dataFim ? { lte: dataFim } : {}),
+                  ...(dataFim ? { lt: dataFim } : {}),
                 },
               }
             : {}),
@@ -352,7 +352,7 @@ export class RelatoriosService {
       and.push({ dataAbertura: { gte: new Date(query.dataInicio) } });
     }
     if (query.dataFim) {
-      and.push({ dataAbertura: { lte: new Date(query.dataFim) } });
+      and.push({ dataAbertura: { lt: fimDoDia(query.dataFim) } });
     }
     if (query.codigoOpInicio != null) {
       and.push({ codigo: { gte: query.codigoOpInicio } });
@@ -363,4 +363,9 @@ export class RelatoriosService {
 
     return { AND: and };
   }
+}
+
+/** Início do dia seguinte: a data final do filtro conta o dia inteiro (OP nova grava a abertura com hora). */
+function fimDoDia(iso: string) {
+  return new Date(new Date(`${iso.slice(0, 10)}T00:00:00.000Z`).getTime() + 86_400_000);
 }

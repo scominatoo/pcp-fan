@@ -1,28 +1,32 @@
 # 04 — Estrutura do projeto
 
-Como o projeto está organizado (Jul/2026).
+Como o projeto está organizado (atualizado em 22/12/2026).
 
-> **Decisão:** repositórios Git **separados**, mas todos dentro da pasta principal `pcp-homol/`. Ver `11-repositorios-separados.md`.
+> **Decisão:** um **único repositório Git** (`github.com/scominatoo/pcp-fan`) com uma pasta por parte do sistema.
+> A decisão original de repositórios separados foi revista em 11/08/2026 — ver `11-repositorios-separados.md`.
 
 ---
 
-## Pasta principal do projeto
+## Pastas do repositório
 
 ```
-/Users/scominato/pcp-homol/              # pasta principal do projeto
-├── pcp-homol-api/                       # API NestJS + Prisma + Docker
+pcp-fan/                                 # raiz do clone
+├── pcp-homol-api/                       # API NestJS + Prisma + Docker PostgreSQL
 ├── pcp-homol-web/                       # Frontend React + Vite
-├── pcp-homol-migracao/                  # CLI migração .DAT → PostgreSQL
+├── pcp-homol-migracao/                  # CLI migração .DAT → PostgreSQL, conferências
 ├── pcp-homol-docs/                      # Documentação (fonte da verdade)
-│   └── docs/                            # Arquivos .md numerados (01–12)
-├── .tools/node/                         # Node.js 20 portátil
-├── scripts/env-node.sh                  # Node portátil no PATH
-└── README.md                            # índice desta pasta
+│   ├── docs/                            # Arquivos .md numerados (01–24) + .docx do cliente
+│   └── scripts/                         # Geradores do checklist (17) e do manual (18)
+├── scripts/                             # deploy.sh, backup/, ci/, nginx/, systemd/, env-node.sh
+└── README.md                            # instalação, dependências e produção
 ```
 
-Cada subpasta `pcp-homol-*` é um **repositório Git independente** (pronto para GitHub), mas fisicamente ficam agrupados sob `pcp-homol/` para facilitar o dia a dia.
+Pastas fora do Git (`.gitignore`): `.env` de cada pacote, `node_modules/`, `.tools/` (Node portátil opcional,
+usado por `scripts/env-node.sh`), `pcp-homol-migracao/conferencia/` (CSVs gerados) e dumps de banco.
 
-> **Limpeza de 10/07/2026:** as pastas legadas do antigo monorepo (`backend/`, `frontend/`, `tools/`, `docs/` e o `docker-compose.yml` da raiz) foram **removidas**. Todo o código vive nos repositórios `pcp-homol-*`.
+> **Histórico:** em 10/07/2026 as pastas do primeiro monorepo (`backend/`, `frontend/`, `tools/`, `docs/`) foram
+> renomeadas para `pcp-homol-*`. Em 11/08/2026 as quatro pastas, que tinham virado repositórios locais sem
+> remoto, foram reunidas de novo neste repositório.
 
 ---
 
@@ -30,11 +34,11 @@ Cada subpasta `pcp-homol-*` é um **repositório Git independente** (pronto para
 
 ```
 pcp-homol-api/
-├── src/                    # Módulos NestJS
+├── src/                    # Um módulo NestJS por domínio (ordens-producao, programacao, compras, legado…)
 ├── prisma/
 │   ├── schema.prisma       # Fonte da verdade do banco
 │   └── migrations/
-├── docker-compose.yml
+├── docker-compose.yml      # PostgreSQL de desenvolvimento
 ├── .env.example
 └── package.json
 ```
@@ -43,8 +47,9 @@ pcp-homol-api/
 
 ```
 pcp-homol-web/
-├── src/
-├── vite.config.ts          # proxy /api → porta 3001
+├── src/                    # Rotas em App.tsx; páginas em src/pages/<área>
+├── vite.config.ts          # proxy /api → 127.0.0.1:3000
+├── .env.example
 └── package.json
 ```
 
@@ -53,20 +58,15 @@ pcp-homol-web/
 ```
 pcp-homol-migracao/
 ├── src/
-│   ├── ler-indexed-dat.ts
-│   ├── migrar-cadastros.ts
-│   ├── migrar-processo.ts
-│   ├── migrar-ops.ts
+│   ├── migrar-*.ts                 # Cargas por pacote (ordem em 22-conferencia-achados.md)
+│   ├── conferir-migracao.ts        # npm run conferir → docs/21
+│   ├── levantar-rotinas-em-uso.ts  # npm run rotinas → docs/23
+│   ├── cobol/fd.ts                 # Parser dos FD COBOL
+│   ├── micro-focus.ts              # Leitura dos .DAT indexados
+│   ├── rotinas/                    # Menu do legado, evidência de uso, cobertura no novo
 │   └── layouts/
-├── prisma/schema.prisma    # Cópia — sincronizar com a API
+├── prisma/schema.prisma            # Cópia — manter igual à da API
 └── package.json
-```
-
-### pcp-homol-docs
-
-```
-pcp-homol-docs/
-└── docs/                   # Todos os .md numerados (01–12)
 ```
 
 ---
@@ -76,46 +76,56 @@ pcp-homol-docs/
 | Ferramenta | Versão |
 |------------|--------|
 | Node.js | 20 LTS |
-| Docker Desktop | 29.x+ |
-| Pasta FANANDRI | `/Users/scominato/FANANDRI` |
+| Docker Desktop | 29.x+ (só desenvolvimento) |
+| Pasta FANANDRI (só para migração/conferência) | `LEGACY_DATA_PATH`, padrão `/Users/scominato/FANANDRI` |
 
 ---
 
-## Variáveis de ambiente por repositório
+## Variáveis de ambiente por pacote
+
+Copie o `.env.example` de cada pacote para `.env`. Nunca versionar `.env`.
 
 ### pcp-homol-api (`.env`)
 
 | Variável | Padrão |
 |----------|--------|
-| `DATABASE_URL` | `postgresql://pcp:...@localhost:5432/pcp_homol` |
-| `BACKEND_PORT` | `3001` |
+| `DATABASE_URL` | `postgresql://pcp:...@localhost:5432/pcp_homol?schema=public` |
+| `POSTGRES_PORT` | `5432` (porta publicada pelo `docker-compose.yml`) |
+| `BACKEND_PORT` | `3000` |
 | `CORS_ORIGIN` | `http://localhost:5175` |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD_HASH` | primeiro administrador (só com a tabela de usuários vazia) |
 
-### pcp-homol-web
+### pcp-homol-web (`.env`)
 
-O frontend usa **proxy Vite** em desenvolvimento (`/api` → `http://127.0.0.1:3001`). Não precisa de `.env` para rodar localmente.
+| Variável | Uso |
+|----------|-----|
+| `VITE_API_URL` | Deixar vazio em dev: o Vite faz proxy de `/api` para a porta 3000 |
+| `VITE_AMBIENTE` | Selo no menu lateral (ex.: `Homologação`); vazio em produção |
 
 ### pcp-homol-migracao (`.env`)
 
 | Variável | Padrão |
 |----------|--------|
 | `DATABASE_URL` | mesmo da API |
-| `LEGACY_DATA_PATH` | `/Users/scominato/FANANDRI` |
+| `LEGACY_DATA_PATH` | pasta com a cópia final do legado |
+| `LEGACY_DATA_PATH_FALLBACK` | cópia anterior, só para arquivos ausentes na final |
 
 ---
 
 ## Subir o ambiente (dia a dia)
 
+A partir da raiz do clone:
+
 ```bash
-# 1. Banco (na pasta da API)
-cd /Users/scominato/pcp-homol/pcp-homol-api
+# 1. Banco
+cd pcp-homol-api
 docker compose up -d
 
 # 2. API (terminal 1)
 npm run start:dev
 
 # 3. Frontend (terminal 2)
-cd /Users/scominato/pcp-homol/pcp-homol-web
+cd ../pcp-homol-web
 npm run dev
 ```
 
@@ -125,19 +135,22 @@ npm run dev
 
 | Serviço | URL |
 |---------|-----|
-| API health | http://localhost:3001/api/health |
-| Frontend | http://localhost:5175 |
-| PostgreSQL | `localhost:5432` / DB `pcp_homol` |
+| API health | http://localhost:3000/api/health |
+| Frontend (`npm run dev`) | http://localhost:5176 |
+| Frontend (`vite preview`) | http://localhost:5175 |
+| PostgreSQL | `localhost:${POSTGRES_PORT}` / DB `pcp_homol` |
+
+Produção (nginx + systemd): `20-producao.md`.
 
 ---
 
 ## Convenções
 
-| Repo | Convenção |
-|------|-----------|
+| Pasta | Convenção |
+|-------|-----------|
 | API | Módulos NestJS por domínio PCP |
 | Web | Rotas por área; consome só REST |
-| Migração | CLI; não deploy em produção |
+| Migração | CLI; não vai para produção; conferências são somente leitura |
 | Docs | Atualizar antes de implementar |
 
-Próximos passos: `08-proximos-passos.md`.
+Próximos passos: `08-proximos-passos.md` e `24-plano-ajustes-pendentes.md`.

@@ -41,6 +41,25 @@ export class MateriaPrimaService {
     );
   }
 
+  async pecas(id: number) {
+    await this.findOne(id);
+    const pecas = await this.prisma.materiaPrimaPeca.findMany({
+      where: { materiaPrimaId: id },
+      orderBy: { produtoCodigo: 'asc' },
+      select: { produtoCodigo: true },
+    });
+    const desenhos = await this.prisma.desenhoCliente.findMany({
+      where: { desenhoCliente: { in: pecas.map((p) => p.produtoCodigo) } },
+      select: { id: true, desenhoCliente: true, descricao: true },
+    });
+    const porCodigo = new Map(desenhos.map((d) => [d.desenhoCliente, d]));
+    return pecas.map((p) => ({
+      desenho: p.produtoCodigo,
+      desenhoId: porCodigo.get(p.produtoCodigo)?.id ?? null,
+      descricao: porCodigo.get(p.produtoCodigo)?.descricao ?? null,
+    }));
+  }
+
   async findOne(id: number) {
     const mp = await this.prisma.materiaPrima.findUnique({ where: { id } });
     if (!mp) {
@@ -96,8 +115,24 @@ export class MateriaPrimaService {
     }
   }
 
+  /** Recusa se a MP tiver baixas, movimentos, requisições ou vínculo com peças. */
   async remove(id: number) {
     await this.findOne(id);
+    const [baixas, movimentos, requisicoes, pecas] = await Promise.all([
+      this.prisma.ordemProducaoBaixaMateriaPrima.count({ where: { materiaPrimaId: id } }),
+      this.prisma.movimentoMateriaPrima.count({ where: { materiaPrimaId: id } }),
+      this.prisma.requisicaoMaterial.count({ where: { materiaPrimaId: id } }),
+      this.prisma.materiaPrimaPeca.count({ where: { materiaPrimaId: id } }),
+    ]);
+    const uso = [
+      baixas && `${baixas} baixas em OP`,
+      movimentos && `${movimentos} movimentos`,
+      requisicoes && `${requisicoes} requisições`,
+      pecas && `${pecas} vínculos peça × MP`,
+    ].filter(Boolean);
+    if (uso.length) {
+      throw new BadRequestException(`Matéria-prima em uso (${uso.join(', ')}) não pode ser excluída`);
+    }
     await this.prisma.materiaPrima.delete({ where: { id } });
     return { ok: true };
   }

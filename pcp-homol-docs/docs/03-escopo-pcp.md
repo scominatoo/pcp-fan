@@ -64,7 +64,9 @@ flowchart TB
 | 160 | PC1171 | Sintéticos da produção |
 | 161 | PC1146 | OP pelo desenho do cliente |
 
-**Total menu PRODUÇÃO:** 31 funções mapeadas.
+**Total menu PRODUÇÃO:** 30 opções (019 e 088 funcionam, mas não aparecem na tela do menu).
+
+> Quais destas o cliente ainda usava no fim do legado, e como cada uma está no sistema novo: [23-rotinas-em-uso.md](23-rotinas-em-uso.md). Lá também estão os menus COMPRAS e ESTOQUE e a opção 162 (`PC1078G`), que só existe no `PC1000.EXE` de 2022.
 
 ---
 
@@ -91,7 +93,7 @@ flowchart TB
 | 138 | PC1133 | Gerador programação mensal |
 | 139 | PC1133D | Gerador programação diária |
 | 140 | PC1113 | Locais de entrega |
-| 141 | PC1166 | Transfere data de programação |
+| 141 | PC1166 | Transfere data de programação — **o programa não existe** no legado (sem `.COB` nem `.EXE`); a opção falhava |
 
 **Total menu PROGRAMAÇÃO:** 20 funções mapeadas.
 
@@ -106,8 +108,12 @@ flowchart TB
 | 099 | PC1039 | Relatório entrada MP |
 | 100 | PC1109 | Baixa MP |
 | 101 | PC1059 | Relatório estoque min/max |
-| 113–117 | PC1073, PC1077, PC1076, PC1085 | Lotes MP |
-| 128–129 | PC1086, PC1088 | Requisição estoque MP |
+| 113 | PC1073 | Cadastro de lote MP (NRMP) |
+| 114 | PC1077 | Emissão de lote MP |
+| 117 | PC1076 | Baixa de lote MP |
+| 127 | PC1085 | Consulta MP por lote |
+| 128 | PC1086 | Requisição estoque MP |
+| 129 | PC1088 | Emissão requisição estoque MP |
 | 133 | PC1123 | Posição compras |
 | 159 | PC1121 | Mapa de compras |
 
@@ -127,14 +133,14 @@ flowchart TB
 ### Fluxo B — Matéria-prima
 
 1. Cadastro (PC1022) → `PCPA22I.DAT`
-2. Requisição de compra (PC1034) → `PCPA41I.DAT`
+2. Requisição de compra (PC1034) → `PCPA34I.DAT` (+ 34II, 34M, 34A). A requisição de MP **da OP** (`PCPA41I`/`41II`) é gravada pelo PC1041 na emissão
 3. Entrada / NRMP (PC1073) → `PCPA73I.DAT`
 4. Baixa na produção (PC1076) → `PCPA76I.DAT` + atualiza saldo em `PCPA22I.DAT`
 
 ### Fluxo C — Programação de entregas
 
 1. Gerar programação mensal/diária (PC1133 / PC1133D) → `PCPA66I.DAT`
-2. Manter saldo de planejamento (PC1097) → `PCPA68I.DAT`
+2. Manter saldo de planejamento (PC1097) → `PCPA66I.DAT` (o saldo por família `PCPA68I` é gravado pelo PC1066 e pelo faturamento: PC1023, PC1087, PC1049)
 3. Registrar entregas e baixas (PC1066)
 4. Compras de MP pela programação (PC1105)
 

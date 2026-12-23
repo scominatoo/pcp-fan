@@ -9,11 +9,7 @@ import {
 import { useAuth } from '../../auth/AuthContext';
 import { PageHeader } from '../../components/PageHeader';
 import { Pagination } from '../../components/Pagination';
-
-function formatarData(iso: string | null) {
-  if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('pt-BR');
-}
+import { formatarData } from '../../lib/formatar';
 
 export function ProgramacaoPage() {
   const { can } = useAuth();
