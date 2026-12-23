@@ -7,7 +7,11 @@ import {
   RelatorioSetorQueryDto,
 } from './dto/relatorio-query.dto';
 import {
+  RelatorioComprasHistoricoQueryDto,
   RelatorioComprasProgramacaoQueryDto,
+  RelatorioCotacaoQueryDto,
+  RelatorioEstoqueHistoricoQueryDto,
+  RelatorioUltimaCompraQueryDto,
   RelatorioDesenhosEstoqueQueryDto,
   RelatorioDesenhosMinMaxQueryDto,
   RelatorioMpComprasQueryDto,
@@ -88,5 +92,53 @@ export class RelatoriosController {
   @Get('compras-mp-programacao')
   comprasMpProgramacao(@Query() query: RelatorioComprasProgramacaoQueryDto) {
     return this.tabela.comprasMpProgramacao(query);
+  }
+
+  @RequirePermission('relatorios.entradas_mp')
+  @Get('entradas-mp')
+  entradasMp(@Query() query: RelatorioComprasHistoricoQueryDto) {
+    return this.tabela.entradasMp(query);
+  }
+
+  @RequirePermission('relatorios.mapa_compras')
+  @Get('mapa-compras')
+  mapaCompras(@Query() query: RelatorioComprasHistoricoQueryDto) {
+    return this.tabela.mapaCompras(query);
+  }
+
+  @RequirePermission('relatorios.mp_ultima_compra')
+  @Get('mp-ultima-compra')
+  mpUltimaCompra(@Query() query: RelatorioUltimaCompraQueryDto) {
+    return this.tabela.mpUltimaCompra(query);
+  }
+
+  @RequirePermission('relatorios.posicao_compras')
+  @Get('posicao-compras')
+  posicaoCompras(@Query() query: RelatorioComprasHistoricoQueryDto) {
+    return this.tabela.posicaoCompras(query);
+  }
+
+  @RequirePermission('relatorios.cotacao_compra')
+  @Get('cotacao-compra')
+  cotacaoCompra(@Query() query: RelatorioCotacaoQueryDto) {
+    return this.tabela.cotacaoCompra(query);
+  }
+
+  @RequirePermission('relatorios.requisicao_estoque')
+  @Get('requisicao-estoque')
+  requisicaoEstoque(@Query() query: RelatorioCotacaoQueryDto) {
+    return this.tabela.requisicaoEstoque(query);
+  }
+
+  @RequirePermission('relatorios.entradas_estoque')
+  @Get('entradas-estoque')
+  entradasEstoque(@Query() query: RelatorioEstoqueHistoricoQueryDto) {
+    return this.tabela.movimentoEstoque('entradas', query);
+  }
+
+  @RequirePermission('relatorios.saidas_estoque')
+  @Get('saidas-estoque')
+  saidasEstoque(@Query() query: RelatorioEstoqueHistoricoQueryDto) {
+    return this.tabela.movimentoEstoque('saidas', query);
   }
 }

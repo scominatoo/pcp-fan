@@ -184,21 +184,22 @@ Os relatórios em tabela usam uma tela genérica: a API devolve `{ titulo, refer
   `.zpl` no layout do legado (código de barras EAN-13 com os dígitos do desenho) para enviar à Zebra; no
   legado o comando "GM" copiava o arquivo para a impressora.
 
-### 8.11 Pendentes — leem arquivos parados
+### 8.11 Histórico — leem arquivos parados (decisão do cliente: entram com os dados antigos)
 
-| Programa | Lê | Último dado no banco |
-|---|---|---|
-| PC1123 posição de compras | PCPA34I / PCPA53I | 2010 / 2016 |
-| PC1134 última compra de MP | PCPA53I | 2016 |
-| PC1039 entradas de MP | PCPA53I (PCPA38I vazio) | 2016 |
-| PC1121 mapa de compras | PCPA53I | 2016 |
-| PC1037 / PC1037M cotação de compra | PCPA34I | 2010 |
-| PC1088 requisição de estoque de MP | PCPA86I | 1 registro |
-| PC1083 / PC1084 entradas / saídas de estoque | PCPA61I / PCPA80I | 1999 |
+Ninguém grava esses arquivos, nem o sistema novo (compras e estoque de produto não estão no escopo).
+O cliente pediu os relatórios mesmo assim (23/12/2026). Cada um mostra o aviso com o arquivo e a data do
+último registro. Período e MP são opcionais.
 
-Ninguém grava esses arquivos desde então, nem o sistema novo (compras e estoque de produto não estão no
-escopo). Feitos agora, só mostrariam histórico. Decisão do cliente: confirmar se precisa deles assim, ou se
-o uso real era outro.
+| Programa | Rota | Lê | Último dado | Regra |
+|---|---|---|---|---|
+| PC1123 posição de compras | `/relatorios/posicao-compras` | PCPA34I | 09/04/2010 | itens das requisições de compra por data; situação do item (A = aberto); requisição `CAN` sai "Cancelada" |
+| PC1134 última compra de MP | `/relatorios/mp-ultima-compra` | PCPA53I | 20/01/2016 | pedidos com a MP, o mais recente primeiro (marcado "última"), com fornecedor e preço |
+| PC1039 entradas de MP | `/relatorios/entradas-mp` | PCPA53I | 20/01/2016 | o legado lia o movimento PCPA38I, vazio desde 2009; aqui as entradas vêm dos pedidos de entrada (data do pedido), com quantidade × preço |
+| PC1121 mapa de compras | `/relatorios/mapa-compras` | PCPA53I | 20/01/2016 | itens dos pedidos por fornecedor, com entrega e situação; as colunas de NF de entrada do legado vinham do PCPA38I (vazio) |
+| PC1037 / PC1037M cotação | `/relatorios/cotacao-compra` | PCPA34I | 09/04/2010 | itens da requisição (uma ou todas) com unidade, espessura, largura, comprimento, qualidade e dureza da MP; pula requisição cancelada, como o legado |
+| PC1088 requisição de estoque | `/relatorios/requisicao-estoque` | PCPA86I | — | o arquivo tem 1 registro, sem itens: o relatório sai vazio |
+| PC1083 entradas de estoque | `/relatorios/entradas-estoque` | PCPA61I | 14/01/1999 | data, desenho, descrição (PCPA106I), quantidade e estoque após |
+| PC1084 saídas de estoque | `/relatorios/saidas-estoque` | PCPA80I | 14/01/1999 | idem |
 
 ## Referências
 

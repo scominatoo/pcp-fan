@@ -142,6 +142,7 @@ Respostas às perguntas da Etapa 0 do [doc 24](24-plano-ajustes-pendentes.md), c
 | 0.8 | Convivência e corte | **Corte em 06/07/2026** (última OP no legado), já feito; sem convivência. A cópia `FANANDRI` fica guardada **só para leitura** | Decisões pendentes #3 e #4 fechadas |
 | extra | Status de ferramentas (PC1131) | **Entra** | Novo item 2.11 |
 | 0.2 | Movimento de MP por lote NRMP (PC1073/PC1076), respondido depois | **Vai usar** | Novo item 2.12 |
+| 0.1 | 9 relatórios que leem arquivos parados (PC1123, PC1134, PC1039, PC1121, PC1037/PC1037M, PC1088, PC1083, PC1084), perguntado em 23/12/2026 | **Entram com os dados antigos** | Item 3.1; relatórios marcados "histórico" (docs/16 §8.11) |
 
 ## Decisões pendentes (a definir com o cliente)
 

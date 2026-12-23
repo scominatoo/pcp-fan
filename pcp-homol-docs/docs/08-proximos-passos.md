@@ -295,3 +295,4 @@ legado e telas de consulta (docs 21–22), levantamento de rotinas em uso (doc 2
 | 23/12/2026 | Status de ferramentas (PC1131): lançar/alterar na ficha e relatório por período — doc 24, item 2.11 |
 | 23/12/2026 | Lotes de MP — NRMP: cadastro do lote (PC1073), baixa/retorno por lote e relatório de saídas/retornos (PC1076) — doc 24, item 2.12 |
 | 23/12/2026 | Relatórios da Etapa 3: 10 dos 19 feitos (PC1105, PC1171, PC1146, PC1079, PC1056, PC1081, PC1102, PC1085, PC1077, PC1096); 9 leem arquivos parados e esperam o cliente — doc 24, item 3.1; filtro "até" dos relatórios de OP passa a contar o dia inteiro |
+| 23/12/2026 | Relatórios da Etapa 3: os 9 restantes entram com os dados antigos (PC1123, PC1134, PC1039, PC1121, PC1037/PC1037M, PC1088, PC1083, PC1084), com aviso de histórico — doc 24, item 3.1 concluído |

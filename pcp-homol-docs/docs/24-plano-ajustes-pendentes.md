@@ -143,14 +143,12 @@ Menor prioridade (o legado não mexia nisso no último ano, doc 23):
 
 ## Etapa 3 — Consultas e relatórios aprovados em 0.1
 
-- [ ] **3.1** Implementar os 19 (0.1 = usa todos). **23/12/2026: 10 feitos, 9 dependem do cliente** (regras em docs/16 §8).
-      - [x] PC1105 compras de MP pela programação · PC1171 posição da OP · PC1146 OP por desenho · PC1079 MP para
-            compras · PC1056 estoque mín./máx. · PC1081 posição do estoque · PC1102 ferramenta × peças (na ficha da
-            ferramenta) · PC1085 MP por lote · PC1077 ficha NRMP · PC1096 etiquetas GM (arquivo ZPL)
-      - [ ] **Decisão do cliente:** PC1123, PC1134, PC1039, PC1121, PC1037/PC1037M, PC1088, PC1083, PC1084 leem arquivos
-            que ninguém grava desde 2016 (compras), 2010 (requisição de compra), 1999 (estoque) ou que têm 1 registro
-            (requisição de estoque); o sistema novo também não grava. Feitos, só mostrariam histórico. Confirmar se
-            o cliente quer assim ou se o uso era outro.
+- [x] **3.1** Implementar os 19 (0.1 = usa todos). Feito 23/12/2026 (regras em docs/16 §8).
+      - [x] Com dados vivos: PC1105 compras de MP pela programação · PC1171 posição da OP · PC1146 OP por desenho ·
+            PC1079 MP para compras · PC1056 estoque mín./máx. · PC1081 posição do estoque · PC1102 ferramenta × peças
+            (na ficha da ferramenta) · PC1085 MP por lote · PC1077 ficha NRMP · PC1096 etiquetas GM (arquivo ZPL)
+      - [x] Histórico (arquivos que ninguém grava; o cliente pediu com os dados antigos, doc 02): PC1123, PC1134, PC1039,
+            PC1121, PC1037/PC1037M, PC1088, PC1083, PC1084 — cada um mostra o aviso com a data do último registro
 - [x] ~~**3.2**~~ Sem itens: o cliente usa todos (0.1). Os marcados "não usa": registrar no doc 02 como fora de escopo e trocar a cobertura para `SUBSTITUÍDO`/fora de escopo
       no `cobertura-novo.ts`, para o doc 23 refletir.
 

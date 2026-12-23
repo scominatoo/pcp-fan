@@ -3,7 +3,11 @@ import { MateriaPrima, Prisma } from '@prisma/client';
 import { pesoMpPorPeca } from '../ordens-producao/ordens-producao.service';
 import { PrismaService } from '../prisma/prisma.service';
 import {
+  RelatorioComprasHistoricoQueryDto,
   RelatorioComprasProgramacaoQueryDto,
+  RelatorioCotacaoQueryDto,
+  RelatorioEstoqueHistoricoQueryDto,
+  RelatorioUltimaCompraQueryDto,
   RelatorioDesenhosEstoqueQueryDto,
   RelatorioDesenhosMinMaxQueryDto,
   RelatorioMpComprasQueryDto,
@@ -53,6 +57,37 @@ function mpsDoProcesso(json: unknown): MpProcesso[] {
     .filter((m) => /^[A-Z]$/.test(m.classeLetra) && m.itemCodigo > 0)
     .slice(0, 5);
 }
+
+/** Item da tabela PD-TAB-COMPLEMETAR (PCPA34I / PCPA53I / PCPA86I), já sem o marcador de fim "9 99 99999". */
+type ItemCompra = { codigo: string; letra: string; numero: number; item: number; quantidade: number; preco: number | null; status: string | null };
+function itensCompra(tab: unknown): ItemCompra[] {
+  if (!Array.isArray(tab)) return [];
+  return (tab as Array<Record<string, unknown> | null>)
+    .filter((i): i is Record<string, unknown> => !!i && !!i.pdGrupoL && Number(i.pdItem ?? 0) > 0)
+    .filter((i) => !(String(i.pdGrupoL) === '9' && Number(i.pdItem) === 99999))
+    .map((i) => {
+      const letra = String(i.pdGrupoL).trim().toUpperCase();
+      const numero = Number(i.pdGrupoN ?? 0);
+      const item = Number(i.pdItem ?? 0);
+      return {
+        codigo: codigoMp(letra, numero, item),
+        letra,
+        numero,
+        item,
+        quantidade: Number(i.pdQuantid ?? 0),
+        preco: i.pdPreco != null ? Number(i.pdPreco) : null,
+        status: (i.pdStatus as string | undefined)?.trim() || null,
+      };
+    });
+}
+const STATUS_ITEM: Record<string, string> = { A: 'Aberto', P: 'Parcial', B: 'Baixado', T: 'Baixado' };
+const dataLegado = (a: number | null, m: number | null, d: number | null) =>
+  a && m && d ? new Date(Date.UTC(a, m - 1, d)) : null;
+const noPeriodo = (dt: Date | null, ini?: string, fim?: string) =>
+  !!dt && (!ini || dt >= dia(ini)) && (!fim || dt < diaSeguinte(fim));
+const avisoHistorico = (ultima: Date | null, arquivo: string) =>
+  `Dados do sistema antigo (${arquivo}): ninguém grava mais este arquivo${ultima ? `; último registro em ${ultima.toISOString().slice(0, 10).split('-').reverse().join('/')}` : ''}.`;
+const maxData = (ds: Array<Date | null>) => ds.reduce<Date | null>((m, d) => (d && (!m || d > m) ? d : m), null);
 
 /**
  * Relatórios e consultas do legado aprovados na Etapa 0 (doc 24, item 3.1), no formato tabela.
@@ -375,6 +410,330 @@ export class RelatoriosTabelaService {
       ],
       itens,
       totais: { produtos: produtos.length, aProduzir: produtos.reduce((t, p) => t + p.aProduzir, 0), comprar: r3(totalComprar) },
+    };
+  }
+
+  // ------------------------------------------------------------------ histórico (compras / estoque)
+
+  private async fornecedoresPorCodigo(codigos: Array<number | null>) {
+    const lista = [...new Set(codigos.filter((c): c is number => !!c))];
+    const rows = lista.length
+      ? await this.prisma.fornecedor.findMany({ where: { codigo: { in: lista } }, select: { codigo: true, empresa: true, sufixo: true } })
+      : [];
+    return new Map(rows.map((f) => [f.codigo, (f.sufixo?.trim() || f.empresa?.trim()) ?? null]));
+  }
+
+  /** Pedidos de entrada de MP (PCPA53I) com data, fornecedor e itens. */
+  private async pedidosEntrada() {
+    const rows = await this.prisma.entradaMpPedido.findMany({ where: { codPedido: { not: null } } });
+    const forn = await this.fornecedoresPorCodigo(rows.map((r) => r.codFor));
+    return rows.map((r) => ({
+      r,
+      data: dataLegado(r.anoPedido, r.mesPedido, r.diaPedido),
+      fornecedor: r.codFor ? (forn.get(r.codFor) ?? String(r.codFor)) : null,
+      itens: itensCompra(r.tabComplemetar),
+    }));
+  }
+
+  /**
+   * PC1039 — relatório de entradas de MP no período. O legado lia o movimento PCPA38I, que está vazio
+   * desde 2009; aqui as entradas vêm dos pedidos de entrada de MP (PCPA53I), por data do pedido.
+   */
+  async entradasMp(q: RelatorioComprasHistoricoQueryDto): Promise<RelatorioTabela> {
+    const [pedidos, mps] = await Promise.all([this.pedidosEntrada(), this.mapaMps()]);
+    const itens = pedidos
+      .filter((p) => noPeriodo(p.data, q.dataInicio, q.dataFim))
+      .sort((a, b) => (a.data!.getTime() - b.data!.getTime()) || (a.r.codPedido! - b.r.codPedido!))
+      .flatMap((p) =>
+        p.itens
+          .filter((i) => !q.mp || i.codigo === q.mp.toUpperCase())
+          .map((i) => ({
+            data: p.data,
+            pedido: p.r.codPedido,
+            fornecedor: p.fornecedor,
+            mpId: mps.get(i.codigo)?.id ?? null,
+            mp: i.codigo,
+            mpDescricao: mps.get(i.codigo)?.descricao ?? null,
+            unidade: mps.get(i.codigo)?.unidade ?? null,
+            quantidade: i.quantidade,
+            preco: i.preco,
+            valor: i.preco == null ? null : Math.round(i.preco * i.quantidade * 100) / 100,
+          })),
+      );
+    return {
+      titulo: 'Relatório de entradas de MP',
+      referencia: 'PC1039',
+      colunas: [
+        { campo: 'data', rotulo: 'Data', tipo: 'data' },
+        { campo: 'pedido', rotulo: 'Pedido', tipo: 'mono' },
+        { campo: 'fornecedor', rotulo: 'Fornecedor' },
+        { campo: 'mp', rotulo: 'MP', tipo: 'mono', link: { prefixo: '/materia-prima/', campoId: 'mpId' } },
+        { campo: 'mpDescricao', rotulo: 'Descrição' },
+        { campo: 'quantidade', rotulo: 'Quantidade', tipo: 'numero', casas: 3 },
+        { campo: 'unidade', rotulo: 'Un.' },
+        { campo: 'preco', rotulo: 'Preço unit.', tipo: 'numero', casas: 4 },
+        { campo: 'valor', rotulo: 'Valor', tipo: 'numero', casas: 2 },
+      ],
+      itens,
+      totais: { valor: Math.round(itens.reduce((t, i) => t + (i.valor ?? 0), 0) * 100) / 100 },
+      aviso: avisoHistorico(maxData(pedidos.map((p) => p.data)), 'PCPA53I'),
+    };
+  }
+
+  /** PC1121 — mapa de compras: itens dos pedidos de compra de MP (PCPA53I) no período, com a entrega. */
+  async mapaCompras(q: RelatorioComprasHistoricoQueryDto): Promise<RelatorioTabela> {
+    const [pedidos, mps] = await Promise.all([this.pedidosEntrada(), this.mapaMps()]);
+    const itens = pedidos
+      .filter((p) => noPeriodo(p.data, q.dataInicio, q.dataFim))
+      .sort((a, b) => (a.fornecedor ?? '').localeCompare(b.fornecedor ?? '') || a.data!.getTime() - b.data!.getTime())
+      .flatMap((p) =>
+        p.itens
+          .filter((i) => !q.mp || i.codigo === q.mp.toUpperCase())
+          .map((i) => ({
+            fornecedor: p.fornecedor,
+            pedido: p.r.codPedido,
+            data: p.data,
+            mpId: mps.get(i.codigo)?.id ?? null,
+            mp: i.codigo,
+            mpDescricao: mps.get(i.codigo)?.descricao ?? null,
+            quantidade: i.quantidade,
+            unidade: mps.get(i.codigo)?.unidade ?? null,
+            preco: i.preco,
+            entrega: p.r.dataEntrega?.trim() || null,
+            situacao: i.status ? (STATUS_ITEM[i.status] ?? i.status) : null,
+          })),
+      );
+    return {
+      titulo: 'Mapa de compras',
+      referencia: 'PC1121',
+      colunas: [
+        { campo: 'fornecedor', rotulo: 'Fornecedor' },
+        { campo: 'pedido', rotulo: 'Pedido', tipo: 'mono' },
+        { campo: 'data', rotulo: 'Emissão', tipo: 'data' },
+        { campo: 'mp', rotulo: 'MP', tipo: 'mono', link: { prefixo: '/materia-prima/', campoId: 'mpId' } },
+        { campo: 'mpDescricao', rotulo: 'Matéria-prima' },
+        { campo: 'quantidade', rotulo: 'Quantidade', tipo: 'numero', casas: 3 },
+        { campo: 'unidade', rotulo: 'Un.' },
+        { campo: 'preco', rotulo: 'Preço unit.', tipo: 'numero', casas: 4 },
+        { campo: 'entrega', rotulo: 'Entrega' },
+        { campo: 'situacao', rotulo: 'Situação' },
+      ],
+      itens,
+      aviso: avisoHistorico(maxData(pedidos.map((p) => p.data)), 'PCPA53I'),
+    };
+  }
+
+  /** PC1134 — última compra da MP: pedidos de entrada (PCPA53I) com a MP, o mais recente primeiro. */
+  async mpUltimaCompra(q: RelatorioUltimaCompraQueryDto): Promise<RelatorioTabela> {
+    const mpCod = q.mp.toUpperCase();
+    const [pedidos, mps] = await Promise.all([this.pedidosEntrada(), this.mapaMps()]);
+    const mp = mps.get(mpCod);
+    const itens = pedidos
+      .flatMap((p) => p.itens.filter((i) => i.codigo === mpCod).map((i) => ({ p, i })))
+      .sort((a, b) => (b.p.data?.getTime() ?? 0) - (a.p.data?.getTime() ?? 0))
+      .map(({ p, i }, idx) => ({
+        ultima: idx === 0 ? 'última' : null,
+        data: p.data,
+        pedido: p.r.codPedido,
+        fornecedor: p.fornecedor,
+        quantidade: i.quantidade,
+        preco: i.preco,
+      }));
+    return {
+      titulo: `Última compra de MP — ${mpCod}${mp ? ` ${mp.descricao}` : ''}`,
+      referencia: 'PC1134',
+      colunas: [
+        { campo: 'ultima', rotulo: '' },
+        { campo: 'data', rotulo: 'Data', tipo: 'data' },
+        { campo: 'pedido', rotulo: 'Pedido', tipo: 'mono' },
+        { campo: 'fornecedor', rotulo: 'Fornecedor' },
+        { campo: 'quantidade', rotulo: 'Quantidade', tipo: 'numero', casas: 3 },
+        { campo: 'preco', rotulo: 'Preço unit.', tipo: 'numero', casas: 4 },
+      ],
+      itens,
+      aviso: [mp ? null : `MP ${mpCod} não cadastrada.`, avisoHistorico(maxData(pedidos.map((p) => p.data)), 'PCPA53I')]
+        .filter(Boolean)
+        .join(' '),
+    };
+  }
+
+  /** PC1123 — posição de compras: itens das requisições de compra (PCPA34I) no período, por data da requisição. */
+  async posicaoCompras(q: RelatorioComprasHistoricoQueryDto): Promise<RelatorioTabela> {
+    const [reqs, mps] = await Promise.all([
+      this.prisma.requisicaoCompra.findMany({ where: { codPedido: { not: null } }, orderBy: { codPedido: 'asc' } }),
+      this.mapaMps(),
+    ]);
+    const forn = await this.fornecedoresPorCodigo(reqs.map((r) => r.codFor));
+    const comData = reqs.map((r) => ({ r, data: dataLegado(r.anoPedido, r.mesPedido, r.diaPedido) }));
+    const itens = comData
+      .filter((x) => noPeriodo(x.data, q.dataInicio, q.dataFim))
+      .flatMap(({ r, data }) =>
+        itensCompra(r.tabComplemetar)
+          .filter((i) => !q.mp || i.codigo === q.mp.toUpperCase())
+          .map((i) => ({
+            requisicao: r.codPedido,
+            data,
+            requisitante: r.nome?.trim() || null,
+            fornecedor: r.codFor ? (forn.get(r.codFor) ?? String(r.codFor)) : null,
+            mpId: mps.get(i.codigo)?.id ?? null,
+            mp: i.codigo,
+            mpDescricao: mps.get(i.codigo)?.descricao ?? null,
+            quantidade: i.quantidade,
+            unidade: mps.get(i.codigo)?.unidade ?? null,
+            situacao: r.cancela?.trim() === 'CAN' ? 'Cancelada' : i.status ? (STATUS_ITEM[i.status] ?? i.status) : 'Aberto',
+          })),
+      );
+    return {
+      titulo: 'Posição de compras',
+      referencia: 'PC1123',
+      colunas: [
+        { campo: 'requisicao', rotulo: 'Requisição', tipo: 'mono' },
+        { campo: 'data', rotulo: 'Data', tipo: 'data' },
+        { campo: 'requisitante', rotulo: 'Requisitante' },
+        { campo: 'fornecedor', rotulo: 'Fornecedor' },
+        { campo: 'mp', rotulo: 'MP', tipo: 'mono', link: { prefixo: '/materia-prima/', campoId: 'mpId' } },
+        { campo: 'mpDescricao', rotulo: 'Descrição' },
+        { campo: 'quantidade', rotulo: 'Quantidade', tipo: 'numero', casas: 3 },
+        { campo: 'unidade', rotulo: 'Un.' },
+        { campo: 'situacao', rotulo: 'Situação' },
+      ],
+      itens,
+      aviso: avisoHistorico(maxData(comData.map((x) => x.data)), 'PCPA34I'),
+    };
+  }
+
+  /**
+   * PC1037 / PC1037M — cotação para compra: os itens da requisição de compra (PCPA34I) com as medidas
+   * da MP, para enviar ao fornecedor. O legado pula requisição cancelada.
+   */
+  async cotacaoCompra(q: RelatorioCotacaoQueryDto): Promise<RelatorioTabela> {
+    const [reqs, mps] = await Promise.all([
+      this.prisma.requisicaoCompra.findMany({
+        where: { codPedido: q.requisicao ?? { not: null } },
+        orderBy: { codPedido: 'asc' },
+      }),
+      this.mapaMps(),
+    ]);
+    const itens = reqs
+      .filter((r) => r.cancela?.trim() !== 'CAN')
+      .flatMap((r) =>
+        itensCompra(r.tabComplemetar).map((i, idx) => {
+          const mp = mps.get(i.codigo);
+          return {
+            ...(idx === 0
+              ? {
+                  requisicao: r.codPedido,
+                  data: dataLegado(r.anoPedido, r.mesPedido, r.diaPedido),
+                  localEntrega: r.locent?.replace(/^0+$/, '').trim() || null,
+                  condicao: r.condEnt?.trim() || null,
+                }
+              : { requisicao: r.codPedido }),
+            mp: i.codigo,
+            mpDescricao: mp?.descricao ?? null,
+            unidade: mp?.unidade ?? null,
+            espessura: num(mp?.espessura) || null,
+            largura: num(mp?.largura) || null,
+            comprimento: mp?.comprimento || null,
+            qualidade: mp?.qualidade?.trim() || null,
+            dureza: mp?.dureza?.trim() || null,
+            quantidade: i.quantidade,
+          };
+        }),
+      );
+    return {
+      titulo: 'Cotação para compra',
+      referencia: 'PC1037',
+      colunas: [
+        { campo: 'requisicao', rotulo: 'Requisição', tipo: 'mono' },
+        { campo: 'data', rotulo: 'Data', tipo: 'data' },
+        { campo: 'mp', rotulo: 'MP', tipo: 'mono' },
+        { campo: 'mpDescricao', rotulo: 'Descrição' },
+        { campo: 'unidade', rotulo: 'Un.' },
+        { campo: 'espessura', rotulo: 'Esp.', tipo: 'numero', casas: 2 },
+        { campo: 'largura', rotulo: 'Larg.', tipo: 'numero', casas: 3 },
+        { campo: 'comprimento', rotulo: 'Compr.', tipo: 'numero' },
+        { campo: 'qualidade', rotulo: 'Qualidade' },
+        { campo: 'dureza', rotulo: 'Dureza' },
+        { campo: 'quantidade', rotulo: 'Quantidade', tipo: 'numero', casas: 3 },
+        { campo: 'localEntrega', rotulo: 'Local de entrega' },
+        { campo: 'condicao', rotulo: 'Cond. entrega' },
+      ],
+      itens,
+      aviso: avisoHistorico(maxData(reqs.map((r) => dataLegado(r.anoPedido, r.mesPedido, r.diaPedido))), 'PCPA34I'),
+    };
+  }
+
+  /** PC1088 — emissão da requisição de estoque de MP (PCPA86I): requisições e itens. */
+  async requisicaoEstoque(q: RelatorioCotacaoQueryDto): Promise<RelatorioTabela> {
+    const [reqs, mps] = await Promise.all([
+      this.prisma.requisicaoEstoque.findMany({
+        where: q.requisicao ? { codPedido: q.requisicao } : {},
+        orderBy: { codPedido: 'asc' },
+      }),
+      this.mapaMps(),
+    ]);
+    const itens = reqs.flatMap((r) =>
+      itensCompra(r.tabComplemetar).map((i) => ({
+        requisicao: r.codPedido,
+        data: dataLegado(r.anoPedido, r.mesPedido, r.diaPedido),
+        requisitante: r.nome?.trim() || null,
+        setor: [r.depto, r.setor].map((x) => x?.trim()).filter(Boolean).join(' / ') || null,
+        mp: i.codigo,
+        mpDescricao: mps.get(i.codigo)?.descricao ?? null,
+        quantidade: i.quantidade,
+        unidade: mps.get(i.codigo)?.unidade ?? null,
+      })),
+    );
+    return {
+      titulo: 'Requisição de estoque de MP',
+      referencia: 'PC1088',
+      colunas: [
+        { campo: 'requisicao', rotulo: 'Requisição', tipo: 'mono' },
+        { campo: 'data', rotulo: 'Data', tipo: 'data' },
+        { campo: 'requisitante', rotulo: 'Requisitante' },
+        { campo: 'setor', rotulo: 'Depto / setor' },
+        { campo: 'mp', rotulo: 'MP', tipo: 'mono' },
+        { campo: 'mpDescricao', rotulo: 'Descrição' },
+        { campo: 'quantidade', rotulo: 'Quantidade', tipo: 'numero', casas: 3 },
+        { campo: 'unidade', rotulo: 'Un.' },
+      ],
+      itens,
+      aviso: `Dados do sistema antigo (PCPA86I): o arquivo tem ${reqs.length} registro(s)${itens.length ? '' : ', sem itens preenchidos'}.`,
+    };
+  }
+
+  /** PC1083 / PC1084 — entradas ou saídas de estoque de produto no período (PCPA61I / PCPA80I). */
+  async movimentoEstoque(tipo: 'entradas' | 'saidas', q: RelatorioEstoqueHistoricoQueryDto): Promise<RelatorioTabela> {
+    const rows =
+      tipo === 'entradas'
+        ? (await this.prisma.entradaEstoque.findMany()).map((r) => ({ ...r, desenho: r.codigo }))
+        : (await this.prisma.saidaEstoque.findMany()).map((r) => ({ ...r, desenho: r.produto }));
+    const comData = rows.map((r) => ({ r, data: dataLegado(r.anoMovimento, r.mesMovimento, r.diaMovimento) }));
+    const filtrados = comData
+      .filter((x) => noPeriodo(x.data, q.dataInicio, q.dataFim))
+      .sort((a, b) => a.data!.getTime() - b.data!.getTime() || (a.r.desenho ?? '').localeCompare(b.r.desenho ?? ''));
+    const desc = await this.descricoesDesenho(filtrados.map((x) => (x.r.desenho ?? '').trim()));
+    const itens = filtrados.map(({ r, data }) => ({
+      data,
+      desenho: (r.desenho ?? '').trim() || null,
+      descricao: desc.get((r.desenho ?? '').trim()) ?? null,
+      quantidade: num(r.quantidade),
+      saldo: r.qtdeEmEstoque == null ? null : num(r.qtdeEmEstoque),
+    }));
+    const entradas = tipo === 'entradas';
+    return {
+      titulo: entradas ? 'Relatório de entradas de estoque' : 'Relatório de saídas de estoque',
+      referencia: entradas ? 'PC1083' : 'PC1084',
+      colunas: [
+        { campo: 'data', rotulo: 'Data', tipo: 'data' },
+        { campo: 'desenho', rotulo: 'Desenho', tipo: 'mono' },
+        { campo: 'descricao', rotulo: 'Descrição' },
+        { campo: 'quantidade', rotulo: 'Quantidade', tipo: 'numero', casas: 3 },
+        { campo: 'saldo', rotulo: 'Estoque após', tipo: 'numero', casas: 3 },
+      ],
+      itens,
+      totais: { quantidade: r3(itens.reduce((t, i) => t + i.quantidade, 0)) },
+      aviso: avisoHistorico(maxData(comData.map((x) => x.data)), entradas ? 'PCPA61I' : 'PCPA80I'),
     };
   }
 }

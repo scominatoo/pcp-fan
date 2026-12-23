@@ -38,3 +38,29 @@ export class RelatorioComprasProgramacaoQueryDto {
   @IsDateString({}, { message: 'Informe a data final' }) dataFim: string;
   @IsOptional() @Transform(booleano) @IsBoolean() incluirAtrasos?: boolean;
 }
+
+const MP_REGEX = /^[A-Za-z]\d{2}\d{5}$/;
+const MP_MSG = 'MP: letra + classe (2) + item (5), ex.: P4500387';
+
+/** PC1039 / PC1121 / PC1123 — período opcional (dados antigos) e MP opcional. */
+export class RelatorioComprasHistoricoQueryDto {
+  @IsOptional() @IsDateString() dataInicio?: string;
+  @IsOptional() @IsDateString() dataFim?: string;
+  @IsOptional() @Matches(MP_REGEX, { message: MP_MSG }) mp?: string;
+}
+
+/** PC1134 — MP obrigatória. */
+export class RelatorioUltimaCompraQueryDto {
+  @Matches(MP_REGEX, { message: MP_MSG }) mp: string;
+}
+
+/** PC1037 / PC1088 — número da requisição (em branco = todas). */
+export class RelatorioCotacaoQueryDto {
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) requisicao?: number;
+}
+
+/** PC1083 / PC1084 — período opcional. */
+export class RelatorioEstoqueHistoricoQueryDto {
+  @IsOptional() @IsDateString() dataInicio?: string;
+  @IsOptional() @IsDateString() dataFim?: string;
+}

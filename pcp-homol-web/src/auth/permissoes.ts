@@ -16,4 +16,12 @@ export const PERMISSOES_RELATORIOS = [
   'desenhos-min-max',
   'desenhos-estoque',
   'etiquetas-gm',
+  'posicao-compras',
+  'mp-ultima-compra',
+  'entradas-mp',
+  'mapa-compras',
+  'cotacao-compra',
+  'requisicao-estoque',
+  'entradas-estoque',
+  'saidas-estoque',
 ].map(permissaoRelatorio);

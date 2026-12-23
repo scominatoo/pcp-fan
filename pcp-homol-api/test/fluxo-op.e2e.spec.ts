@@ -1218,3 +1218,73 @@ describe('relatórios da Etapa 3 (PC1079 / PC1056 / PC1081 / PC1146 / PC1171 / P
     expect((await http.get('/api/relatorios/mp-compras').set(auth(await loginLeitor()))).status).toBe(403);
   });
 });
+
+describe('relatórios do histórico de compras e estoque (PC1039 / PC1121 / PC1134 / PC1123 / PC1037 / PC1088 / PC1083 / PC1084)', () => {
+  const rel = (slug: string, q = '') => http.get(`/api/relatorios/${slug}${q}`).set(auth(tokenAdmin));
+  const item = (l: string, n: number, i: number, q: number, preco?: number) => ({
+    pdGrupoL: l, pdGrupoN: String(n), pdItem: String(i), pdQuantid: q.toFixed(3), pdStatus: 'A', ...(preco != null ? { pdPreco: preco.toFixed(6) } : {}),
+  });
+  const fim = { pdGrupoL: '9', pdGrupoN: '99', pdItem: '99999' };
+
+  beforeAll(async () => {
+    await prisma.fornecedor.create({ data: { codigo: 503, empresa: 'FORNECEDOR HIST LTDA', sufixo: 'HIST' } });
+    await prisma.materiaPrima.create({ data: { classeLetra: 'H', classeNumero: 1, itemCodigo: 1, descricao: 'CHAPA HIST', unidade: 'KG', espessura: 1.5 } });
+    await prisma.entradaMpPedido.createMany({
+      data: [
+        { codPedido: 901, codFor: 503, anoPedido: 2015, mesPedido: 3, diaPedido: 10, dataEntrega: '05 DIAS', tabComplemetar: [item('H', 1, 1, 100, 2.5), fim] },
+        { codPedido: 902, codFor: 503, anoPedido: 2016, mesPedido: 1, diaPedido: 5, tabComplemetar: [item('H', 1, 1, 40, 3), fim] },
+      ],
+    });
+    await prisma.requisicaoCompra.createMany({
+      data: [
+        { codPedido: 801, nome: 'COMPRADOR', anoPedido: 2010, mesPedido: 2, diaPedido: 1, tabComplemetar: [item('H', 1, 1, 25)] },
+        { codPedido: 802, cancela: 'CAN', anoPedido: 2010, mesPedido: 3, diaPedido: 1, tabComplemetar: [item('H', 1, 1, 5)] },
+      ],
+    });
+    await prisma.entradaEstoque.create({ data: { anoMovimento: 1998, mesMovimento: 5, diaMovimento: 13, codigo: 'REL-D2', quantidade: 70, qtdeEmEstoque: 970 } });
+    await prisma.saidaEstoque.create({ data: { anoMovimento: 1998, mesMovimento: 12, diaMovimento: 9, produto: 'REL-D2', quantidade: 20, qtdeEmEstoque: 950 } });
+  });
+
+  it('PC1039 e PC1121: entradas e mapa de compras pelos pedidos de entrada (PCPA53I), com aviso de histórico', async () => {
+    const e = await rel('entradas-mp', '?dataInicio=2015-01-01&dataFim=2015-12-31&mp=H0100001');
+    expect(e.body.itens).toEqual([expect.objectContaining({ pedido: 901, fornecedor: 'HIST', mp: 'H0100001', quantidade: 100, preco: 2.5, valor: 250 })]);
+    expect(e.body.totais).toEqual({ valor: 250 });
+    expect(e.body.aviso).toMatch(/PCPA53I.*último registro em \d{2}\/\d{2}\/20\d{2}/);
+    const m = await rel('mapa-compras', '?mp=H0100001');
+    expect(m.body.itens.map((x: { pedido: number }) => x.pedido)).toEqual([901, 902]);
+    expect(m.body.itens[0]).toMatchObject({ entrega: '05 DIAS', situacao: 'Aberto' });
+  });
+
+  it('PC1134: última compra da MP primeiro', async () => {
+    const r = await rel('mp-ultima-compra', '?mp=H0100001');
+    expect(r.body.itens).toEqual([
+      expect.objectContaining({ ultima: 'última', pedido: 902, preco: 3 }),
+      expect.objectContaining({ ultima: null, pedido: 901 }),
+    ]);
+    expect((await rel('mp-ultima-compra')).status).toBe(400);
+  });
+
+  it('PC1123 e PC1037: posição das requisições de compra (cancelada marcada) e cotação (pula cancelada)', async () => {
+    const pos = await rel('posicao-compras', '?mp=H0100001');
+    expect(pos.body.itens).toEqual([
+      expect.objectContaining({ requisicao: 801, requisitante: 'COMPRADOR', quantidade: 25, situacao: 'Aberto' }),
+      expect.objectContaining({ requisicao: 802, situacao: 'Cancelada' }),
+    ]);
+    const cot = await rel('cotacao-compra');
+    expect(cot.body.itens.map((x: { requisicao: number }) => x.requisicao)).toEqual([801]);
+    expect(cot.body.itens[0]).toMatchObject({ mp: 'H0100001', unidade: 'KG', espessura: 1.5, quantidade: 25 });
+    expect((await rel('cotacao-compra', '?requisicao=802')).body.itens).toEqual([]);
+  });
+
+  it('PC1088, PC1083 e PC1084: requisição de estoque e entradas/saídas de estoque (histórico)', async () => {
+    const req = await rel('requisicao-estoque');
+    expect(req.status).toBe(200);
+    expect(req.body.itens).toEqual([]);
+    const ent = await rel('entradas-estoque', '?dataInicio=1998-01-01&dataFim=1998-12-31');
+    expect(ent.body.itens).toEqual([expect.objectContaining({ desenho: 'REL-D2', descricao: 'PECA REL 2', quantidade: 70, saldo: 970 })]);
+    const sai = await rel('saidas-estoque');
+    expect(sai.body.itens).toEqual([expect.objectContaining({ desenho: 'REL-D2', quantidade: 20, saldo: 950 })]);
+    expect(sai.body.aviso).toMatch(/PCPA80I.*09\/12\/1998/);
+    expect((await http.get('/api/relatorios/saidas-estoque').set(auth(await loginLeitor()))).status).toBe(403);
+  });
+});

@@ -108,7 +108,7 @@ export function RelatorioTabelaPage({ def }: { def: DefinicaoRelatorioTabela }) 
                   .map(([k, rotulo]) => ` · ${rotulo}: ${formatarNumero(r.totais![k], Number.isInteger(r.totais![k]) ? 0 : 3)}`)
                   .join('')}
             </p>
-            {r.aviso && <p className="erro">{r.aviso}</p>}
+            {r.aviso && <p className="muted">{r.aviso}</p>}
             {r.itens.length === 0 ? (
               <p className="muted">Nada encontrado com esses filtros.</p>
             ) : (

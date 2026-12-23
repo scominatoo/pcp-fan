@@ -94,6 +94,84 @@ export const RELATORIOS_TABELA: DefinicaoRelatorioTabela[] = [
     filtros: [{ nome: 'somenteComEstoque', rotulo: 'Só desenhos com estoque', tipo: 'checkbox', padrao: 'true' }],
     totais: { estoque: 'Estoque total' },
   },
+  // --- Histórico: leem arquivos do sistema antigo que ninguém grava mais (decisão do cliente, 23/12/2026)
+  {
+    slug: 'posicao-compras',
+    titulo: 'Posição de compras',
+    referencia: 'PC1123',
+    descricao: 'Histórico: itens das requisições de compra de MP (até 2010) e a situação de cada um.',
+    filtros: [
+      { nome: 'dataInicio', rotulo: 'De (opcional)', tipo: 'data' },
+      { nome: 'dataFim', rotulo: 'Até (opcional)', tipo: 'data' },
+      { nome: 'mp', rotulo: 'MP (opcional, ex.: P4500387)', tipo: 'texto', maxLength: 8 },
+    ],
+  },
+  {
+    slug: 'mp-ultima-compra',
+    titulo: 'Última compra de MP',
+    referencia: 'PC1134',
+    descricao: 'Histórico: pedidos de compra da MP (até 2016), o mais recente primeiro, com fornecedor e preço.',
+    filtros: [{ nome: 'mp', rotulo: 'MP (ex.: P4500387)', tipo: 'texto', maxLength: 8, obrigatorio: true }],
+  },
+  {
+    slug: 'entradas-mp',
+    titulo: 'Relatório de entradas de MP',
+    referencia: 'PC1039',
+    descricao: 'Histórico: entradas de MP pelos pedidos de entrada (até 2016), com quantidade, preço e valor.',
+    filtros: [
+      { nome: 'dataInicio', rotulo: 'De (opcional)', tipo: 'data' },
+      { nome: 'dataFim', rotulo: 'Até (opcional)', tipo: 'data' },
+      { nome: 'mp', rotulo: 'MP (opcional, ex.: P4500387)', tipo: 'texto', maxLength: 8 },
+    ],
+    totais: { valor: 'Valor total' },
+  },
+  {
+    slug: 'mapa-compras',
+    titulo: 'Mapa de compras',
+    referencia: 'PC1121',
+    descricao: 'Histórico: itens dos pedidos de compra de MP por fornecedor (até 2016), com a entrega.',
+    filtros: [
+      { nome: 'dataInicio', rotulo: 'De (opcional)', tipo: 'data' },
+      { nome: 'dataFim', rotulo: 'Até (opcional)', tipo: 'data' },
+      { nome: 'mp', rotulo: 'MP (opcional, ex.: P4500387)', tipo: 'texto', maxLength: 8 },
+    ],
+  },
+  {
+    slug: 'cotacao-compra',
+    titulo: 'Cotação para compra',
+    referencia: 'PC1037',
+    descricao: 'Histórico: itens da requisição de compra com as medidas da MP, para cotar com o fornecedor (até 2010).',
+    filtros: [{ nome: 'requisicao', rotulo: 'Requisição (em branco = todas)', tipo: 'numero' }],
+  },
+  {
+    slug: 'requisicao-estoque',
+    titulo: 'Requisição de estoque de MP',
+    referencia: 'PC1088',
+    descricao: 'Histórico: requisições de estoque de MP do sistema antigo.',
+    filtros: [{ nome: 'requisicao', rotulo: 'Requisição (em branco = todas)', tipo: 'numero' }],
+  },
+  {
+    slug: 'entradas-estoque',
+    titulo: 'Relatório de entradas de estoque',
+    referencia: 'PC1083',
+    descricao: 'Histórico: entradas de estoque de produto (até 1999).',
+    filtros: [
+      { nome: 'dataInicio', rotulo: 'De (opcional)', tipo: 'data' },
+      { nome: 'dataFim', rotulo: 'Até (opcional)', tipo: 'data' },
+    ],
+    totais: { quantidade: 'Quantidade' },
+  },
+  {
+    slug: 'saidas-estoque',
+    titulo: 'Relatório de saídas de estoque',
+    referencia: 'PC1084',
+    descricao: 'Histórico: saídas de estoque de produto (até 1999).',
+    filtros: [
+      { nome: 'dataInicio', rotulo: 'De (opcional)', tipo: 'data' },
+      { nome: 'dataFim', rotulo: 'Até (opcional)', tipo: 'data' },
+    ],
+    totais: { quantidade: 'Quantidade' },
+  },
 ];
 
 export const RELATORIO_TABELA_POR_SLUG = new Map(RELATORIOS_TABELA.map((r) => [r.slug, r]));
