@@ -126,11 +126,24 @@ O PCP pode **referenciar** pedidos e notas, mas NF não é escopo desta homologa
 
 ---
 
+## Decisão 11 — Respostas do cliente à Etapa 0 do plano (23/12/2026)
+
+Respostas às perguntas da Etapa 0 do [doc 24](24-plano-ajustes-pendentes.md), com base no [doc 23](23-rotinas-em-uso.md).
+
+| # | Pergunta | Decisão | Efeito no plano |
+|---|----------|---------|-----------------|
+| 0.1 | Consultas e relatórios sem equivalente (doc 23 §B, 19 itens) | **Usa todos** | Os 19 entram na Etapa 3 (3.1); nada fica fora de escopo (3.2 sem itens) |
+| 0.2 | Rotinas paradas no legado | **Vão usar** a programação de entregas (PC1066, com PC1089, PC1095 e PC1097), a baixa por operação da OP (PC1132) e a baixa de MP na OP (PC1109) | Entram o 2.10 e as Etapas 5.4 e 5.5; entram no treinamento |
+| 0.3 | B8 — conferência visual no COBOL | **Aceita a conferência técnica** (`verificar:b8` + docs 21 e 22); sem conferência de amostras com o cliente | B8 fechado |
+| 0.4 | G3 — pedido de venda (PCPA23I) | **Não vai usar** | Fica só no histórico (`/legado`), sem tela própria; G3 fechado |
+| 0.5 | Usuários e perfis | **Já feito** | 6.6 resolvido |
+| 0.6 | Impressão de OP | **Layout atual aprovado** (OP + requisição de material, impressas juntas) | Decisão pendente #2 fechada |
+| 0.7 | Zeramento de estoque (PC1055) | **Usa** | Entra o 2.8 |
+| 0.8 | Convivência e corte | **Corte em 06/07/2026** (última OP no legado), já feito; sem convivência. A cópia `FANANDRI` fica guardada **só para leitura** | Decisões pendentes #3 e #4 fechadas |
+| extra | Status de ferramentas (PC1131) | **Entra** | Novo item 2.11 |
+| 0.2 | Movimento de MP por lote NRMP (PC1073/PC1076), respondido depois | **Vai usar** | Novo item 2.12 |
+
 ## Decisões pendentes (a definir com o cliente)
 
-| # | Tema | Opções |
-|---|------|--------|
-| 1 | Usuários e perfis | Quais funções da FANANDRI acessam cada área do PCP? |
-| 2 | Impressão de OP | PDF igual ao layout COBOL ou layout novo? |
-| 3 | Convivência | COBOL e sistema novo rodam em paralelo por quanto tempo? |
-| 4 | Corte | Data em que o PCP deixa de ser atualizado no legado |
+Nenhuma. As quatro que estavam aqui (usuários e perfis, impressão de OP, convivência e corte) foram respondidas em
+23/12/2026 — ver Decisão 11.

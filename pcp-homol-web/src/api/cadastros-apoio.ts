@@ -160,3 +160,23 @@ export const criarSecao = (data: SecaoInput) => apiFetch<Secao>('/api/secoes', {
 export const atualizarSecao = (id: number, data: SecaoInput) =>
   apiFetch<Secao>(`/api/secoes/${id}`, { method: 'PATCH', body: JSON.stringify(data) });
 export const excluirSecao = (id: number) => apiFetch<{ ok: true }>(`/api/secoes/${id}`, { method: 'DELETE' });
+
+/** PC1055 — zeramento do estoque de todos os desenhos. */
+export type PreviaZerarEstoque = {
+  total: number;
+  afetados: number;
+  itens: Array<{
+    desenhoCliente: string;
+    descricao: string | null;
+    unidade: string | null;
+    qtdeEstoque: string | null;
+    dataUltimaEntrada: string | null;
+    dataUltimaSaida: string | null;
+  }>;
+};
+export const previaZerarEstoque = () => apiFetch<PreviaZerarEstoque>('/api/desenhos-cliente/zerar-estoque');
+export const zerarEstoqueDesenhos = () =>
+  apiFetch<{ alterados: number }>('/api/desenhos-cliente/zerar-estoque', {
+    method: 'POST',
+    body: JSON.stringify({ confirmacao: 'ZERAR' }),
+  });

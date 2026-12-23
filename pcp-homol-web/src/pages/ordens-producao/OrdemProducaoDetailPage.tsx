@@ -17,11 +17,7 @@ import { AlertaEstoqueMp } from '../../components/AlertaEstoqueMp';
 import { PageHeader } from '../../components/PageHeader';
 import { LoadingState } from '../../components/StateMessage';
 import { ConfirmarExclusao } from '../../components/ConfirmarExclusao';
-
-function formatarData(iso: string | null) {
-  if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('pt-BR');
-}
+import { formatarData } from '../../lib/formatar';
 
 export function OrdemProducaoDetailPage() {
   const { id } = useParams();

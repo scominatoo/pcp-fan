@@ -1,11 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { obterEmissaoOp } from '../../api/ordens-producao';
-
-function formatarData(iso: string | null) {
-  if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('pt-BR');
-}
+import { formatarData } from '../../lib/formatar';
 
 export function OrdemProducaoEmissaoPage() {
   const { id } = useParams();

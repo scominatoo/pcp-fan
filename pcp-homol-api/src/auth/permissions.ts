@@ -56,7 +56,10 @@ export const CATALOGO_PERMISSOES: ModuloPermissao[] = [
     modulo: 'desenhos_cliente',
     rotulo: 'Desenhos do cliente',
     grupo: 'Cadastros',
-    acoes: crud('desenhos_cliente'),
+    acoes: [
+      ...crud('desenhos_cliente'),
+      especial('desenhos_cliente', 'zerar_estoque', 'Zerar estoque de todos os desenhos (PC1055)'),
+    ],
   },
   {
     modulo: 'equipamentos',
@@ -65,6 +68,12 @@ export const CATALOGO_PERMISSOES: ModuloPermissao[] = [
     acoes: crud('equipamentos'),
   },
   { modulo: 'secoes', rotulo: 'Seções', grupo: 'Cadastros', acoes: crud('secoes') },
+  {
+    modulo: 'lotes_mp',
+    rotulo: 'Lotes de MP (NRMP)',
+    grupo: 'Almoxarifado',
+    acoes: [...crud('lotes_mp'), especial('lotes_mp', 'movimentar', 'Baixa/retorno de MP por lote (PC1076)')],
+  },
   {
     modulo: 'compras',
     rotulo: 'Compras (pedidos, fornecedores, transportadoras)',

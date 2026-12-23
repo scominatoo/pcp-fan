@@ -109,3 +109,23 @@ export function registrarEntregaProgramacao(
     body: JSON.stringify({ quantidade }),
   });
 }
+
+/** PC1066 — alteração (data, plano, quantidade, pedidos). Produto e flag não mudam. */
+export type AlterarProgramacaoPayload = {
+  dataProgramacao?: string;
+  plano?: string | null;
+  quantidade?: number;
+  pedidoRef?: string | null;
+  pedidoRef2?: string | null;
+};
+
+export function alterarProgramacao(id: number, payload: AlterarProgramacaoPayload) {
+  return apiFetch<ProgramacaoEntrega>(`/api/programacao/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function excluirProgramacao(id: number) {
+  return apiFetch<{ ok: true }>(`/api/programacao/${id}`, { method: 'DELETE' });
+}

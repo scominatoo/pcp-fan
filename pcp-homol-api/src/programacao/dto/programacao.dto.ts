@@ -75,26 +75,34 @@ export class CreateProgramacaoDto {
   pedidoRef2?: string;
 }
 
+/**
+ * Alteração (PC1066 "DE-PARA"): data, plano, quantidade e pedidos. O produto e o flag não
+ * mudam aqui — para trocar, excluir e incluir de novo.
+ */
 export class UpdateProgramacaoDto {
   @IsOptional()
+  @IsDateString()
+  dataProgramacao?: string;
+
+  @IsOptional()
   @IsInt()
-  @Min(0)
+  @Min(1)
   quantidade?: number;
 
   @IsOptional()
   @IsString()
   @MaxLength(15)
-  pedidoRef?: string;
+  pedidoRef?: string | null;
 
   @IsOptional()
   @IsString()
   @MaxLength(15)
-  pedidoRef2?: string;
+  pedidoRef2?: string | null;
 
   @IsOptional()
   @IsString()
   @MaxLength(2)
-  plano?: string;
+  plano?: string | null;
 }
 
 export class RegistrarEntregaDto {

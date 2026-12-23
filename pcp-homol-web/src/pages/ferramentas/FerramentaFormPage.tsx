@@ -14,6 +14,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { ConfirmarExclusao } from '../../components/ConfirmarExclusao';
 import { PageHeader } from '../../components/PageHeader';
 import { formatarData } from '../../lib/formatar';
+import { StatusFerramenta } from './StatusFerramenta';
 
 const MAX_MPS = 10;
 const MAX_EQUIPAMENTOS = 8;
@@ -295,6 +296,9 @@ export function FerramentaFormPage() {
           </div>
           {excluir.isError && <p className="erro">{(excluir.error as Error).message}</p>}
         </form>
+        {!isNovo && Number.isFinite(ferramentaId) && (
+          <StatusFerramenta ferramentaId={ferramentaId} podeEditar={can('ferramentas.editar')} />
+        )}
       </section>
     </>
   );

@@ -102,8 +102,8 @@ Arquivos citados pelos programas e não carregados (vazios, temporários ou inex
 
 | Item | Status |
 |------|--------|
-| **B8** — conferência visual totais/amostra no COBOL | ⬜ decisão 0.3 do doc 24 (parte técnica ✅) |
-| Telas de manutenção para Processo, Desenho do cliente, Ferramenta, NRMP | ⬜ hoje só consulta ou histórico — Etapa 2 do doc 24 |
+| **B8** — conferência visual totais/amostra no COBOL | ✅ cliente aceitou a conferência técnica (doc 02, Decisão 11) |
+| Telas de manutenção para Processo, Desenho do cliente, Ferramenta | ✅ 22/12/2026 (Etapa 2 do doc 24); NRMP segue só no histórico |
 | Cliente, Fornecedor, Pedido de compra, Requisição, Entrada de MP | ✅ telas de consulta (22/12/2026) |
 
 ### Gaps encontrados fora deste mapa (auditoria 12/08/2026)

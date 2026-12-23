@@ -32,11 +32,16 @@ export function FerramentasPage() {
         title="Ferramentas"
         subtitle="Ferramentas e dispositivos (PC1129 / PC1130): MPs e grupos de equipamento em que trabalham."
         actions={
-          can('ferramentas.criar') ? (
-            <Link to="/ferramentas/novo" className="btn btn-primary">
-              Nova ferramenta
+          <>
+            <Link to="/ferramentas/status" className="btn">
+              Status de ferramentas
             </Link>
-          ) : undefined
+            {can('ferramentas.criar') && (
+              <Link to="/ferramentas/novo" className="btn btn-primary">
+                Nova ferramenta
+              </Link>
+            )}
+          </>
         }
       />
       <section className="card">

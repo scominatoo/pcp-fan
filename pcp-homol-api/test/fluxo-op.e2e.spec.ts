@@ -940,3 +940,156 @@ describe('alerta de estoque de MP (PC1028 MOSTRA-PROCESSO)', () => {
     expect(mp.body.estoqueMp.map((m: { codigo: string }) => m.codigo)).toEqual(['A0100001', 'C0300003', 'Z0900009']);
   });
 });
+
+describe('programação: alterar e excluir (PC1066 MENU-ALTERA)', () => {
+  it('altera data/plano/qtde/pedido; após entrega a qtde não fica abaixo do entregue e o pedido não muda; exclui sem entrega', async () => {
+    const criar = (body: object) => http.post('/api/programacao').set(auth(tokenAdmin)).send(body);
+    const a = await criar({ dataProgramacao: '2027-01-10', desenhoCliente: 'PRG-T1', quantidade: 100, pedidoRef: 'PED-1' });
+    expect(a.status).toBe(201);
+    const id = a.body.id;
+
+    const alt = await http
+      .patch(`/api/programacao/${id}`)
+      .set(auth(tokenAdmin))
+      .send({ dataProgramacao: '2027-01-15', plano: 'A', quantidade: 120, pedidoRef: 'PED-2', pedidoRef2: '' });
+    expect(alt.status).toBe(200);
+    expect(alt.body).toMatchObject({ plano: 'A', quantidade: 120, qtdeAProduzir: 120, pedidoRef: 'PED-2', pedidoRef2: null });
+    expect(alt.body.dataProgramacao.slice(0, 10)).toBe('2027-01-15');
+
+    // chave repetida (mesma data/produto/plano/flag)
+    const b = await criar({ dataProgramacao: '2027-01-20', desenhoCliente: 'PRG-T1', quantidade: 5, plano: 'A' });
+    const dup = await http.patch(`/api/programacao/${b.body.id}`).set(auth(tokenAdmin)).send({ dataProgramacao: '2027-01-15' });
+    expect(dup.status).toBe(400);
+    expect(dup.body.message).toMatch(/Já existe programação/);
+
+    await http.post(`/api/programacao/${id}/entrega`).set(auth(tokenAdmin)).send({ quantidade: 50 });
+    const abaixo = await http.patch(`/api/programacao/${id}`).set(auth(tokenAdmin)).send({ quantidade: 40 });
+    expect(abaixo.status).toBe(400);
+    expect(abaixo.body.message).toMatch(/entregue \(50\) é maior/);
+    const ok = await http.patch(`/api/programacao/${id}`).set(auth(tokenAdmin)).send({ quantidade: 80, pedidoRef: 'PED-2' });
+    expect(ok.body).toMatchObject({ quantidade: 80, qtdeEntregue: 50, qtdeAProduzir: 30 });
+    const ped = await http.patch(`/api/programacao/${id}`).set(auth(tokenAdmin)).send({ pedidoRef: 'PED-3' });
+    expect(ped.status).toBe(400);
+
+    expect((await http.delete(`/api/programacao/${id}`).set(auth(tokenAdmin))).status).toBe(400);
+    expect((await http.patch(`/api/programacao/${b.body.id}`).set(auth(await loginLeitor())).send({ quantidade: 1 })).status).toBe(403);
+    expect((await http.delete(`/api/programacao/${b.body.id}`).set(auth(tokenAdmin))).status).toBe(200);
+  });
+});
+
+describe('zeramento de estoque dos desenhos (PC1055)', () => {
+  it('prévia lista os afetados; exige confirmação "ZERAR" e permissão própria; zera estoque e datas', async () => {
+    await prisma.desenhoCliente.createMany({
+      data: [
+        { desenhoCliente: 'ZERA-T1', qtdeEstoque: 15.5, dataUltimaEntrada: new Date('2026-03-01') },
+        { desenhoCliente: 'ZERA-T2', qtdeEstoque: -2, dataUltimaSaida: new Date('2026-03-02') },
+      ],
+    });
+    const previa = await http.get('/api/desenhos-cliente/zerar-estoque').set(auth(tokenAdmin));
+    expect(previa.status).toBe(200);
+    const codigos = previa.body.itens.map((i: { desenhoCliente: string }) => i.desenhoCliente);
+    expect(codigos).toEqual(expect.arrayContaining(['ZERA-T1', 'ZERA-T2']));
+    expect(previa.body.afetados).toBe(codigos.length);
+
+    expect((await http.post('/api/desenhos-cliente/zerar-estoque').set(auth(tokenAdmin)).send({ confirmacao: 'sim' })).status).toBe(400);
+    expect((await http.post('/api/desenhos-cliente/zerar-estoque').set(auth(await loginLeitor())).send({ confirmacao: 'ZERAR' })).status).toBe(403);
+
+    const zera = await http.post('/api/desenhos-cliente/zerar-estoque').set(auth(tokenAdmin)).send({ confirmacao: 'ZERAR' });
+    expect(zera.status).toBe(201);
+    expect(zera.body.alterados).toBe(codigos.length);
+    const t1 = await prisma.desenhoCliente.findUniqueOrThrow({ where: { desenhoCliente: 'ZERA-T1' } });
+    expect(Number(t1.qtdeEstoque)).toBe(0);
+    expect(t1.dataUltimaEntrada).toBeNull();
+    expect((await http.get('/api/desenhos-cliente/zerar-estoque').set(auth(tokenAdmin))).body.afetados).toBe(0);
+  });
+});
+
+describe('status de ferramentas (PC1131)', () => {
+  it('inclui com nº de ordem do contador geral, valida OP/peças/status, altera e atualiza o status atual; relatório por período', async () => {
+    const fer = await prisma.ferramenta.create({ data: { fabrica: 'F', numero: 'STAT-1', matricula: 2, descricao: 'ESTAMPO STATUS' } });
+    // contador do legado (registro de controle) e um lançamento antigo de outra ferramenta
+    await prisma.statusFerramenta.createMany({
+      data: [{ pecas: 9 }, { fabr: 'F', num: 'OUTRA', matr: 1, seq: 6, status: 'PP', ano: 1998, mes: 10, dia: 30 }],
+    });
+    const op = await prisma.ordemProducao.create({ data: { codigo: 88001, produtoCodigo: 'TESTE-001', quantidade: 10 } });
+    const url = `/api/ferramentas/${fer.id}/status`;
+    const base = { status: 'M', data: '2026-12-20', hora: '08:30' };
+
+    expect((await http.post(url).set(auth(tokenAdmin)).send({ ...base, status: 'X' })).status).toBe(400);
+    expect((await http.post(url).set(auth(tokenAdmin)).send({ ...base, data: '2026-02-30' })).status).toBe(400);
+    expect((await http.post(url).set(auth(tokenAdmin)).send({ ...base, pecas: 10 })).body.message).toMatch(/Informe a OP/);
+    expect((await http.post(url).set(auth(tokenAdmin)).send({ ...base, op: 99999 })).body.message).toMatch(/OP 99999/);
+
+    const inc = await http.post(url).set(auth(tokenAdmin)).send({ ...base, observacao: 'AFIAR', op: 88001, pecas: 500 });
+    expect(inc.status).toBe(201);
+    expect(inc.body.atual).toEqual({ status: 'M', statusRotulo: 'Manutenção' });
+    expect(inc.body.lancamentos).toEqual([
+      expect.objectContaining({ ordem: 10, status: 'M', data: '2026-12-20', hora: '08:30:00', observacao: 'AFIAR', op: 88001, opId: op.id, desenho: 'TESTE-001', pecas: 500 }),
+    ]);
+
+    const seg = await http.post(url).set(auth(tokenAdmin)).send({ status: 'PP', data: '2026-12-22', hora: '10:00:15' });
+    expect(seg.body.lancamentos.map((l: { ordem: number }) => l.ordem)).toEqual([11, 10]);
+    expect(seg.body.atual.status).toBe('PP');
+
+    // alterar o 1º lançamento: o status atual passa a ser o do lançamento salvo (ATUALIZA-STATUS)
+    const alt = await http.patch(`${url}/${inc.body.lancamentos[0].id}`).set(auth(tokenAdmin)).send({ ...base, status: 'PM' });
+    expect(alt.status).toBe(200);
+    expect(alt.body.atual.status).toBe('PM');
+    expect(alt.body.lancamentos[1]).toMatchObject({ status: 'PM', op: null, pecas: null });
+
+    const periodo = await http.get(`${url}?inicio=2026-12-21&fim=2026-12-31`).set(auth(tokenAdmin));
+    expect(periodo.body.lancamentos.map((l: { ordem: number }) => l.ordem)).toEqual([11]);
+
+    const rel = await http.get('/api/ferramentas/status?fabrica=F&inicio=2026-01-01&fim=2026-12-31').set(auth(tokenAdmin));
+    expect(rel.body.map((l: { ordem: number }) => l.ordem)).toEqual([10, 11]);
+    expect(rel.body[0].ferramenta).toMatchObject({ numero: 'STAT-1', matricula: 2, id: fer.id, descricao: 'ESTAMPO STATUS' });
+
+    expect((await http.post(url).set(auth(await loginLeitor())).send(base)).status).toBe(403);
+  });
+});
+
+describe('lotes de MP — NRMP (PC1073 / PC1076)', () => {
+  it('cadastra lote (próximo número, fornecedor e MP obrigatórios), baixa e retorno mexem no estoque e no saldo; exclusão recusa lote com movimento', async () => {
+    await prisma.fornecedor.create({ data: { codigo: 501, empresa: 'ACOS TESTE' } });
+    const mp = await prisma.materiaPrima.create({ data: { classeLetra: 'L', classeNumero: 1, itemCodigo: 7, descricao: 'BOBINA LOTE', unidade: 'KG', quantidade: 10 } });
+    await prisma.nrmp.create({ data: { letra: 'T ', numero: 41, letra2: '' } }); // como no PCPA73I migrado
+    const base = { letra: 't', fornecedorCodigo: 501, nota: 12345, dataEntrada: '2026-12-01', classeLetra: 'L', classeNumero: 1, itemCodigo: 7, quantidade: 1000, corrida: 'C-9' };
+
+    expect((await http.get('/api/lotes-mp/proximo-numero?letra=T').set(auth(tokenAdmin))).body).toEqual({ letra: 'T', numero: 42 });
+    expect((await http.post('/api/lotes-mp').set(auth(tokenAdmin)).send({ ...base, fornecedorCodigo: 999 })).body.message).toMatch(/Fornecedor 999/);
+    expect((await http.post('/api/lotes-mp').set(auth(tokenAdmin)).send({ ...base, itemCodigo: 8 })).body.message).toMatch(/MP L0100008/);
+
+    const lote = await http.post('/api/lotes-mp').set(auth(tokenAdmin)).send(base);
+    expect(lote.status).toBe(201);
+    expect(lote.body).toMatchObject({ codigo: 'T-000042', fornecedorNome: 'ACOS TESTE', materiaPrimaId: mp.id, quantidade: 1000, saldo: 1000 });
+    expect((await http.post('/api/lotes-mp').set(auth(tokenAdmin)).send({ ...base, numero: 42 })).status).toBe(409);
+
+    const url = `/api/lotes-mp/${lote.body.id}/movimentos`;
+    // baixa maior que o estoque é aceita (estoque da MP pode ficar negativo, como no legado)
+    const b = await http.post(url).set(auth(tokenAdmin)).send({ tipo: 'B', data: '2026-12-10', quantidade: 300, documento: 8801 });
+    expect(b.status).toBe(201);
+    const r = await http.post(url).set(auth(tokenAdmin)).send({ tipo: 'R', data: '2026-12-11', quantidade: 50 });
+    expect(r.body).toMatchObject({ baixado: 300, retornado: 50, saldo: 750 });
+    expect(r.body.movimentos.map((m: { indice: number; tipo: string }) => `${m.indice}${m.tipo}`)).toEqual(['1B', '2R']);
+    const mpDepois = await prisma.materiaPrima.findUniqueOrThrow({ where: { id: mp.id } });
+    expect(Number(mpDepois.quantidade)).toBe(-240);
+    expect(mpDepois.dataUltimaSaida?.toISOString().slice(0, 10)).toBe('2026-12-10');
+    expect(mpDepois.dataUltimaEntrada?.toISOString().slice(0, 10)).toBe('2026-12-11');
+
+    const rel = await http.get('/api/lotes-mp/movimentos?tipo=B&inicio=2026-12-01&fim=2026-12-31').set(auth(tokenAdmin));
+    expect(rel.body).toMatchObject({ total: 1, quantidadeTotal: 300 });
+    expect(rel.body.itens[0]).toMatchObject({ lote: 'T-000042', loteId: lote.body.id, documento: 8801, materiaPrimaCodigo: 'L0100007' });
+
+    const busca = await http.get('/api/lotes-mp?search=T-42').set(auth(tokenAdmin));
+    expect(busca.body.data.map((x: { codigo: string }) => x.codigo)).toContain('T-000042');
+
+    const alt = await http.patch(`/api/lotes-mp/${lote.body.id}`).set(auth(tokenAdmin)).send({ corrida: 'C-10', quantidade: 900 });
+    expect(alt.body).toMatchObject({ corrida: 'C-10', quantidade: 900, saldo: 650 });
+
+    expect((await http.delete(`/api/lotes-mp/${lote.body.id}`).set(auth(tokenAdmin))).status).toBe(400);
+    expect((await http.post(url).set(auth(await loginLeitor())).send({ tipo: 'B', data: '2026-12-10', quantidade: 1 })).status).toBe(403);
+    const vazio = await http.post('/api/lotes-mp').set(auth(tokenAdmin)).send({ ...base, letra: 'ZZ' });
+    expect(vazio.body.codigo).toBe('ZZ-000001');
+    expect((await http.delete(`/api/lotes-mp/${vazio.body.id}`).set(auth(tokenAdmin))).status).toBe(200);
+  });
+});

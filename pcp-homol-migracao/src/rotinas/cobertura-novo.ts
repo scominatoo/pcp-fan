@@ -51,7 +51,7 @@ export const COBERTURA: Record<string, ItemCobertura> = {
   PC1005: C('SÓ CONSULTA', '/compras/fornecedores', 'incluir/alterar fornecedor'),
   PC1113: C('SÓ HISTÓRICO', '/legado (PCPA113I)', 'cadastro de locais de entrega'),
   PC1104: C('NÃO EXISTE', '—', 'mensagens de clientes no planejamento (PCPA104I vazio)'),
-  PC1128: C('PARCIAL', '/ferramentas, /ferramentas/novo, /ferramentas/:id', 'status de ferramentas (PC1131, STATUS.DAT parado desde 1998)', 'cadastro (PC1129) e consulta por fábrica/ficha (PC1130) feitos; exclusão recusa ferramenta usada em processo ou OP'),
+  PC1128: C('COMPLETO', '/ferramentas, /ferramentas/novo, /ferramentas/:id, /ferramentas/status', undefined, 'cadastro (PC1129), consulta por fábrica/ficha (PC1130) e status (PC1131: lançar/alterar na ficha, relatório por período); exclusão recusa ferramenta usada em processo ou OP'),
   PC1094: C('SÓ HISTÓRICO', '/legado (PCPA94I)', 'almoxarifado de ferramentas'),
   PC1107: C('SÓ HISTÓRICO', '/legado (PCPA107I)', 'cadastro de materiais (qualidade)'),
   PC1007: C('SÓ HISTÓRICO', '/legado (PCPA07I)', 'cadastro de beneficiamento'),
@@ -71,8 +71,8 @@ export const COBERTURA: Record<string, ItemCobertura> = {
   ),
   PC1132: C('COMPLETO', '/ordens-producao/:id (Baixar operação), POST /ordens-producao/:id/baixas/operacao', undefined, 'o relatório PC1101 chamado no fim da baixa não tem equivalente'),
   PC1109: C('COMPLETO', '/ordens-producao/:id (Baixar MP), POST /ordens-producao/:id/baixas-mp'),
-  PC1076: C('NÃO EXISTE', 'histórico em GET /ordens-producao/:id/baixas-mp', 'movimento de baixa/retorno de MP por lote NRMP (PCPA76I), com saldo do lote (PCPA73II)'),
-  PC1073: C('SÓ HISTÓRICO', '/legado (PCPA73I/73II); tabela Nrmp no banco', 'cadastro de lote de MP/componente (NRMP) — entrada do lote com nota, corrida e fornecedor'),
+  PC1076: C('COMPLETO', '/lotes-mp/:id (baixa/retorno), /lotes-mp/movimentos (relatório)', 'movimento de baixa/retorno de MP por lote NRMP (PCPA76I), com saldo do lote'),
+  PC1073: C('COMPLETO', '/lotes-mp, /lotes-mp/novo, /lotes-mp/:id', 'cadastro de lote de MP/componente (NRMP) — entrada do lote com nota, corrida e fornecedor'),
   PC1077: C('NÃO EXISTE', '—', 'emissão (impressão) do lote NRMP'),
   PC1085: C('NÃO EXISTE', '—', 'consulta de MP por lote'),
   PC1078: C('COMPLETO', '/relatorios/op-abertas'),
@@ -107,9 +107,10 @@ export const COBERTURA: Record<string, ItemCobertura> = {
 
   // ---------------------------------------------------------------- Programação
   PC1066: C(
-    'PARCIAL',
-    '/programacao, /programacao/novo, /programacao/:id (Registrar entrega)',
-    'alterar/excluir programação na tela (API tem PATCH/DELETE)',
+    'COMPLETO',
+    '/programacao, /programacao/novo, /programacao/:id (Registrar entrega, Alterar, Excluir)',
+    undefined,
+    'alterar: data, plano, qtde (não abaixo do entregue) e pedido (só sem entrega); produto e flag: excluir e incluir',
   ),
   PC1097: C('SUBSTITUÍDO', 'GET /programacao/resumo', undefined, 'saldo calculado a partir das programações e entregas, sem manutenção manual'),
   PC1067: C('COMPLETO', '/relatorios/programacao-sintetico'),
@@ -128,7 +129,7 @@ export const COBERTURA: Record<string, ItemCobertura> = {
   // ---------------------------------------------------------------- Estoque de produto acabado
   PC1061: C('SÓ HISTÓRICO', '/legado (PCPA61I)', 'entrada de estoque acabado'),
   PC1080: C('SÓ HISTÓRICO', '/legado (PCPA80I)', 'saída de estoque acabado'),
-  PC1055: C('NÃO EXISTE', '—', 'zeramento de estoque'),
+  PC1055: C('COMPLETO', '/desenhos-cliente/zerar-estoque', undefined, 'zera estoque e datas de última entrada/saída de todos os desenhos; permissão própria, prévia e planilha antes'),
   PC1040: C('NÃO EXISTE', '—', 'evolução de preços'),
   PC1042: C('NÃO EXISTE', '—', 'histórico de produtos'),
   PC1056: C('NÃO EXISTE', '—', 'posição do estoque mín./máx. de produto'),

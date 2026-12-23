@@ -19,11 +19,18 @@ export function DesenhosClientePage() {
         title="Desenhos do cliente"
         subtitle="Desenho, estoque, datas e amostra (PC1106). Sem amostra preenchida não se abre OP do desenho."
         actions={
-          can('desenhos_cliente.criar') ? (
-            <Link to="/desenhos-cliente/novo" className="btn btn-primary">
-              Novo desenho
-            </Link>
-          ) : undefined
+          <>
+            {can('desenhos_cliente.zerar_estoque') && (
+              <Link to="/desenhos-cliente/zerar-estoque" className="btn">
+                Zerar estoque
+              </Link>
+            )}
+            {can('desenhos_cliente.criar') && (
+              <Link to="/desenhos-cliente/novo" className="btn btn-primary">
+                Novo desenho
+              </Link>
+            )}
+          </>
         }
       />
       <section className="card">

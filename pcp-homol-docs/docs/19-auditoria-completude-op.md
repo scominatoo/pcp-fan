@@ -183,6 +183,10 @@ por `ORDER BY dataAbertura DESC LIMIT 5 WHERE produtoCodigo = X`. Fechado
 sem migração.
 
 ### 4.3 `PCPA23I` (Pedido de venda) + auxiliares `PCPA23II`/`PCPA23X`
+
+> **Decidido em 23/12/2026:** o cliente não vai usar o pedido de venda. Os registros ficam só no histórico
+> (`/legado`), sem tela nem model próprio. G3 fechado (Decisão 11 do doc 02 (23/12/2026)). Texto original abaixo.
+
 1. **Não migrar agora.** Registrar como decisão de negócio pendente:
    confirmar com a Fanandri se as poucas dezenas de pedidos gravados nesse
    arquivo (1998–2000) têm valor de referência hoje.
@@ -192,6 +196,10 @@ sem migração.
    fluxo de layout/script/validação dos itens anteriores.
 
 ### 4.4 B8 — validação manual pendente (não é gap novo, mas fecha o ciclo)
+
+> **Decidido em 23/12/2026:** o cliente aceitou a conferência técnica (`verificar:b8` + docs 21 e 22); não haverá
+> comparação de amostras no COBOL. B8 fechado (Decisão 11 do doc 02 (23/12/2026)). Texto original abaixo.
+
 Já registrado em [`08-proximos-passos.md`](./08-proximos-passos.md) como
 ⬜. Ação recomendada: rodar `validar:indexed`/`validar:arquivo` nos
 arquivos-chave de OP e comparar 10 amostras com o sistema legado (tela ou
@@ -203,7 +211,7 @@ relatório COBOL), fechando essa pendência junto com os itens acima.
 
 | Item | Status hoje | Ação recomendada |
 |---|---|---|
-| Núcleo de OP (header, operações, baixas, roteiro, cadastros) | ✅ migrado, contagens conferem | Nenhuma — só falta B8 (conferência manual) |
+| Núcleo de OP (header, operações, baixas, roteiro, cadastros) | ✅ migrado, contagens conferem | Nenhuma — B8 fechado com a conferência técnica (23/12/2026) |
 | `PRIMA-PECA` (`PCPA103I`) | ✅ migrado (12/08/2026) — 2.892 registros | Nenhuma |
 | `ABERTO`/`CONT_OP5` | ✅ investigado — não migrar | Confirmado como cache derivado de `OrdemProducao` (12/08/2026) |
 | `PEDIDO` de venda (`PCPA23I` + auxiliares) | ⬜ não migrado | Decisão de negócio — link técnico existe (`PD-OP`) mas dado quase vazio no legado |

@@ -15,10 +15,11 @@ Ações na ordem recomendada. Atualize este arquivo conforme for concluindo.
 | **Rotinas em uso × novo** | ✅ Levantamento feito (doc 23) — lacunas viram a Etapa 2 do doc 24 |
 | **Homologação técnica** | ✅ Fase 2 (E5); ⬜ Fases 3a, 3b e 5 (F3.7, F3b.7, F5.4) |
 | **Aceite funcional FANANDRI** | ⬜ Pendente (Fases 1–5) |
-| **B8** | ✅ parte técnica; ⬜ conferência visual (decisão 0.3 do doc 24 — o cliente não usa mais o legado) |
-| **Bloco G (auditoria completude OP)** | ✅ G1 e G2; ⬜ G3 (decisão 0.4 do doc 24) |
+| **B8** | ✅ fechado — cliente aceitou a conferência técnica (23/12/2026) |
+| **Bloco G (auditoria completude OP)** | ✅ G1, G2 e G3 (G3: pedido de venda não será usado, fica no histórico) |
 | **Produção** | 🔄 Deploy preparado (doc 20); checklist de virada pendente |
-| **Legado** | Parado: última OP em 06/07/2026 (doc 23) |
+| **Legado** | Corte oficial em 06/07/2026 (última OP); cópia `FANANDRI` só para leitura |
+| **Decisões do cliente** | ✅ Etapa 0 do doc 24 respondida em 23/12/2026 (doc 02, Decisão 11) |
 
 **Lista de pendências, em ordem:** [`24-plano-ajustes-pendentes.md`](./24-plano-ajustes-pendentes.md).
 
@@ -62,7 +63,7 @@ Ações na ordem recomendada. Atualize este arquivo conforme for concluindo.
 | B5 | Produtos no PostgreSQL | **1.834** gravados, 0 erros | ✅ |
 | B6 | Matéria-prima no PostgreSQL | **3.298** gravados, 0 erros | ✅ |
 | B7 | Exportar via `rebuild` (`POWER.BAT`) | Não necessário — leitura INDEXED calibrada | ✅ (dispensado) |
-| B8 | Conferir totais com COBOL | Parte técnica (leitura direta do `.DAT` vs. banco) ✅ — falta só conferência visual do usuário-chave no COBOL | 🔄 |
+| B8 | Conferir totais com COBOL | Parte técnica (leitura direta do `.DAT` vs. banco) ✅ — cliente aceitou como suficiente (23/12/2026) | ✅ |
 
 ### Calibração INDEXED (09/07/2026)
 
@@ -124,7 +125,7 @@ automatizável neste ambiente).
 | D5 | Telas React — matéria-prima | Rota `/materia-prima` | ✅ |
 | D6 | Homologação Fase 1 com cliente | `07-plano-homologacao.md` | ⬜ |
 
-*Depende de B8 — conferência manual com o legado.*
+*B8 fechado em 23/12/2026 com a conferência técnica; D6 depende só do aceite do cliente.*
 
 ---
 
@@ -187,7 +188,7 @@ Detalhes completos, layout COBOL e plano em [`19-auditoria-completude-op.md`](./
 |---|------|---------|--------|
 | G1 | Migrar `PCPA103I` → `MateriaPrimaPeca` | Calibrar INDEXED (offset 128, passo 28, skip 2), layout, script `migrar:prima-peca`, model Prisma | ✅ (2.892 registros) |
 | G2 | Investigar `ABERTO.DAT`/`CONT_OP5.DAT` | Layout decodificado por engenharia reversa; conjunto de OPs por produto confirmado idêntico ao banco — **decisão: não migrar** | ✅ |
-| G3 | Decisão de negócio: `PCPA23I` (pedido de venda) | Link técnico `PD-OP` existe, mas legado tem só ~dezenas de registros (1998–2000); confirmar valor com Fanandri antes de migrar | ⬜ |
+| G3 | Decisão de negócio: `PCPA23I` (pedido de venda) | Cliente não vai usar (23/12/2026): fica só no histórico `/legado`, sem tela | ✅ |
 
 ---
 
@@ -216,8 +217,8 @@ Desde 22/12/2026 a lista de pendências está em [`24-plano-ajustes-pendentes.md
 em ordem: decisões com o cliente → docs → desenvolvimento das lacunas do doc 23 → homologação técnica →
 aceite → produção.
 
-Concluídos: ambiente (A), migração de cadastros (B, menos B8 visual), repositório (C, menos C5), Fase 1 (D1–D5),
-OP (E), baixas (F3, F3b), programação (F4), relatórios (F5), auditoria de OP (G1, G2), migração completa do
+Concluídos: ambiente (A), migração de cadastros (B, com B8 fechado pela conferência técnica), repositório (C, menos C5), Fase 1 (D1–D5),
+OP (E), baixas (F3, F3b), programação (F4), relatórios (F5), auditoria de OP (G1, G2, G3), migração completa do
 legado e telas de consulta (docs 21–22), levantamento de rotinas em uso (doc 23).
 
 ### Calibração INDEXED — OP, baixas, programação e processo (09–10/07/2026)
@@ -288,3 +289,8 @@ legado e telas de consulta (docs 21–22), levantamento de rotinas em uso (doc 2
 | 22/12/2026 | Peças × MP (PC1103) na ficha do desenho e da MP — doc 24, item 2.6 |
 | 22/12/2026 | Equipamentos (PC1064), grupos (PC1065) e seções (PC1069): incluir/alterar/excluir na tela — doc 24, item 2.9 |
 | 22/12/2026 | Alerta de estoque de MP na OP (PC1028 `MOSTRA-PROCESSO`) — doc 24, item 2.2 concluído |
+| 23/12/2026 | Respostas do cliente à Etapa 0 do doc 24 registradas (doc 02, Decisão 11); docs atualizados (itens 1.3–1.5): B8 e G3 fechados, corte em 06/07/2026 |
+| 23/12/2026 | Programação: alterar e excluir na tela (PC1066) — doc 24, item 2.10; datas "só dia" mostradas um dia antes nas telas de OP/programação/relatórios corrigidas |
+| 23/12/2026 | Zeramento de estoque dos desenhos (PC1055) — doc 24, item 2.8 |
+| 23/12/2026 | Status de ferramentas (PC1131): lançar/alterar na ficha e relatório por período — doc 24, item 2.11 |
+| 23/12/2026 | Lotes de MP — NRMP: cadastro do lote (PC1073), baixa/retorno por lote e relatório de saídas/retornos (PC1076) — doc 24, item 2.12 |

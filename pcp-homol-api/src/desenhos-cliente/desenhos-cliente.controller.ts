@@ -1,8 +1,9 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query, Req } from '@nestjs/common';
+import { AuthRequest } from '../auth/auth-user';
 import { RequirePermission } from '../auth/require-permission.decorator';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 import { DesenhosClienteService } from './desenhos-cliente.service';
-import { AtualizarDesenhoDto, CriarDesenhoDto, IncluirMpPecaDto } from './dto/salvar-desenho.dto';
+import { AtualizarDesenhoDto, CriarDesenhoDto, IncluirMpPecaDto, ZerarEstoqueDto } from './dto/salvar-desenho.dto';
 
 /** Cadastro de desenho do cliente (PC1106 / PCPA106I). */
 @Controller('desenhos-cliente')
@@ -13,6 +14,20 @@ export class DesenhosClienteController {
   @Get()
   findAll(@Query() query: PaginationQueryDto) {
     return this.desenhos.findAll(query);
+  }
+
+  /** PC1055 — prévia do zeramento: quantos desenhos mudam e os valores atuais (para guardar antes). */
+  @RequirePermission('desenhos_cliente.zerar_estoque')
+  @Get('zerar-estoque')
+  previaZerarEstoque() {
+    return this.desenhos.previaZerarEstoque();
+  }
+
+  /** PC1055 — zera estoque e datas de última entrada/saída de todos os desenhos. */
+  @RequirePermission('desenhos_cliente.zerar_estoque')
+  @Post('zerar-estoque')
+  zerarEstoque(@Body() _dto: ZerarEstoqueDto, @Req() req: AuthRequest) {
+    return this.desenhos.zerarEstoque(req.user?.username ?? '?');
   }
 
   @RequirePermission('desenhos_cliente.ver', 'clientes.ver')

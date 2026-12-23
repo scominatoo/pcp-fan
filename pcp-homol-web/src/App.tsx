@@ -24,6 +24,10 @@ import { ProcessoDetailPage } from './pages/processos/ProcessoDetailPage';
 import { ProcessoFormPage } from './pages/processos/ProcessoFormPage';
 import { FerramentaFormPage } from './pages/ferramentas/FerramentaFormPage';
 import { FerramentasPage } from './pages/ferramentas/FerramentasPage';
+import { LoteMpFormPage } from './pages/lotes-mp/LoteMpFormPage';
+import { LotesMpPage } from './pages/lotes-mp/LotesMpPage';
+import { MovimentosLotePage } from './pages/lotes-mp/MovimentosLotePage';
+import { RelatorioStatusPage } from './pages/ferramentas/RelatorioStatusPage';
 import { ProcessosPage } from './pages/processos/ProcessosPage';
 import { ProdutoFormPage } from './pages/produtos/ProdutoFormPage';
 import { ProdutosPage } from './pages/produtos/ProdutosPage';
@@ -36,6 +40,7 @@ import { SecoesPage } from './pages/cadastros-apoio/SecoesPage';
 import { EquipamentoFormPage } from './pages/cadastros-apoio/EquipamentoFormPage';
 import { GruposEquipamentoPage } from './pages/cadastros-apoio/GruposEquipamentoPage';
 import { SecaoFormPage } from './pages/cadastros-apoio/SecaoFormPage';
+import { ZerarEstoquePage } from './pages/cadastros-apoio/ZerarEstoquePage';
 import { EntradasMpPage } from './pages/compras/EntradasMpPage';
 import { FornecedorDetailPage } from './pages/compras/FornecedorDetailPage';
 import { FornecedoresPage } from './pages/compras/FornecedoresPage';
@@ -72,6 +77,11 @@ export default function App() {
               <Route path="produtos/:id" element={<RequireFormPermission modulo="produtos"><ProdutoFormPage /></RequireFormPermission>} />
               <Route path="processos" element={<RequirePermission perm="processos.ver"><ProcessosPage /></RequirePermission>} />
               <Route path="ferramentas" element={<RequirePermission perm="ferramentas.ver"><FerramentasPage /></RequirePermission>} />
+              <Route path="lotes-mp" element={<RequirePermission perm="lotes_mp.ver"><LotesMpPage /></RequirePermission>} />
+              <Route path="lotes-mp/novo" element={<RequirePermission perm="lotes_mp.criar"><LoteMpFormPage /></RequirePermission>} />
+              <Route path="lotes-mp/movimentos" element={<RequirePermission perm="lotes_mp.ver"><MovimentosLotePage /></RequirePermission>} />
+              <Route path="lotes-mp/:id" element={<RequirePermission perm="lotes_mp.ver"><LoteMpFormPage /></RequirePermission>} />
+              <Route path="ferramentas/status" element={<RequirePermission perm="ferramentas.ver"><RelatorioStatusPage /></RequirePermission>} />
               <Route path="ferramentas/novo" element={<RequirePermission perm="ferramentas.criar"><FerramentaFormPage /></RequirePermission>} />
               <Route path="ferramentas/:id" element={<RequirePermission perm="ferramentas.ver"><FerramentaFormPage /></RequirePermission>} />
               <Route path="processos/novo" element={<RequirePermission perm="processos.criar"><ProcessoFormPage /></RequirePermission>} />
@@ -82,6 +92,7 @@ export default function App() {
               <Route path="clientes" element={<RequirePermission perm="clientes.ver"><ClientesPage /></RequirePermission>} />
               <Route path="clientes/:id" element={<RequirePermission perm="clientes.ver"><ClienteDetailPage /></RequirePermission>} />
               <Route path="desenhos-cliente" element={<RequirePermission perm={['desenhos_cliente.ver', 'clientes.ver']}><DesenhosClientePage /></RequirePermission>} />
+              <Route path="desenhos-cliente/zerar-estoque" element={<RequirePermission perm="desenhos_cliente.zerar_estoque"><ZerarEstoquePage /></RequirePermission>} />
               <Route path="desenhos-cliente/novo" element={<RequirePermission perm="desenhos_cliente.criar"><DesenhoClienteFormPage /></RequirePermission>} />
               <Route path="desenhos-cliente/:id" element={<RequirePermission perm={['desenhos_cliente.ver', 'clientes.ver']}><DesenhoClienteFormPage /></RequirePermission>} />
               <Route path="equipamentos" element={<RequirePermission perm="equipamentos.ver"><EquipamentosPage /></RequirePermission>} />

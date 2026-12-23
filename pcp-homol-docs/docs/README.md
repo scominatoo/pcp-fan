@@ -58,7 +58,7 @@ Toda decisão de arquitetura, escopo, modelo de dados e plano de execução deve
 | Fase | Nome | Desenvolvimento | Aceite cliente |
 |------|------|-----------------|----------------|
 | 0 | Fundação | ✅ | — |
-| 1 | Cadastros | ✅ | ⬜ pendente (B8 parcial + D6) |
+| 1 | Cadastros | ✅ | ⬜ pendente (D6) |
 | 2 | Processo + OP | ✅ | ⬜ pendente |
 | 3 | Baixas | ✅ | ⬜ |
 | 4 | Programação | ✅ | ⬜ |
@@ -87,8 +87,8 @@ Toda decisão de arquitetura, escopo, modelo de dados e plano de execução deve
 | Migração + API + tela baixa MP (Fase 3b) | ✅ |
 | Migração + API + telas programação (Fase 4) | ✅ |
 | API + telas relatórios (Fase 5) | ✅ |
-| B8 — conferência técnica legado × banco (produtos, MP, OP) | ✅ |
-| Auditoria de completude de dados de OP (Bloco G) | ✅ G1 e G2; ⬜ G3 (decisão de negócio) |
+| B8 — conferência técnica legado × banco (produtos, MP, OP); aceita pelo cliente como suficiente | ✅ |
+| Auditoria de completude de dados de OP (Bloco G) | ✅ G1, G2 e G3 |
 | CI/CD GitHub | ⬜ pendente (C5) |
 | Homologação funcional com cliente | ⬜ pendente |
 | Requisição de material na emissão da OP | ✅ (11/08/2026) |
@@ -111,8 +111,9 @@ nome do volume no `docker-compose.yml`. Detalhes em
 
 Lista completa e em ordem em [24-plano-ajustes-pendentes.md](24-plano-ajustes-pendentes.md). Em resumo:
 
-1. **Decisões com o cliente** — consultas/relatórios que ainda usa, rotinas paradas no legado, B8, G3, usuários, corte
-2. **Desenvolvimento das lacunas do doc 23** — cadastro de processo, desenho e ferramentas; o que falta na OP
+1. ~~Decisões com o cliente~~ — respondidas em 23/12/2026 (doc 02, Decisão 11)
+2. **Desenvolvimento** — zeramento de estoque (2.8), programação na tela (2.10), status de ferramentas (2.11) e os 19
+   relatórios/consultas da Etapa 3
 3. **Homologação técnica** F3.7, F3b.7, F5.4 e **aceite** D6 → F4
 4. **Produção** — checklist do doc 20 e CI/CD (C5)
 

@@ -94,3 +94,10 @@ export class IncluirMpPecaDto {
   @Max(99999)
   itemCodigo: number;
 }
+
+/** PC1055 — confirmação explícita: o texto precisa ser exatamente "ZERAR". */
+export class ZerarEstoqueDto {
+  @IsString()
+  @Matches(/^ZERAR$/, { message: 'Para confirmar, envie confirmacao = "ZERAR"' })
+  confirmacao: string;
+}

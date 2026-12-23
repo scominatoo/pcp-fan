@@ -14,6 +14,7 @@ import {
 } from '../../api/relatorios';
 import { Pagination } from '../../components/Pagination';
 import { PageHeader } from '../../components/PageHeader';
+import { formatarData } from '../../lib/formatar';
 
 type TipoRelatorio =
   | 'op-abertas'
@@ -37,11 +38,6 @@ const TITULOS: Record<TipoRelatorio, string> = {
   'mp-estoque-critico': 'Estoque MP crítico',
   'programacao-sintetico': 'Programação sintética',
 };
-
-function formatarData(iso: string | null | undefined) {
-  if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('pt-BR');
-}
 
 export function RelatorioPage() {
   const { tipo } = useParams<{ tipo: string }>();

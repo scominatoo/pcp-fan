@@ -104,8 +104,8 @@ Executado em 12/08/2026 com `pcp-homol-migracao/src/verificar-b8.ts`
 que o COBOL lê), independente dos scripts `migrar:*`, comparada campo a
 campo contra o PostgreSQL. Não há emulador DOS/COBOL neste ambiente para
 reproduzir a tela do sistema legado interativamente — isso cobre a parte
-técnica de B8; a conferência visual do usuário-chave FANANDRI no COBOL
-continua pendente (ver "Pendência" abaixo).
+técnica de B8. O cliente **aceitou esta conferência técnica como suficiente**;
+não haverá conferência visual no COBOL (Decisão 11 do doc 02 (23/12/2026)).
 
 | Arquivo | Contagem legado | Contagem banco | Amostra (10 itens, campo a campo) |
 |---|---|---|---|
@@ -176,7 +176,8 @@ Enquanto homologamos:
 
 **Regra:** não atualizar os mesmos registros nos dois sistemas ao mesmo tempo durante testes — gera divergência.
 
-**Corte (futuro):** definir data em que o PCP deixa de ser alimentado no COBOL (ver decisões pendentes em `02-decisoes-arquitetura.md`).
+**Corte:** o PCP deixou de ser alimentado no COBOL em **06/07/2026** (última OP), sem período de convivência. A cópia
+`FANANDRI` fica guardada **só para leitura** (Decisão 11 do doc 02 (23/12/2026)).
 
 ---
 

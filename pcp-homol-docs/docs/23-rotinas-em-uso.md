@@ -31,13 +31,13 @@
 
 | Classe no legado | Programas | COMPLETO | SUBSTITUÍDO | PARCIAL | SÓ CONSULTA | SÓ HISTÓRICO | NÃO EXISTE | INEXISTENTE |
 |---|---|---|---|---|---|---|---|---|
-| EM USO | 7 | 6 |  | 1 |  |  |  |  |
-| INDÍCIO | 1 |  |  |  |  |  | 1 |  |
+| EM USO | 7 | 7 |  |  |  |  |  |  |
+| INDÍCIO | 1 | 1 |  |  |  |  |  |  |
 | SEM RASTRO (28 prováveis) | 34 | 9 |  | 4 |  |  | 21 |  |
-| USO ANTIGO | 30 | 6 |  | 1 | 7 | 9 | 7 |  |
+| USO ANTIGO | 30 | 9 |  |  | 7 | 8 | 6 |  |
 | SEM DADOS | 10 | 1 | 1 | 1 |  |  | 7 |  |
 | INEXISTENTE | 1 |  |  |  |  |  |  | 1 |
-| **Total** | **83** | 22 | 1 | 7 | 7 | 9 | 36 | 1 |
+| **Total** | **83** | 27 | 1 | 5 | 7 | 8 | 34 | 1 |
 
 OPs da janela (nº 79268 a 79860): **592**. Encerradas (OP-BAIXADA = S, gravado pelo PC1028 ao encerrar): 74 (13%); com MP baixada (OP-BAIXADA-MP): 74; com produto baixado (OP-BAIXADA-PRODUTO): 0. Requisições de MP geradas na emissão dessas OPs (PCPA41I, PC1041): **843**.
 
@@ -49,8 +49,7 @@ Programas com gravação comprovada (EM USO), provável (INCERTO) ou possível (
 
 | Opção | Programa | Função | Uso no legado | Última atividade | Novo | Cobertura | O que falta |
 |---|---|---|---|---|---|---|---|
-| PRODUÇÃO 106<br>QUALIDADE 106 | PC1128 | CADASTRO DE FERRAMENTAS | EM USO | data 30/10/1998; alterado 06/11/2025–06/07/2026 | /ferramentas, /ferramentas/novo, /ferramentas/:id | **PARCIAL** | status de ferramentas (PC1131, STATUS.DAT parado desde 1998) |
-| ESTOQUE 090 | PC1055 | ZERAMENTO DE QTDE ESTOQUE | INDÍCIO | — | — | **NÃO EXISTE** | zeramento de estoque |
+| — | | | | | | | |
 
 ## B. Consultas e relatórios sem equivalente — confirmar com o cliente
 
@@ -89,7 +88,9 @@ Rotinas que o sistema novo já tem, mas que o cliente **não usava mais** no leg
 | PRODUÇÃO 103<br>QUALIDADE 103 | PC1064 | CADASTRO DE EQUIPAMENTOS | USO ANTIGO | — | /equipamentos, /equipamentos/novo, /equipamentos/:id | COMPLETO |
 | PRODUÇÃO 104<br>QUALIDADE 104 | PC1069 | CADASTRO DE SECOES | USO ANTIGO | — | /secoes, /secoes/novo, /secoes/:id | COMPLETO |
 | PRODUÇÃO 112 | PC1132 | BAIXA DE OPERACOES OP. | USO ANTIGO | data 09/05/2005; alterado 31/05/2017–29/11/2022 | /ordens-producao/:id (Baixar operação), POST /ordens-producao/:id/baixas/operacao | COMPLETO |
-| PROGRAMAÇÃO 056 | PC1066 | ENTRADA E BAIXA PROGRAMACAO | USO ANTIGO | data 18/12/2000 | /programacao, /programacao/novo, /programacao/:id (Registrar entrega) | PARCIAL |
+| PRODUÇÃO 113<br>ALMOXARIFADO 113 | PC1073 | CADASTRO DE LOTE MPRIMA/COMP. | USO ANTIGO | data 23/07/2018; alterado 31/05/2017–29/11/2022 | /lotes-mp, /lotes-mp/novo, /lotes-mp/:id | COMPLETO |
+| PRODUÇÃO 117<br>ALMOXARIFADO 117 | PC1076 | BAIXA DE LOTE MPRIMA/COMP. | USO ANTIGO | data 13/01/2014 | /lotes-mp/:id (baixa/retorno), /lotes-mp/movimentos (relatório) | COMPLETO |
+| PROGRAMAÇÃO 056 | PC1066 | ENTRADA E BAIXA PROGRAMACAO | USO ANTIGO | data 18/12/2000 | /programacao, /programacao/novo, /programacao/:id (Registrar entrega, Alterar, Excluir) | COMPLETO |
 | PROGRAMAÇÃO 066 | PC1089 | CONSULTA DO PLANEJ.PRODUCAO | SEM DADOS | — | /programacao | PARCIAL |
 | PROGRAMAÇÃO 067 | PC1095 | CONSULTA DA PROG. DIA/MENSAL | SEM DADOS | — | /programacao (lista, resumo, atrasos) | COMPLETO |
 | PROGRAMAÇÃO 068 | PC1097 | MANUTENC. DO SALDO PLANEJ. | SEM DADOS | — | GET /programacao/resumo | SUBSTITUÍDO |
@@ -109,15 +110,15 @@ Rotinas que o sistema novo já tem, mas que o cliente **não usava mais** no leg
 | PRODUÇÃO 103<br>QUALIDADE 103 | PC1064 | CADASTRO DE EQUIPAMENTOS | tela + impressão | PCPA64I | USO ANTIGO | PCPA64I: sem alteração desde 2017 | /equipamentos, /equipamentos/novo, /equipamentos/:id | COMPLETO | custo/min e /s calculados como no legado; exclusão recusa máquina com OP ou baixa; relatório impresso não |
 | PRODUÇÃO 104<br>QUALIDADE 104 | PC1069 | CADASTRO DE SECOES | tela + impressão | PCPA69I | USO ANTIGO | PCPA69I: sem alteração desde 2017 | /secoes, /secoes/novo, /secoes/:id | COMPLETO | grupos das máquinas precisam existir; código não muda; exclusão recusa seção com processo; relatório impresso não |
 | PRODUÇÃO 105<br>QUALIDADE 105 | PC1070 | CADASTRO DE PROCESSO PROD. | tela + impressão | PCPA102I, PCPA103I, PCPA106I, PCPA22I, PCPA70C, PCPA70I, PCPA70XI | EM USO | PCPA102I: 79 reg. novos/alterados após 06/11/2025 · PCPA106I: últ. data 17/03/2026, 50 na janela; 59 reg. novos/alterados após 06/11/2025 · PCPA70C: sem alteração desde 2017 · PCPA70I: 14 reg. novos/alterados após 06/11/2025 · PCPA70XI: 113 reg. novos/alterados após 06/11/2025 · compartilhado e alterado na janela: PCPA103I, PCPA22I | /processos, /processos/novo, /processos/:id/editar | COMPLETO | mesmas validações do legado (desenho, MP, ferramenta × equipamento, seção); relatório impresso do processo não |
-| PRODUÇÃO 106<br>QUALIDADE 106 | PC1128 | CADASTRO DE FERRAMENTAS | tela + impressão | PCPA129I, STATUS | EM USO | PCPA129I: 17 reg. novos/alterados após 06/11/2025 · STATUS: últ. data 30/10/1998, 0 na janela; sem alteração desde 2017 | /ferramentas, /ferramentas/novo, /ferramentas/:id | PARCIAL | status de ferramentas (PC1131, STATUS.DAT parado desde 1998). cadastro (PC1129) e consulta por fábrica/ficha (PC1130) feitos; exclusão recusa ferramenta usada em processo ou OP |
+| PRODUÇÃO 106<br>QUALIDADE 106 | PC1128 | CADASTRO DE FERRAMENTAS | tela + impressão | PCPA129I, STATUS | EM USO | PCPA129I: 17 reg. novos/alterados após 06/11/2025 · STATUS: últ. data 30/10/1998, 0 na janela; sem alteração desde 2017 | /ferramentas, /ferramentas/novo, /ferramentas/:id, /ferramentas/status | COMPLETO | cadastro (PC1129), consulta por fábrica/ficha (PC1130) e status (PC1131: lançar/alterar na ficha, relatório por período); exclusão recusa ferramenta usada em processo ou OP |
 | PRODUÇÃO 107 | PC1028 | CADASTRO DE ORDEM PRODUCAO | tela | PCPA106I, PCPA22I, PCPA28E, PCPA28I, PCPA28II, PCPA70XI, PCPA71I | EM USO | PCPA28E: 2.755 reg. novos/alterados após 06/11/2025 · PCPA28I: últ. data 06/07/2026, 481 na janela; 452 reg. novos/alterados após 06/11/2025 · PCPA28II: 451 reg. novos/alterados após 06/11/2025 · PCPA71I: últ. data 17/03/2026, 75 na janela; 75 reg. novos/alterados após 06/11/2025 · compartilhado e alterado na janela: PCPA106I, PCPA22I, PCPA70XI | /ordens-producao, /ordens-producao/novo, /ordens-producao/:id (Alterar, Excluir, Encerrar OP) | COMPLETO | alerta de estoque de MP informativo no formulário e no detalhe da OP aberta (docs/12 §6) |
 | PRODUÇÃO 108 | PC1041 | LIBERACAO DE ORDEM PRODUCAO | tela + impressão | PCPA41I, PCPA41II | EM USO | PCPA41I: últ. data 28/08/2025, 63 na janela; 722 reg. novos/alterados após 06/11/2025 · PCPA41II: 722 reg. novos/alterados após 06/11/2025 | /ordens-producao/:id/emissao (OP + requisição de material) | COMPLETO | a requisição de MP da OP é gravada em RequisicaoMaterial (numerada) e impressa com a OP desde 11/08/2026; as requisições antigas do legado (PCPA41I) ficam em /compras/pedidos |
 | PRODUÇÃO 110 | PC1078 | RELATORIO DE OP EM ABERTO | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /relatorios/op-abertas | COMPLETO | — |
 | PRODUÇÃO 111 | PC1071 | RELATORIO DE OP BAIXADAS | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /relatorios/op-baixadas | COMPLETO | — |
 | PRODUÇÃO 112 | PC1132 | BAIXA DE OPERACOES OP. | tela + impressão | PCPA132I | USO ANTIGO | PCPA132I: últ. data 09/05/2005, 0 na janela; última alteração 31/05/2017–29/11/2022 | /ordens-producao/:id (Baixar operação), POST /ordens-producao/:id/baixas/operacao | COMPLETO | o relatório PC1101 chamado no fim da baixa não tem equivalente |
-| PRODUÇÃO 113<br>ALMOXARIFADO 113 | PC1073 | CADASTRO DE LOTE MPRIMA/COMP. | tela | PCPA73I, PCPA73II | USO ANTIGO | PCPA73I: últ. data 23/07/2018, 0 na janela; última alteração 31/05/2017–29/11/2022 · PCPA73II: últ. data 13/01/2014, 0 na janela; sem alteração desde 2017 | /legado (PCPA73I/73II); tabela Nrmp no banco | SÓ HISTÓRICO | cadastro de lote de MP/componente (NRMP) — entrada do lote com nota, corrida e fornecedor |
+| PRODUÇÃO 113<br>ALMOXARIFADO 113 | PC1073 | CADASTRO DE LOTE MPRIMA/COMP. | tela | PCPA73I, PCPA73II | USO ANTIGO | PCPA73I: últ. data 23/07/2018, 0 na janela; última alteração 31/05/2017–29/11/2022 · PCPA73II: últ. data 13/01/2014, 0 na janela; sem alteração desde 2017 | /lotes-mp, /lotes-mp/novo, /lotes-mp/:id | COMPLETO | cadastro de lote de MP/componente (NRMP) — entrada do lote com nota, corrida e fornecedor |
 | PRODUÇÃO 114<br>ALMOXARIFADO 114 | PC1077 | EMISSAO DE LOTE MPRIMA/COMP. | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | emissão (impressão) do lote NRMP |
-| PRODUÇÃO 117<br>ALMOXARIFADO 117 | PC1076 | BAIXA DE LOTE MPRIMA/COMP. | tela + impressão | PCPA22I, PCPA73II, PCPA76I | USO ANTIGO | PCPA76I: últ. data 13/01/2014, 0 na janela; sem alteração desde 2017 · compartilhado e alterado na janela: PCPA22I | histórico em GET /ordens-producao/:id/baixas-mp | NÃO EXISTE | movimento de baixa/retorno de MP por lote NRMP (PCPA76I), com saldo do lote (PCPA73II) |
+| PRODUÇÃO 117<br>ALMOXARIFADO 117 | PC1076 | BAIXA DE LOTE MPRIMA/COMP. | tela + impressão | PCPA22I, PCPA73II, PCPA76I | USO ANTIGO | PCPA76I: últ. data 13/01/2014, 0 na janela; sem alteração desde 2017 · compartilhado e alterado na janela: PCPA22I | /lotes-mp/:id (baixa/retorno), /lotes-mp/movimentos (relatório) | COMPLETO | movimento de baixa/retorno de MP por lote NRMP (PCPA76I), com saldo do lote |
 | PRODUÇÃO 118 | PC1094 | ALMOXARIFADO DE FERRAMENTA | tela + impressão | PCPA94I | USO ANTIGO | PCPA94I: sem alteração desde 2017 | /legado (PCPA94I) | SÓ HISTÓRICO | almoxarifado de ferramentas |
 | PRODUÇÃO 119 | PC1102 | CONSULTA DE FERR. X PECAS | consulta | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | consulta ferramentas × peças (dados em PCPA102I no banco) |
 | PRODUÇÃO 120 | PC1103 | CONSULTA DE PECAS X MPRIMA | tela | PCPA103I | EM USO | PCPA103I: 27 reg. novos/alterados após 06/11/2025 | /desenhos-cliente/:id (Matérias-primas da peça); /materia-prima/:id (Usada nas peças) | COMPLETO | também alimentado pelo cadastro de processo; usado na emissão da OP |
@@ -130,7 +131,7 @@ Rotinas que o sistema novo já tem, mas que o cliente **não usava mais** no leg
 | PRODUÇÃO 160 | PC1171 | RELATORIO DA POSICAO OP | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | sintéticos da produção / posição da OP (impresso) |
 | PRODUÇÃO 161 | PC1146 | CONSULTA OP P/DES.CLIENTE | consulta | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /ordens-producao (busca por desenho) | PARCIAL | consulta das operações baixadas por desenho do cliente |
 | PROGRAMAÇÃO 015 | PC1050 | ACERTO DE ATRASO PROGRAMA | tela + impressão | PCPA50I, PCPA66I | USO ANTIGO | PCPA50I: últ. data 01/06/2000, 0 na janela; sem alteração desde 2017 | — | NÃO EXISTE | acerto de atraso / inicialização mensal (PCPA50I) |
-| PROGRAMAÇÃO 056 | PC1066 | ENTRADA E BAIXA PROGRAMACAO | tela | PCPA106I, PCPA18I, PCPA66I, PCPA68I | USO ANTIGO | PCPA66I: últ. data 18/12/2000, 0 na janela; sem alteração desde 2017 · PCPA68I: últ. data 01/06/2000, 0 na janela; sem alteração desde 2017 · compartilhado e alterado na janela: PCPA106I | /programacao, /programacao/novo, /programacao/:id (Registrar entrega) | PARCIAL | alterar/excluir programação na tela (API tem PATCH/DELETE) |
+| PROGRAMAÇÃO 056 | PC1066 | ENTRADA E BAIXA PROGRAMACAO | tela | PCPA106I, PCPA18I, PCPA66I, PCPA68I | USO ANTIGO | PCPA66I: últ. data 18/12/2000, 0 na janela; sem alteração desde 2017 · PCPA68I: últ. data 01/06/2000, 0 na janela; sem alteração desde 2017 · compartilhado e alterado na janela: PCPA106I | /programacao, /programacao/novo, /programacao/:id (Registrar entrega, Alterar, Excluir) | COMPLETO | alterar: data, plano, qtde (não abaixo do entregue) e pedido (só sem entrega); produto e flag: excluir e incluir |
 | PROGRAMAÇÃO 057 | PC1067 | LISTAGEM DA PROG. DIA/MENSAL | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /relatorios/programacao-sintetico | COMPLETO | — |
 | PROGRAMAÇÃO 058 | PC1068 | CONSULTA DE PLANEJ.ENTREGAS | consulta | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /programacao (lista, resumo, atrasos) | COMPLETO | — |
 | PROGRAMAÇÃO 062 | PC1025 | VALORIZ. DE PLANEJAMENTO | relatório | — | SEM RASTRO | só lê; arquivos lidos sem movimento na janela | — | NÃO EXISTE | valorização do planejamento (R$) |
@@ -167,7 +168,7 @@ Rotinas que o sistema novo já tem, mas que o cliente **não usava mais** no leg
 | ESTOQUE 071 | PC1081 | RELATORIO DA POSICAO ESTOQUE | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | relatório da posição de estoque |
 | ESTOQUE 072 | PC1110 | RELATORIO DE INVENTARIO | relatório | — | SEM RASTRO | só lê; arquivos lidos sem movimento na janela | — | NÃO EXISTE | relatório de inventário |
 | ESTOQUE 089 | PC1036 | EMISSAO DO CATALOGO VENDAS | relatório | — | SEM RASTRO | só lê; arquivos lidos sem movimento na janela | — | NÃO EXISTE | tabela/catálogo de vendas |
-| ESTOQUE 090 | PC1055 | ZERAMENTO DE QTDE ESTOQUE | tela | PCPA106I | INDÍCIO | compartilhado e alterado na janela: PCPA106I | — | NÃO EXISTE | zeramento de estoque |
+| ESTOQUE 090 | PC1055 | ZERAMENTO DE QTDE ESTOQUE | tela | PCPA106I | INDÍCIO | compartilhado e alterado na janela: PCPA106I | /desenhos-cliente/zerar-estoque | COMPLETO | zera estoque e datas de última entrada/saída de todos os desenhos; permissão própria, prévia e planilha antes |
 | ESTOQUE 123 | PC1061 | ENTRADAS DE ESTOQUE ACABADO | tela | PCPA106I, PCPA61I | USO ANTIGO | PCPA61I: últ. data 14/01/1999, 0 na janela; sem alteração desde 2017 · compartilhado e alterado na janela: PCPA106I | /legado (PCPA61I) | SÓ HISTÓRICO | entrada de estoque acabado |
 | ESTOQUE 124 | PC1080 | SAIDAS DE ESTOQUE ACABADO | tela | PCPA106I, PCPA80I | USO ANTIGO | PCPA80I: últ. data 14/01/1999, 0 na janela; sem alteração desde 2017 · compartilhado e alterado na janela: PCPA106I | /legado (PCPA80I) | SÓ HISTÓRICO | saída de estoque acabado |
 | ESTOQUE 125 | PC1083 | RELATORIO DE ENTRADAS ESTQUE | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | relatório de entradas de estoque |

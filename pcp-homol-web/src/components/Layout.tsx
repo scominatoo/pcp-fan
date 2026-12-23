@@ -32,6 +32,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { to: '/compras/pedidos', label: 'Pedidos de compra', perm: ['compras.ver'] },
       { to: '/compras/requisicoes', label: 'Requisições', perm: ['compras.ver'] },
       { to: '/compras/entradas-mp', label: 'Entradas de MP', perm: ['compras.ver'] },
+      { to: '/lotes-mp', label: 'Lotes de MP (NRMP)', perm: ['lotes_mp.ver'] },
       { to: '/compras/fornecedores', label: 'Fornecedores', perm: ['compras.ver'] },
       { to: '/compras/transportadoras', label: 'Transportadoras', perm: ['compras.ver'] },
     ],

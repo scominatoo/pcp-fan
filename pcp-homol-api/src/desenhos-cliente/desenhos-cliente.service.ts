@@ -1,4 +1,5 @@
 import {
+  Logger,
   BadRequestException,
   ConflictException,
   Injectable,
@@ -16,7 +17,52 @@ const data = (v: string | null | undefined) => (v == null ? v : new Date(`${v.sl
 /** Desenhos do cliente — PCPA106I (PC1106): consulta e cadastro. */
 @Injectable()
 export class DesenhosClienteService {
+  private readonly logger = new Logger(DesenhosClienteService.name);
+
   constructor(private readonly prisma: PrismaService) {}
+
+  // ── PC1055 — zeramento de estoque ─────────────────────────────────────────
+
+  /** Desenhos que o zeramento altera (estoque ≠ 0 ou alguma data de última entrada/saída). */
+  private readonly ondeZerar: Prisma.DesenhoClienteWhereInput = {
+    OR: [
+      { qtdeEstoque: { not: 0 } },
+      { dataUltimaEntrada: { not: null } },
+      { dataUltimaSaida: { not: null } },
+    ],
+  };
+
+  async previaZerarEstoque() {
+    const [total, itens] = await Promise.all([
+      this.prisma.desenhoCliente.count(),
+      this.prisma.desenhoCliente.findMany({
+        where: this.ondeZerar,
+        orderBy: { desenhoCliente: 'asc' },
+        select: {
+          desenhoCliente: true,
+          descricao: true,
+          unidade: true,
+          qtdeEstoque: true,
+          dataUltimaEntrada: true,
+          dataUltimaSaida: true,
+        },
+      }),
+    ]);
+    return { total, afetados: itens.length, itens };
+  }
+
+  /**
+   * Como o PC1055 (030-CONVERTENDO): em todos os desenhos, D-QTDE-EM-ESTOQUE = 0 e as datas de
+   * última entrada e saída zeradas. Não tem volta — a tela oferece a planilha da prévia antes.
+   */
+  async zerarEstoque(usuario: string) {
+    const r = await this.prisma.desenhoCliente.updateMany({
+      where: this.ondeZerar,
+      data: { qtdeEstoque: 0, dataUltimaEntrada: null, dataUltimaSaida: null },
+    });
+    this.logger.warn(`PC1055: estoque de ${r.count} desenho(s) zerado por ${usuario}`);
+    return { alterados: r.count };
+  }
 
   async findAll(query: PaginationQueryDto) {
     const { page, limit, skip, take } = paginateParams(query);

@@ -107,10 +107,10 @@ tenha a permissão `workflow` (`gh auth refresh -h github.com -s workflow`).
 
 ### Depende da FANANDRI
 - [ ] Aceite funcional Fases 1–5 (`17-checklist-homologacao-cliente.docx`)
-- [ ] B8 — conferência visual do usuário-chave no COBOL
-- [ ] G3 — decidir se migra `PCPA23I` (pedido de venda)
-- [ ] Definir data da virada e quanto tempo o COBOL fica em paralelo (só leitura)
-- [ ] Lista de usuários e permissões de cada um
+- [x] B8 — cliente aceitou a conferência técnica, sem conferência visual (doc 02, Decisão 11)
+- [x] G3 — `PCPA23I` (pedido de venda) não será usado; fica só no histórico `/legado` (doc 02, Decisão 11)
+- [x] Data da virada: corte em 06/07/2026, sem paralelo; a cópia do COBOL fica só para leitura (doc 02, Decisão 11)
+- [x] Lista de usuários e permissões de cada um (já feito — doc 02, Decisão 11)
 
 ### Servidor
 - [ ] `.env` de produção conforme tabela acima
