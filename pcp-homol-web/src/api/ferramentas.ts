@@ -30,6 +30,8 @@ export type FerramentaDetalhe = FerramentaResumo & {
   equipamentos: Array<{ codigo: number; descricao: string | null }>;
   /** Operações de processo que usam a ferramenta (até 200). */
   processos: Array<{ id: number; produtoCodigo: string; numeroOperacao: number }>;
+  /** PC1102 — peças (desenhos) que usam a ferramenta. */
+  pecas: Array<{ desenho: string; descricao: string | null; processoId: number | null; operacoes: number[]; noCadastroAntigo: boolean }>;
 };
 
 export type FerramentaInput = {

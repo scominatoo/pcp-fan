@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import {
   AtualizarLoteMpDto,
   CriarLoteMpDto,
+  EmissaoLotesQueryDto,
   ListarLotesQueryDto,
   MovimentoLoteDto,
   RelatorioMovimentosQueryDto,
@@ -45,6 +46,7 @@ export class LotesMpService {
   }
 
   async findAll(q: ListarLotesQueryDto) {
+    if (q.mp) return this.lotesDaMp(q);
     const { page, limit, skip, take } = paginateParams(q);
     const s = q.search?.trim();
     let where: Prisma.NrmpWhereInput = {};
@@ -65,6 +67,43 @@ export class LotesMpService {
       this.prisma.nrmp.count({ where }),
     ]);
     return paginated(await this.resumir(rows), total, page, limit);
+  }
+
+  /**
+   * PC1085 — consulta de MP por lote: todos os lotes da MP (mais recentes primeiro); com `comSaldo`,
+   * só os que ainda têm saldo (opção 1 "em aberto"). O saldo é o mesmo da ficha do lote.
+   */
+  private async lotesDaMp(q: ListarLotesQueryDto) {
+    const { page, limit, skip, take } = paginateParams(q);
+    const [, l, n, i] = /^([A-Za-z])(\d{2})(\d{5})$/.exec(q.mp!)!;
+    const rows = await this.prisma.nrmp.findMany({
+      where: { classeLetra: l.toUpperCase(), classeNumero: Number(n), itemCodigo: Number(i) },
+      orderBy: [{ dataEntrada: { sort: 'desc', nulls: 'last' } }, { id: 'desc' }],
+    });
+    let itens = await this.resumir(rows);
+    if (q.comSaldo) itens = itens.filter((x) => (x.saldo ?? 0) > 0);
+    return {
+      ...paginated(itens.slice(skip, skip + take), itens.length, page, limit),
+      saldoTotal: Math.round(itens.reduce((t, x) => t + (x.saldo ?? 0), 0) * 1000) / 1000,
+    };
+  }
+
+  /** PC1077 — fichas NRMP (nota de recebimento) de uma faixa de lotes da mesma letra. */
+  async emissao(q: EmissaoLotesQueryDto) {
+    const ler = (v: string) => {
+      const [, letra, num] = /^([A-Za-z0-9]{1,2}?)-?(\d{1,6})$/.exec(v.trim())!;
+      return { letra: letraLote(letra), numero: Number(num) };
+    };
+    const de = ler(q.de);
+    const ate = ler(q.ate);
+    if (de.letra !== ate.letra) throw new BadRequestException('Os dois lotes têm de ser da mesma letra');
+    if (ate.numero < de.numero) throw new BadRequestException('O lote final é menor que o inicial');
+    if (ate.numero - de.numero > 200) throw new BadRequestException('No máximo 200 lotes por emissão');
+    const rows = await this.prisma.nrmp.findMany({
+      where: { letra: de.letra, numero: { gte: de.numero, lte: ate.numero } },
+      orderBy: [{ numero: 'asc' }, { letra2: 'asc' }],
+    });
+    return this.resumir(rows);
   }
 
   /** Dados de exibição: MP, fornecedor e saldo do lote (qtde − baixas + retornos). */
@@ -267,8 +306,10 @@ export class LotesMpService {
 
   /** PC1076 RELATORIO: saídas ou retornos por período. */
   async relatorioMovimentos(q: RelatorioMovimentosQueryDto) {
+    const mp = q.mp ? /^([A-Za-z])(\d{2})(\d{5})$/.exec(q.mp) : null;
     const where: Prisma.MovimentoMateriaPrimaWhereInput = {
       loteNumero: { gt: 0 },
+      ...(mp ? { classeLetra: mp[1].toUpperCase(), classeNumero: Number(mp[2]), itemCodigo: Number(mp[3]) } : {}),
       ...(q.tipo ? { tipo: q.tipo } : {}),
       ...(q.inicio || q.fim
         ? { dataMovimento: { ...(q.inicio ? { gte: new Date(q.inicio.slice(0, 10)) } : {}), ...(q.fim ? { lte: new Date(q.fim.slice(0, 10)) } : {}) } }
@@ -285,17 +326,20 @@ export class LotesMpService {
     ]);
     const lotes = await this.prisma.nrmp.findMany({
       where: { OR: [...new Map(rows.map((r) => [`${r.loteLetra}|${r.loteNumero}|${r.loteLetra2}`, { letra: letraLote(r.loteLetra), numero: r.loteNumero, letra2: norm(r.loteLetra2) }])).values()] },
-      select: { id: true, letra: true, numero: true, letra2: true },
+      select: { id: true, letra: true, numero: true, letra2: true, corrida: true, classeLetra: true, classeNumero: true, itemCodigo: true },
     });
     return {
       total: total._count,
       quantidadeTotal: Number(total._sum.quantidade ?? 0),
       itens: rows.map((r) => {
         const lote = lotes.find((x) => norm(x.letra) === norm(r.loteLetra) && x.numero === r.loteNumero && norm(x.letra2) === norm(r.loteLetra2));
+        // Código reaproveitado (lote de outra MP): não liga o movimento ao lote atual
+        const mesmoLote = lote && lote.classeLetra === r.classeLetra && lote.classeNumero === r.classeNumero && lote.itemCodigo === r.itemCodigo;
         return {
           id: r.id,
           lote: codigoLote({ letra: r.loteLetra, numero: r.loteNumero, letra2: r.loteLetra2 }),
-          loteId: lote?.id ?? null,
+          loteId: mesmoLote ? lote.id : null,
+          corrida: mesmoLote ? lote.corrida?.trim() || null : null,
           indice: r.indice,
           tipo: r.tipo,
           data: r.dataMovimento,

@@ -19,8 +19,14 @@ export function LotesMpPage() {
         subtitle="Entrada do lote com fornecedor, nota e corrida (PC1073); baixa e retorno por lote na ficha (PC1076)."
         actions={
           <>
+            <Link to="/lotes-mp/por-mp" className="btn">
+              Consulta por MP
+            </Link>
             <Link to="/lotes-mp/movimentos" className="btn">
               Saídas e retornos
+            </Link>
+            <Link to="/lotes-mp/emissao" className="btn">
+              Emitir fichas
             </Link>
             {can('lotes_mp.criar') && (
               <Link to="/lotes-mp/novo" className="btn btn-primary">

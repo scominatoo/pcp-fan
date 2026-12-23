@@ -129,9 +129,16 @@ export function LoteMpFormPage() {
         title={isNovo ? 'Novo lote de MP' : l ? `Lote ${l.codigo}` : 'Lote de MP'}
         subtitle={l?.materiaPrimaDescricao ?? 'Cadastro NRMP (PC1073)'}
         actions={
-          <Link to="/lotes-mp" className="link">
-            Voltar
-          </Link>
+          <>
+            {l && (
+              <Link to={`/lotes-mp/emissao?de=${l.letra}-${l.numero}&ate=${l.letra}-${l.numero}`} className="btn">
+                Imprimir ficha NRMP
+              </Link>
+            )}
+            <Link to="/lotes-mp" className="link">
+              Voltar
+            </Link>
+          </>
         }
       />
       <section className="card">

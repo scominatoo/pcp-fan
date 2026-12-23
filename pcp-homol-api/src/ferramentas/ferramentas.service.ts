@@ -95,7 +95,44 @@ export class FerramentasService {
       }),
       equipamentos: grupos.map((codigo) => ({ codigo, descricao: grupoDesc.get(codigo) ?? null })),
       processos,
+      pecas: await this.pecasQueUsam(f, processos),
     };
+  }
+
+  /**
+   * PC1102 — consulta ferramenta × peças: desenhos cujo processo usa a ferramenta, mais os que só
+   * constam no cadastro antigo PCPA102I (tabela FerramentaPeca, gravada pelo PC1070 do legado).
+   */
+  private async pecasQueUsam(
+    f: Ferramenta,
+    processos: Array<{ id: number; produtoCodigo: string; numeroOperacao: number }>,
+  ) {
+    const antigos = await this.prisma.$queryRaw<Array<{ produto: string }>>`
+      SELECT DISTINCT trim(produto) AS produto FROM "FerramentaPeca"
+      WHERE upper(trim("frFabr")) = ${f.fabrica.trim().toUpperCase()}
+        AND trim("frNum") = ${f.numero.trim()}
+        AND coalesce("frMatr", 0) = ${f.matricula}
+        AND trim(coalesce(produto, '')) <> ''`;
+    const pecas = new Map<string, { desenho: string; processoId: number | null; operacoes: number[]; noCadastroAntigo: boolean }>();
+    for (const p of processos) {
+      const d = p.produtoCodigo.trim();
+      const atual = pecas.get(d) ?? { desenho: d, processoId: p.id, operacoes: [], noCadastroAntigo: false };
+      atual.operacoes.push(p.numeroOperacao);
+      pecas.set(d, atual);
+    }
+    for (const a of antigos) {
+      const atual = pecas.get(a.produto);
+      if (atual) atual.noCadastroAntigo = true;
+      else pecas.set(a.produto, { desenho: a.produto, processoId: null, operacoes: [], noCadastroAntigo: true });
+    }
+    const desenhos = await this.prisma.desenhoCliente.findMany({
+      where: { desenhoCliente: { in: [...pecas.keys()] } },
+      select: { desenhoCliente: true, descricao: true },
+    });
+    const desc = new Map(desenhos.map((d) => [d.desenhoCliente.trim(), d.descricao?.trim() || null]));
+    return [...pecas.values()]
+      .sort((a, b) => a.desenho.localeCompare(b.desenho))
+      .map((p) => ({ ...p, descricao: desc.get(p.desenho) ?? null }));
   }
 
   async opcoes() {

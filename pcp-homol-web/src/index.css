@@ -1832,3 +1832,99 @@ fieldset.sem-borda {
   gap: 0.5rem;
   align-items: center;
 }
+
+/* ---------- Ficha NRMP (PC1077) ---------- */
+.nrmp-ficha {
+  margin-bottom: 1.5rem;
+  font-size: 0.85rem;
+}
+.nrmp-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--text-primary);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.nrmp-codigo {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.nrmp-grade {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--steel-300, #999);
+}
+.nrmp-campo {
+  border: 1px solid var(--steel-200, #ccc);
+  padding: 0.3rem 0.45rem;
+  min-height: 2.6rem;
+}
+.nrmp-campo > span:first-child {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.nrmp-largo {
+  grid-column: span 2;
+}
+.nrmp-duas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+.nrmp-duas section,
+.nrmp-liberacao {
+  border: 1px solid var(--steel-300, #999);
+  padding: 0.5rem 0.65rem;
+}
+.nrmp-liberacao {
+  margin-top: 0.75rem;
+}
+.nrmp-ficha h3 {
+  text-align: center;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  margin-bottom: 0.4rem;
+}
+.nrmp-sub {
+  font-weight: 600;
+  margin: 0.5rem 0 0.25rem;
+}
+.nrmp-item {
+  display: flex;
+  gap: 0.3rem;
+  margin: 0.3rem 0;
+}
+.nrmp-linha-inline {
+  flex: 1;
+  border-bottom: 1px solid var(--steel-300, #999);
+}
+.nrmp-linha {
+  border-bottom: 1px solid var(--steel-300, #999);
+  height: 1.3rem;
+}
+.nrmp-visto {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+}
+.nrmp-rodape {
+  margin-top: 0.75rem;
+  border: 1px dashed var(--steel-300, #999);
+  padding: 0.6rem;
+  text-align: center;
+  letter-spacing: 0.15em;
+  font-weight: 600;
+}
+@media print {
+  .nrmp-ficha {
+    break-after: page;
+    margin: 0;
+  }
+  .nrmp-ficha:last-child {
+    break-after: auto;
+  }
+}

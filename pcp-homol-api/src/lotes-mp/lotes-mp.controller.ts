@@ -3,6 +3,7 @@ import { RequirePermission } from '../auth/require-permission.decorator';
 import {
   AtualizarLoteMpDto,
   CriarLoteMpDto,
+  EmissaoLotesQueryDto,
   ListarLotesQueryDto,
   MovimentoLoteDto,
   ProximoNumeroQueryDto,
@@ -31,6 +32,12 @@ export class LotesMpController {
   @Get('movimentos')
   relatorioMovimentos(@Query() q: RelatorioMovimentosQueryDto) {
     return this.lotes.relatorioMovimentos(q);
+  }
+
+  @RequirePermission('lotes_mp.ver')
+  @Get('emissao')
+  emissao(@Query() q: EmissaoLotesQueryDto) {
+    return this.lotes.emissao(q);
   }
 
   @RequirePermission('lotes_mp.ver')

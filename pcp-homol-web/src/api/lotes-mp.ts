@@ -60,6 +60,7 @@ export type LinhaRelatorioMovimento = {
   tipo: 'B' | 'R';
   data: string | null;
   documento: number | null;
+  corrida?: string | null;
   materiaPrimaCodigo: string | null;
   materiaPrimaId: number | null;
   materiaPrimaDescricao: string | null;
@@ -67,7 +68,7 @@ export type LinhaRelatorioMovimento = {
   quantidade: number;
 };
 
-type ListaParams = { page?: number; limit?: number; search?: string };
+type ListaParams = { page?: number; limit?: number; search?: string; mp?: string; comSaldo?: string };
 const qs = (p: Record<string, string | number | undefined>) => {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(p)) if (v !== undefined && v !== '') q.set(k, String(v));
@@ -75,7 +76,9 @@ const qs = (p: Record<string, string | number | undefined>) => {
   return s ? `?${s}` : '';
 };
 
-export const listarLotesMp = (p: ListaParams) => apiFetch<PaginatedResponse<LoteMp>>(`/api/lotes-mp${qs(p)}`);
+export const listarLotesMp = (p: ListaParams) => apiFetch<PaginatedResponse<LoteMp> & { saldoTotal?: number }>(`/api/lotes-mp${qs(p)}`);
+/** PC1077 — fichas NRMP de uma faixa de lotes da mesma letra (ex.: S-120 a S-130). */
+export const emissaoLotesMp = (de: string, ate: string) => apiFetch<LoteMp[]>(`/api/lotes-mp/emissao${qs({ de, ate })}`);
 export const obterLoteMp = (id: number) => apiFetch<LoteMpDetalhe>(`/api/lotes-mp/${id}`);
 export const proximoNumeroLote = (letra: string) =>
   apiFetch<{ letra: string; numero: number }>(`/api/lotes-mp/proximo-numero${qs({ letra })}`);
@@ -86,5 +89,5 @@ export const atualizarLoteMp = (id: number, data: LoteMpInput) =>
 export const excluirLoteMp = (id: number) => apiFetch<{ ok: true }>(`/api/lotes-mp/${id}`, { method: 'DELETE' });
 export const movimentarLoteMp = (id: number, data: MovimentoInput) =>
   apiFetch<LoteMpDetalhe>(`/api/lotes-mp/${id}/movimentos`, { method: 'POST', body: JSON.stringify(data) });
-export const relatorioMovimentosLote = (p: { tipo?: string; inicio?: string; fim?: string }) =>
+export const relatorioMovimentosLote = (p: { tipo?: string; inicio?: string; fim?: string; mp?: string; limit?: number }) =>
   apiFetch<{ total: number; quantidadeTotal: number; itens: LinhaRelatorioMovimento[] }>(`/api/lotes-mp/movimentos${qs(p)}`);

@@ -265,20 +265,40 @@ export function FerramentaFormPage() {
                 Golpes acumulados: {f.acumGolpes ?? '—'} · Início: {formatarData(f.dataInicio)} · Fim:{' '}
                 {formatarData(f.dataFim)}
               </p>
-              <h3>Usada nos processos</h3>
-              {f.processos.length === 0 ? (
-                <p className="muted">Nenhum processo usa esta ferramenta.</p>
+              <h3>Peças que usam esta ferramenta (PC1102)</h3>
+              {f.pecas.length === 0 ? (
+                <p className="muted">Nenhuma peça usa esta ferramenta.</p>
               ) : (
-                <ul className="lista-inline">
-                  {f.processos.map((p) => (
-                    <li key={`${p.id}-${p.numeroOperacao}`}>
-                      <Link to={`/processos/${p.id}`} className="link mono">
-                        {p.produtoCodigo}
-                      </Link>{' '}
-                      <span className="muted">op. {p.numeroOperacao}</span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Desenho</th>
+                        <th>Descrição</th>
+                        <th>Operações</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {f.pecas.map((p) => (
+                        <tr key={p.desenho}>
+                          <td className="mono">
+                            {p.processoId ? (
+                              <Link to={`/processos/${p.processoId}`} className="link">
+                                {p.desenho}
+                              </Link>
+                            ) : (
+                              p.desenho
+                            )}
+                          </td>
+                          <td>{p.descricao ?? '—'}</td>
+                          <td>
+                            {p.operacoes.length ? p.operacoes.join(', ') : <span className="muted">só no cadastro antigo (sem processo)</span>}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </>
           )}

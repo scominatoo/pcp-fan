@@ -111,6 +111,13 @@ export const CATALOGO_PERMISSOES: ModuloPermissao[] = [
       especial('relatorios', 'producao_setor', 'Produção por setor'),
       especial('relatorios', 'mp_estoque_critico', 'MP em estoque crítico'),
       especial('relatorios', 'programacao_sintetico', 'Programação sintético'),
+      especial('relatorios', 'mp_compras', 'MP para compras (PC1079)'),
+      especial('relatorios', 'desenhos_min_max', 'Estoque mín./máx. dos desenhos (PC1056)'),
+      especial('relatorios', 'desenhos_estoque', 'Posição do estoque (PC1081)'),
+      especial('relatorios', 'op_por_desenho', 'OP por desenho do cliente (PC1146)'),
+      especial('relatorios', 'op_necessidade_mp', 'Posição da OP / MP necessária (PC1171)'),
+      especial('relatorios', 'compras_mp_programacao', 'Compras de MP pela programação (PC1105)'),
+      especial('relatorios', 'etiquetas_gm', 'Etiquetas de caçambas GM (PC1096)'),
     ],
   },
   {

@@ -33,11 +33,11 @@
 |---|---|---|---|---|---|---|---|---|
 | EM USO | 7 | 7 |  |  |  |  |  |  |
 | INDÍCIO | 1 | 1 |  |  |  |  |  |  |
-| SEM RASTRO (28 prováveis) | 34 | 9 |  | 4 |  |  | 21 |  |
+| SEM RASTRO (28 prováveis) | 34 | 19 |  | 3 |  |  | 12 |  |
 | USO ANTIGO | 30 | 9 |  |  | 7 | 8 | 6 |  |
 | SEM DADOS | 10 | 1 | 1 | 1 |  |  | 7 |  |
 | INEXISTENTE | 1 |  |  |  |  |  |  | 1 |
-| **Total** | **83** | 27 | 1 | 5 | 7 | 8 | 34 | 1 |
+| **Total** | **83** | 37 | 1 | 4 | 7 | 8 | 25 | 1 |
 
 OPs da janela (nº 79268 a 79860): **592**. Encerradas (OP-BAIXADA = S, gravado pelo PC1028 ao encerrar): 74 (13%); com MP baixada (OP-BAIXADA-MP): 74; com produto baixado (OP-BAIXADA-PRODUTO): 0. Requisições de MP geradas na emissão dessas OPs (PCPA41I, PC1041): **843**.
 
@@ -57,23 +57,13 @@ Não gravam nada, então os dados não mostram se eram usados; mostram que os ar
 
 | Opção | Programa | Função | Novo | Cobertura | O que falta |
 |---|---|---|---|---|---|
-| PRODUÇÃO 114<br>ALMOXARIFADO 114 | PC1077 | EMISSAO DE LOTE MPRIMA/COMP. | — | **NÃO EXISTE** | emissão (impressão) do lote NRMP |
-| PRODUÇÃO 119 | PC1102 | CONSULTA DE FERR. X PECAS | — | **NÃO EXISTE** | consulta ferramentas × peças (dados em PCPA102I no banco) |
-| PRODUÇÃO 121 | PC1105 | COMPRAS DE MPRIMA PROGR. | — | **NÃO EXISTE** | relatório de compras de MP pela programação |
 | PRODUÇÃO 133<br>ALMOXARIFADO 133<br>COMPRAS 133 | PC1123 | CONSULTA DA POSICAO COMPRAS | /compras/requisicoes, /compras/entradas-mp | **PARCIAL** | consulta única da posição de compras por MP |
 | PRODUÇÃO 137<br>COMPRAS 137 | PC1134 | CONSULTA DA ULT.COMPRA MP | /materia-prima/:id (dados do legado) | **PARCIAL** | consulta da última compra de MP (preço/fornecedor por entrada) |
-| PRODUÇÃO 160 | PC1171 | RELATORIO DA POSICAO OP | — | **NÃO EXISTE** | sintéticos da produção / posição da OP (impresso) |
-| PRODUÇÃO 161 | PC1146 | CONSULTA OP P/DES.CLIENTE | /ordens-producao (busca por desenho) | **PARCIAL** | consulta das operações baixadas por desenho do cliente |
-| PROGRAMAÇÃO 076 | PC1096 | ETIQUETAS DE CACAMBAS GM | — | **NÃO EXISTE** | etiquetas de caçambas GM |
 | ALMOXARIFADO 099<br>COMPRAS 099 | PC1039 | RELATORIO DE ENTRADA MPRIMA | — | **NÃO EXISTE** | relatório de entradas de MP |
-| ALMOXARIFADO 127 | PC1085 | CONSULTA DE MPRIMA POR LOTE | — | **NÃO EXISTE** | consulta de MP por lote |
 | ALMOXARIFADO 129 | PC1088 | EMISSAO DE REQ.ESTOQUE MP. | — | **NÃO EXISTE** | emissão da requisição de estoque de MP |
 | ALMOXARIFADO 159<br>COMPRAS 159 | PC1121 | EMISSAO DO MAPA COMPRAS | — | **NÃO EXISTE** | mapa de compras |
-| COMPRAS 092 | PC1079 | RELATORIO DE COMPRAS | — | **NÃO EXISTE** | relatório de MP para compras |
 | COMPRAS 095 | PC1037 | EMISSAO DA COTACAO P/COMPRA | — | **NÃO EXISTE** | emissão da requisição/cotação de compra |
 | COMPRAS 095 | PC1037M | EMISSAO DA COTACAO P/COMPRA | — | **NÃO EXISTE** | emissão da requisição/cotação de compra (impressora matricial) |
-| ESTOQUE 063 | PC1056 | POSICAO DO ESTOQUE MIN/MAX | — | **NÃO EXISTE** | posição do estoque mín./máx. de produto |
-| ESTOQUE 071 | PC1081 | RELATORIO DA POSICAO ESTOQUE | — | **NÃO EXISTE** | relatório da posição de estoque |
 | ESTOQUE 125 | PC1083 | RELATORIO DE ENTRADAS ESTQUE | — | **NÃO EXISTE** | relatório de entradas de estoque |
 | ESTOQUE 126 | PC1084 | RELATORIO DE SAIDAS ESTOQUE | — | **NÃO EXISTE** | relatório de saídas de estoque |
 
@@ -117,19 +107,19 @@ Rotinas que o sistema novo já tem, mas que o cliente **não usava mais** no leg
 | PRODUÇÃO 111 | PC1071 | RELATORIO DE OP BAIXADAS | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /relatorios/op-baixadas | COMPLETO | — |
 | PRODUÇÃO 112 | PC1132 | BAIXA DE OPERACOES OP. | tela + impressão | PCPA132I | USO ANTIGO | PCPA132I: últ. data 09/05/2005, 0 na janela; última alteração 31/05/2017–29/11/2022 | /ordens-producao/:id (Baixar operação), POST /ordens-producao/:id/baixas/operacao | COMPLETO | o relatório PC1101 chamado no fim da baixa não tem equivalente |
 | PRODUÇÃO 113<br>ALMOXARIFADO 113 | PC1073 | CADASTRO DE LOTE MPRIMA/COMP. | tela | PCPA73I, PCPA73II | USO ANTIGO | PCPA73I: últ. data 23/07/2018, 0 na janela; última alteração 31/05/2017–29/11/2022 · PCPA73II: últ. data 13/01/2014, 0 na janela; sem alteração desde 2017 | /lotes-mp, /lotes-mp/novo, /lotes-mp/:id | COMPLETO | cadastro de lote de MP/componente (NRMP) — entrada do lote com nota, corrida e fornecedor |
-| PRODUÇÃO 114<br>ALMOXARIFADO 114 | PC1077 | EMISSAO DE LOTE MPRIMA/COMP. | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | emissão (impressão) do lote NRMP |
+| PRODUÇÃO 114<br>ALMOXARIFADO 114 | PC1077 | EMISSAO DE LOTE MPRIMA/COMP. | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /lotes-mp/emissao (ficha NRMP por faixa de lotes) | COMPLETO | emissão (impressão) do lote NRMP |
 | PRODUÇÃO 117<br>ALMOXARIFADO 117 | PC1076 | BAIXA DE LOTE MPRIMA/COMP. | tela + impressão | PCPA22I, PCPA73II, PCPA76I | USO ANTIGO | PCPA76I: últ. data 13/01/2014, 0 na janela; sem alteração desde 2017 · compartilhado e alterado na janela: PCPA22I | /lotes-mp/:id (baixa/retorno), /lotes-mp/movimentos (relatório) | COMPLETO | movimento de baixa/retorno de MP por lote NRMP (PCPA76I), com saldo do lote |
 | PRODUÇÃO 118 | PC1094 | ALMOXARIFADO DE FERRAMENTA | tela + impressão | PCPA94I | USO ANTIGO | PCPA94I: sem alteração desde 2017 | /legado (PCPA94I) | SÓ HISTÓRICO | almoxarifado de ferramentas |
-| PRODUÇÃO 119 | PC1102 | CONSULTA DE FERR. X PECAS | consulta | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | consulta ferramentas × peças (dados em PCPA102I no banco) |
+| PRODUÇÃO 119 | PC1102 | CONSULTA DE FERR. X PECAS | consulta | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /ferramentas/:id (seção Peças que usam esta ferramenta) | COMPLETO | consulta ferramentas × peças |
 | PRODUÇÃO 120 | PC1103 | CONSULTA DE PECAS X MPRIMA | tela | PCPA103I | EM USO | PCPA103I: 27 reg. novos/alterados após 06/11/2025 | /desenhos-cliente/:id (Matérias-primas da peça); /materia-prima/:id (Usada nas peças) | COMPLETO | também alimentado pelo cadastro de processo; usado na emissão da OP |
-| PRODUÇÃO 121 | PC1105 | COMPRAS DE MPRIMA PROGR. | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | relatório de compras de MP pela programação |
+| PRODUÇÃO 121 | PC1105 | COMPRAS DE MPRIMA PROGR. | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /relatorios/compras-mp-programacao | COMPLETO | relatório de compras de MP pela programação |
 | PRODUÇÃO 122<br>ESTOQUE 122<br>QUALIDADE 122 | PC1106 | CADASTRO DE DES. CLIENTE | tela + impressão | PCPA106I | EM USO | PCPA106I: últ. data 17/03/2026, 50 na janela; 59 reg. novos/alterados após 06/11/2025 | /desenhos-cliente, /desenhos-cliente/novo, /desenhos-cliente/:id | COMPLETO | exclusão recusa desenho com processo ou OP; relatório impresso não |
 | PRODUÇÃO 128<br>ALMOXARIFADO 128 | PC1086 | REQUISICAO DE ESTOQUE MPRIMA | tela + impressão | PCPA86A, PCPA86I, PCPA86II | USO ANTIGO | PCPA86A: sem alteração desde 2017 · PCPA86I: sem alteração desde 2017 · PCPA86II: sem alteração desde 2017 | /legado (PCPA86I) | SÓ HISTÓRICO | requisição de estoque de MP |
 | PRODUÇÃO 133<br>ALMOXARIFADO 133<br>COMPRAS 133 | PC1123 | CONSULTA DA POSICAO COMPRAS | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /compras/requisicoes, /compras/entradas-mp | PARCIAL | consulta única da posição de compras por MP |
 | PRODUÇÃO 136<br>PROGRAMAÇÃO 136 | PC1135 | CONSULTA PRODUCAO P/SETOR | consulta | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /relatorios/producao-setor | COMPLETO | — |
 | PRODUÇÃO 137<br>COMPRAS 137 | PC1134 | CONSULTA DA ULT.COMPRA MP | consulta | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /materia-prima/:id (dados do legado) | PARCIAL | consulta da última compra de MP (preço/fornecedor por entrada) |
-| PRODUÇÃO 160 | PC1171 | RELATORIO DA POSICAO OP | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | sintéticos da produção / posição da OP (impresso) |
-| PRODUÇÃO 161 | PC1146 | CONSULTA OP P/DES.CLIENTE | consulta | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /ordens-producao (busca por desenho) | PARCIAL | consulta das operações baixadas por desenho do cliente |
+| PRODUÇÃO 160 | PC1171 | RELATORIO DA POSICAO OP | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /relatorios/op-necessidade-mp | COMPLETO | posição da OP: desenho, baixa e MP necessária por faixa de OP |
+| PRODUÇÃO 161 | PC1146 | CONSULTA OP P/DES.CLIENTE | consulta | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /relatorios/op-por-desenho | COMPLETO | OPs abertas no período por desenho do cliente |
 | PROGRAMAÇÃO 015 | PC1050 | ACERTO DE ATRASO PROGRAMA | tela + impressão | PCPA50I, PCPA66I | USO ANTIGO | PCPA50I: últ. data 01/06/2000, 0 na janela; sem alteração desde 2017 | — | NÃO EXISTE | acerto de atraso / inicialização mensal (PCPA50I) |
 | PROGRAMAÇÃO 056 | PC1066 | ENTRADA E BAIXA PROGRAMACAO | tela | PCPA106I, PCPA18I, PCPA66I, PCPA68I | USO ANTIGO | PCPA66I: últ. data 18/12/2000, 0 na janela; sem alteração desde 2017 · PCPA68I: últ. data 01/06/2000, 0 na janela; sem alteração desde 2017 · compartilhado e alterado na janela: PCPA106I | /programacao, /programacao/novo, /programacao/:id (Registrar entrega, Alterar, Excluir) | COMPLETO | alterar: data, plano, qtde (não abaixo do entregue) e pedido (só sem entrega); produto e flag: excluir e incluir |
 | PROGRAMAÇÃO 057 | PC1067 | LISTAGEM DA PROG. DIA/MENSAL | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /relatorios/programacao-sintetico | COMPLETO | — |
@@ -139,7 +129,7 @@ Rotinas que o sistema novo já tem, mas que o cliente **não usava mais** no leg
 | PROGRAMAÇÃO 067 | PC1095 | CONSULTA DA PROG. DIA/MENSAL | tela | PCPA104I | SEM DADOS | — | /programacao (lista, resumo, atrasos) | COMPLETO | — |
 | PROGRAMAÇÃO 068 | PC1097 | MANUTENC. DO SALDO PLANEJ. | tela | PCPA66I | SEM DADOS | — | GET /programacao/resumo | SUBSTITUÍDO | saldo calculado a partir das programações e entregas, sem manutenção manual |
 | PROGRAMAÇÃO 069 | PC1098 | RELATORIO DA POSICAO PLANEJ. | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /relatorios/programacao-sintetico | COMPLETO | — |
-| PROGRAMAÇÃO 076 | PC1096 | ETIQUETAS DE CACAMBAS GM | consulta | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | etiquetas de caçambas GM |
+| PROGRAMAÇÃO 076 | PC1096 | ETIQUETAS DE CACAMBAS GM | consulta | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /relatorios/etiquetas-gm (arquivo ZPL para a Zebra) | COMPLETO | etiquetas de caçambas GM |
 | PROGRAMAÇÃO 081 | PC1104 | CADASTRO DE MENSAGEN PLANEJ. | tela | PCPA104I | USO ANTIGO | PCPA104I: sem alteração desde 2017 | — | NÃO EXISTE | mensagens de clientes no planejamento (PCPA104I vazio) |
 | PROGRAMAÇÃO 115 | PC1115 | DEVOLUCAO DE ENTREGA PLANEJ. | tela | PCPA115I, PCPA66I | USO ANTIGO | PCPA115I: sem alteração desde 2017 | — | NÃO EXISTE | devolução de entrega planejada (NF devolvida) |
 | PROGRAMAÇÃO 135 | PC1112 | CONSULTA PRODUCAO P/SETOR-P | consulta | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /relatorios/producao-setor | COMPLETO | mesma consulta do PC1135 no menu PROGRAMAÇÃO |
@@ -150,10 +140,10 @@ Rotinas que o sistema novo já tem, mas que o cliente **não usava mais** no leg
 | ALMOXARIFADO 098<br>COMPRAS 098 | PC1038 | MOVIMENTO DE ENTRADA MPRIMA | tela | PCPA22I, PCPA22II, PCPA38I, PCPA53A, PCPA53B, PCPA53I, PCPA53II, PCPA53R | USO ANTIGO | PCPA38I: sem alteração desde 2017 · compartilhado e alterado na janela: PCPA22I, PCPA22II | /compras/entradas-mp | SÓ CONSULTA | lançar entrada/saída de MP (atualiza estoque da MP e o pedido) |
 | ALMOXARIFADO 099<br>COMPRAS 099 | PC1039 | RELATORIO DE ENTRADA MPRIMA | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | relatório de entradas de MP |
 | ALMOXARIFADO 101<br>COMPRAS 101 | PC1059 | RELATORIO DE ESTOQUE MIN/MAX | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /relatorios/mp-estoque-critico | COMPLETO | — |
-| ALMOXARIFADO 127 | PC1085 | CONSULTA DE MPRIMA POR LOTE | consulta | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | consulta de MP por lote |
+| ALMOXARIFADO 127 | PC1085 | CONSULTA DE MPRIMA POR LOTE | consulta | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /lotes-mp/por-mp (lotes com saldo / baixas da MP) | COMPLETO | consulta de MP por lote |
 | ALMOXARIFADO 129 | PC1088 | EMISSAO DE REQ.ESTOQUE MP. | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | emissão da requisição de estoque de MP |
 | ALMOXARIFADO 159<br>COMPRAS 159 | PC1121 | EMISSAO DO MAPA COMPRAS | consulta | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | mapa de compras |
-| COMPRAS 092 | PC1079 | RELATORIO DE COMPRAS | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | relatório de MP para compras |
+| COMPRAS 092 | PC1079 | RELATORIO DE COMPRAS | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /relatorios/mp-compras | COMPLETO | relatório de MP para compras (abaixo do máximo) |
 | COMPRAS 093 | PC1114 | EMISSAO REQUISICAO COMPRAS | tela + impressão | PCPA114I | SEM DADOS | PCPA114I: vazio | — | NÃO EXISTE | emissão de requisição de compras (PCPA114I) |
 | COMPRAS 095 | PC1037 | EMISSAO DA COTACAO P/COMPRA | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | emissão da requisição/cotação de compra |
 | COMPRAS 095 | PC1037M | EMISSAO DA COTACAO P/COMPRA | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | emissão da requisição/cotação de compra (impressora matricial) |
@@ -164,8 +154,8 @@ Rotinas que o sistema novo já tem, mas que o cliente **não usava mais** no leg
 | COMPRAS 162* | PC1078G | RELATORIO DE POSICAO OP | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /relatorios/op-abertas | COMPLETO | versão 2022 do relatório de OP em aberto; conferir colunas com o cliente |
 | ESTOQUE 022 | PC1007 | CADASTRO DE BENEFICIAMENTO | tela + impressão | PCPA07I | USO ANTIGO | PCPA07I: sem alteração desde 2017 | /legado (PCPA07I) | SÓ HISTÓRICO | cadastro de beneficiamento |
 | ESTOQUE 034 | PC1042 | HISTORICO DE PRODUTOS | relatório | — | SEM RASTRO | só lê; arquivos lidos sem movimento na janela | — | NÃO EXISTE | histórico de produtos |
-| ESTOQUE 063 | PC1056 | POSICAO DO ESTOQUE MIN/MAX | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | posição do estoque mín./máx. de produto |
-| ESTOQUE 071 | PC1081 | RELATORIO DA POSICAO ESTOQUE | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | — | NÃO EXISTE | relatório da posição de estoque |
+| ESTOQUE 063 | PC1056 | POSICAO DO ESTOQUE MIN/MAX | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /relatorios/desenhos-min-max | COMPLETO | posição do estoque mín./máx. dos desenhos |
+| ESTOQUE 071 | PC1081 | RELATORIO DA POSICAO ESTOQUE | relatório | — | SEM RASTRO (provável) | só lê; lê arquivos em uso → provável em uso | /relatorios/desenhos-estoque | COMPLETO | relatório da posição de estoque |
 | ESTOQUE 072 | PC1110 | RELATORIO DE INVENTARIO | relatório | — | SEM RASTRO | só lê; arquivos lidos sem movimento na janela | — | NÃO EXISTE | relatório de inventário |
 | ESTOQUE 089 | PC1036 | EMISSAO DO CATALOGO VENDAS | relatório | — | SEM RASTRO | só lê; arquivos lidos sem movimento na janela | — | NÃO EXISTE | tabela/catálogo de vendas |
 | ESTOQUE 090 | PC1055 | ZERAMENTO DE QTDE ESTOQUE | tela | PCPA106I | INDÍCIO | compartilhado e alterado na janela: PCPA106I | /desenhos-cliente/zerar-estoque | COMPLETO | zera estoque e datas de última entrada/saída de todos os desenhos; permissão própria, prévia e planilha antes |

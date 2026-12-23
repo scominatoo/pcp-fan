@@ -1,6 +1,7 @@
 import { OmitType, PartialType } from '@nestjs/mapped-types';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsDateString,
   IsIn,
   IsInt,
@@ -55,7 +56,18 @@ export class CriarLoteMpDto {
 /** A chave (letra/número/letra2) não muda — como no PC1073 (alteração lê pela chave). */
 export class AtualizarLoteMpDto extends PartialType(OmitType(CriarLoteMpDto, ['letra', 'numero', 'letra2'] as const)) {}
 
-export class ListarLotesQueryDto extends PaginationQueryDto {}
+export class ListarLotesQueryDto extends PaginationQueryDto {
+  /** PC1085: lotes de uma MP (código letra+classe+item, ex.: P4500387). */
+  @IsOptional() @Matches(/^[A-Za-z]\d{2}\d{5}$/, { message: 'MP: letra + classe (2) + item (5), ex.: P4500387' }) mp?: string;
+  /** PC1085 opção 1: só lotes com saldo (em aberto). */
+  @IsOptional() @Transform(({ value }) => value === true || value === 'true' || value === '1') @IsBoolean() comSaldo?: boolean;
+}
+
+/** PC1077: emissão das fichas NRMP de uma faixa de lotes (mesma letra). */
+export class EmissaoLotesQueryDto {
+  @Matches(/^[A-Za-z0-9]{1,2}-?\d{1,6}$/, { message: 'Lote inicial: letra-número, ex.: S-120' }) de: string;
+  @Matches(/^[A-Za-z0-9]{1,2}-?\d{1,6}$/, { message: 'Lote final: letra-número, ex.: S-130' }) ate: string;
+}
 
 export class ProximoNumeroQueryDto {
   @IsString() @Matches(/^[A-Za-z0-9 ]{1,2}$/) letra: string;
@@ -80,4 +92,6 @@ export class RelatorioMovimentosQueryDto {
   @IsOptional() @IsDateString() inicio?: string;
   @IsOptional() @IsDateString() fim?: string;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(5000) limit?: number;
+  /** PC1085 opção 2: baixas de uma MP. */
+  @IsOptional() @Matches(/^[A-Za-z]\d{2}\d{5}$/, { message: 'MP: letra + classe (2) + item (5), ex.: P4500387' }) mp?: string;
 }

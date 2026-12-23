@@ -294,3 +294,4 @@ legado e telas de consulta (docs 21–22), levantamento de rotinas em uso (doc 2
 | 23/12/2026 | Zeramento de estoque dos desenhos (PC1055) — doc 24, item 2.8 |
 | 23/12/2026 | Status de ferramentas (PC1131): lançar/alterar na ficha e relatório por período — doc 24, item 2.11 |
 | 23/12/2026 | Lotes de MP — NRMP: cadastro do lote (PC1073), baixa/retorno por lote e relatório de saídas/retornos (PC1076) — doc 24, item 2.12 |
+| 23/12/2026 | Relatórios da Etapa 3: 10 dos 19 feitos (PC1105, PC1171, PC1146, PC1079, PC1056, PC1081, PC1102, PC1085, PC1077, PC1096); 9 leem arquivos parados e esperam o cliente — doc 24, item 3.1; filtro "até" dos relatórios de OP passa a contar o dia inteiro |

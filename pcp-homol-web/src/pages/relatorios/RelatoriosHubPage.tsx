@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { permissaoRelatorio } from '../../auth/permissoes';
 import { PageHeader } from '../../components/PageHeader';
+import { RELATORIOS_TABELA } from './relatoriosTabela';
 
 const RELATORIOS = [
   {
@@ -39,7 +40,14 @@ const RELATORIOS = [
     descricao:
       'Totais de programação agrupados por mês (programado, entregue, a produzir).',
   },
-] as const;
+  ...RELATORIOS_TABELA.map(({ slug, titulo, referencia, descricao }) => ({ slug, titulo, referencia, descricao })),
+  {
+    slug: 'etiquetas-gm',
+    titulo: 'Etiquetas de caçambas GM',
+    referencia: 'PC1096',
+    descricao: 'Gera o arquivo das etiquetas de código de barras (impressora Zebra) por caçamba.',
+  },
+];
 
 export function RelatoriosHubPage() {
   const { can } = useAuth();

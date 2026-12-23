@@ -9,4 +9,11 @@ export const PERMISSOES_RELATORIOS = [
   'producao-setor',
   'mp-estoque-critico',
   'programacao-sintetico',
+  'compras-mp-programacao',
+  'op-necessidade-mp',
+  'op-por-desenho',
+  'mp-compras',
+  'desenhos-min-max',
+  'desenhos-estoque',
+  'etiquetas-gm',
 ].map(permissaoRelatorio);

@@ -18,12 +18,17 @@ import { OrdensProducaoPage } from './pages/ordens-producao/OrdensProducaoPage';
 import { ProgramacaoDetailPage } from './pages/programacao/ProgramacaoDetailPage';
 import { ProgramacaoFormPage } from './pages/programacao/ProgramacaoFormPage';
 import { ProgramacaoPage } from './pages/programacao/ProgramacaoPage';
+import { EtiquetasGmPage } from './pages/relatorios/EtiquetasGmPage';
 import { RelatorioPage } from './pages/relatorios/RelatorioPage';
+import { RelatorioTabelaPage } from './pages/relatorios/RelatorioTabelaPage';
+import { RELATORIO_TABELA_POR_SLUG } from './pages/relatorios/relatoriosTabela';
 import { RelatoriosHubPage } from './pages/relatorios/RelatoriosHubPage';
 import { ProcessoDetailPage } from './pages/processos/ProcessoDetailPage';
 import { ProcessoFormPage } from './pages/processos/ProcessoFormPage';
 import { FerramentaFormPage } from './pages/ferramentas/FerramentaFormPage';
 import { FerramentasPage } from './pages/ferramentas/FerramentasPage';
+import { ConsultaMpPorLotePage } from './pages/lotes-mp/ConsultaMpPorLotePage';
+import { EmissaoNrmpPage } from './pages/lotes-mp/EmissaoNrmpPage';
 import { LoteMpFormPage } from './pages/lotes-mp/LoteMpFormPage';
 import { LotesMpPage } from './pages/lotes-mp/LotesMpPage';
 import { MovimentosLotePage } from './pages/lotes-mp/MovimentosLotePage';
@@ -58,7 +63,13 @@ function RelatorioRoute() {
   const { tipo } = useParams();
   return (
     <RequirePermission perm={permissaoRelatorio(tipo ?? '')}>
-      <RelatorioPage />
+      {tipo === 'etiquetas-gm' ? (
+        <EtiquetasGmPage />
+      ) : RELATORIO_TABELA_POR_SLUG.has(tipo ?? '') ? (
+        <RelatorioTabelaPage key={tipo} def={RELATORIO_TABELA_POR_SLUG.get(tipo ?? '')!} />
+      ) : (
+        <RelatorioPage />
+      )}
     </RequirePermission>
   );
 }
@@ -80,6 +91,8 @@ export default function App() {
               <Route path="lotes-mp" element={<RequirePermission perm="lotes_mp.ver"><LotesMpPage /></RequirePermission>} />
               <Route path="lotes-mp/novo" element={<RequirePermission perm="lotes_mp.criar"><LoteMpFormPage /></RequirePermission>} />
               <Route path="lotes-mp/movimentos" element={<RequirePermission perm="lotes_mp.ver"><MovimentosLotePage /></RequirePermission>} />
+              <Route path="lotes-mp/por-mp" element={<RequirePermission perm="lotes_mp.ver"><ConsultaMpPorLotePage /></RequirePermission>} />
+              <Route path="lotes-mp/emissao" element={<RequirePermission perm="lotes_mp.ver"><EmissaoNrmpPage /></RequirePermission>} />
               <Route path="lotes-mp/:id" element={<RequirePermission perm="lotes_mp.ver"><LoteMpFormPage /></RequirePermission>} />
               <Route path="ferramentas/status" element={<RequirePermission perm="ferramentas.ver"><RelatorioStatusPage /></RequirePermission>} />
               <Route path="ferramentas/novo" element={<RequirePermission perm="ferramentas.criar"><FerramentaFormPage /></RequirePermission>} />

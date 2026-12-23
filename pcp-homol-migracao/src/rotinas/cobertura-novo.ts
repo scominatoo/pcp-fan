@@ -73,16 +73,16 @@ export const COBERTURA: Record<string, ItemCobertura> = {
   PC1109: C('COMPLETO', '/ordens-producao/:id (Baixar MP), POST /ordens-producao/:id/baixas-mp'),
   PC1076: C('COMPLETO', '/lotes-mp/:id (baixa/retorno), /lotes-mp/movimentos (relatório)', 'movimento de baixa/retorno de MP por lote NRMP (PCPA76I), com saldo do lote'),
   PC1073: C('COMPLETO', '/lotes-mp, /lotes-mp/novo, /lotes-mp/:id', 'cadastro de lote de MP/componente (NRMP) — entrada do lote com nota, corrida e fornecedor'),
-  PC1077: C('NÃO EXISTE', '—', 'emissão (impressão) do lote NRMP'),
-  PC1085: C('NÃO EXISTE', '—', 'consulta de MP por lote'),
+  PC1077: C('COMPLETO', '/lotes-mp/emissao (ficha NRMP por faixa de lotes)', 'emissão (impressão) do lote NRMP'),
+  PC1085: C('COMPLETO', '/lotes-mp/por-mp (lotes com saldo / baixas da MP)', 'consulta de MP por lote'),
   PC1078: C('COMPLETO', '/relatorios/op-abertas'),
   PC1078G: C('COMPLETO', '/relatorios/op-abertas', undefined, 'versão 2022 do relatório de OP em aberto; conferir colunas com o cliente'),
   PC1071: C('COMPLETO', '/relatorios/op-baixadas'),
   PC1135: C('COMPLETO', '/relatorios/producao-setor'),
   PC1112: C('COMPLETO', '/relatorios/producao-setor', undefined, 'mesma consulta do PC1135 no menu PROGRAMAÇÃO'),
-  PC1171: C('NÃO EXISTE', '—', 'sintéticos da produção / posição da OP (impresso)'),
-  PC1146: C('PARCIAL', '/ordens-producao (busca por desenho)', 'consulta das operações baixadas por desenho do cliente'),
-  PC1102: C('NÃO EXISTE', '—', 'consulta ferramentas × peças (dados em PCPA102I no banco)'),
+  PC1171: C('COMPLETO', '/relatorios/op-necessidade-mp', 'posição da OP: desenho, baixa e MP necessária por faixa de OP'),
+  PC1146: C('COMPLETO', '/relatorios/op-por-desenho', 'OPs abertas no período por desenho do cliente'),
+  PC1102: C('COMPLETO', '/ferramentas/:id (seção Peças que usam esta ferramenta)', 'consulta ferramentas × peças'),
   PC1103: C('COMPLETO', '/desenhos-cliente/:id (Matérias-primas da peça); /materia-prima/:id (Usada nas peças)', undefined, 'também alimentado pelo cadastro de processo; usado na emissão da OP'),
 
   // ---------------------------------------------------------------- MP / almoxarifado / compras
@@ -94,7 +94,7 @@ export const COBERTURA: Record<string, ItemCobertura> = {
   PC1037M: C('NÃO EXISTE', '—', 'emissão da requisição/cotação de compra (impressora matricial)'),
   PC1053: C('SÓ CONSULTA', '/compras/entradas-mp', 'incluir/alterar pedido de compra (PCPA53I)'),
   PC1054: C('NÃO EXISTE', '—', 'emissão do pedido de compra'),
-  PC1079: C('NÃO EXISTE', '—', 'relatório de MP para compras'),
+  PC1079: C('COMPLETO', '/relatorios/mp-compras', 'relatório de MP para compras (abaixo do máximo)'),
   PC1108: C('NÃO EXISTE', '—', 'relatório de compras no período'),
   PC1111: C('NÃO EXISTE', '—', 'cotação de compras verbal'),
   PC1114: C('NÃO EXISTE', '—', 'emissão de requisição de compras (PCPA114I)'),
@@ -103,7 +103,7 @@ export const COBERTURA: Record<string, ItemCobertura> = {
   PC1134: C('PARCIAL', '/materia-prima/:id (dados do legado)', 'consulta da última compra de MP (preço/fornecedor por entrada)'),
   PC1086: C('SÓ HISTÓRICO', '/legado (PCPA86I)', 'requisição de estoque de MP'),
   PC1088: C('NÃO EXISTE', '—', 'emissão da requisição de estoque de MP'),
-  PC1105: C('NÃO EXISTE', '—', 'relatório de compras de MP pela programação'),
+  PC1105: C('COMPLETO', '/relatorios/compras-mp-programacao', 'relatório de compras de MP pela programação'),
 
   // ---------------------------------------------------------------- Programação
   PC1066: C(
@@ -123,7 +123,7 @@ export const COBERTURA: Record<string, ItemCobertura> = {
   PC1133: C('NÃO EXISTE', '—', 'gerador da programação mensal'),
   PC1133D: C('NÃO EXISTE', '—', 'gerador da programação diária'),
   PC1115: C('NÃO EXISTE', '—', 'devolução de entrega planejada (NF devolvida)'),
-  PC1096: C('NÃO EXISTE', '—', 'etiquetas de caçambas GM'),
+  PC1096: C('COMPLETO', '/relatorios/etiquetas-gm (arquivo ZPL para a Zebra)', 'etiquetas de caçambas GM'),
   PC1166: C('INEXISTENTE', '—', undefined, 'opção 141 do menu chama PC1166, que não tem .COB nem .EXE: a opção falhava no legado'),
 
   // ---------------------------------------------------------------- Estoque de produto acabado
@@ -132,8 +132,8 @@ export const COBERTURA: Record<string, ItemCobertura> = {
   PC1055: C('COMPLETO', '/desenhos-cliente/zerar-estoque', undefined, 'zera estoque e datas de última entrada/saída de todos os desenhos; permissão própria, prévia e planilha antes'),
   PC1040: C('NÃO EXISTE', '—', 'evolução de preços'),
   PC1042: C('NÃO EXISTE', '—', 'histórico de produtos'),
-  PC1056: C('NÃO EXISTE', '—', 'posição do estoque mín./máx. de produto'),
-  PC1081: C('NÃO EXISTE', '—', 'relatório da posição de estoque'),
+  PC1056: C('COMPLETO', '/relatorios/desenhos-min-max', 'posição do estoque mín./máx. dos desenhos'),
+  PC1081: C('COMPLETO', '/relatorios/desenhos-estoque', 'relatório da posição de estoque'),
   PC1083: C('NÃO EXISTE', '—', 'relatório de entradas de estoque'),
   PC1084: C('NÃO EXISTE', '—', 'relatório de saídas de estoque'),
   PC1110: C('NÃO EXISTE', '—', 'relatório de inventário'),

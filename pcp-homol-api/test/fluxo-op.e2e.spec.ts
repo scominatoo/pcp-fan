@@ -1093,3 +1093,128 @@ describe('lotes de MP — NRMP (PC1073 / PC1076)', () => {
     expect((await http.delete(`/api/lotes-mp/${vazio.body.id}`).set(auth(tokenAdmin))).status).toBe(200);
   });
 });
+
+describe('relatórios da Etapa 3 (PC1079 / PC1056 / PC1081 / PC1146 / PC1171 / PC1105 / PC1102 / PC1085 / PC1077)', () => {
+  const rel = (slug: string, q = '') => http.get(`/api/relatorios/${slug}${q}`).set(auth(tokenAdmin));
+  const linha = (body: { itens: Array<Record<string, unknown>> }, campo: string, valor: unknown) =>
+    body.itens.filter((i) => i[campo] === valor);
+
+  beforeAll(async () => {
+    await prisma.materiaPrima.createMany({
+      data: [
+        { classeLetra: 'R', classeNumero: 1, itemCodigo: 1, descricao: 'BOBINA REL', unidade: 'KG', quantidade: 100, estoqueMax: 250 },
+        { classeLetra: 'R', classeNumero: 1, itemCodigo: 2, descricao: 'CHAPA REL', unidade: 'KG', quantidade: 300, estoqueMax: 250 },
+      ],
+    });
+    await prisma.desenhoCliente.createMany({
+      data: [
+        { desenhoCliente: 'REL-D1', descricao: 'PECA REL 1', amostra: 'OK', qtdeEstoque: 40, qtdeMinEstoque: 100, qtdeMaxEstoque: 500 },
+        { desenhoCliente: 'REL-D2', descricao: 'PECA REL 2', amostra: 'OK', qtdeEstoque: 900, qtdeMinEstoque: 100, qtdeMaxEstoque: 500 },
+      ],
+    });
+    await prisma.processoProdutivo.create({
+      data: {
+        produtoCodigo: 'REL-D1',
+        materiasPrimas: [
+          { classeLetra: 'R', classeNumero: 1, itemCodigo: 1, peso: 0.5 },
+          { classeLetra: 'R', classeNumero: 1, itemCodigo: 2 }, // sem peso
+        ],
+        operacoes: {
+          create: [{ numeroOperacao: 1, equipamentosTab: [{ equipamentoGrupo: 2, equipamentoCodigo: 0, ferramentaFabrica: 'F', ferramentaNumero: 'REL-F1', ferramentaMatricula: 1 }] }],
+        },
+      },
+    });
+  });
+
+  it('PC1079: MP abaixo do máximo com a quantidade a comprar', async () => {
+    const r = await rel('mp-compras', '?classeLetra=R&classeNumero=1');
+    expect(r.status).toBe(200);
+    expect(r.body.itens).toEqual([expect.objectContaining({ codigo: 'R0100001', estoque: 100, maximo: 250, comprar: 150 })]);
+    expect(r.body.totais).toEqual({ comprar: 150 });
+  });
+
+  it('PC1056 e PC1081: estoque dos desenhos (mínimo / máximo / posição)', async () => {
+    const mn = await rel('desenhos-min-max', '?tipo=MN');
+    expect(linha(mn.body, 'desenho', 'REL-D1')).toEqual([expect.objectContaining({ estoque: 40, limite: 100, falta: 60 })]);
+    expect(linha(mn.body, 'desenho', 'REL-D2')).toEqual([]);
+    const mx = await rel('desenhos-min-max', '?tipo=MX');
+    expect(linha(mx.body, 'desenho', 'REL-D1')).toEqual([expect.objectContaining({ limite: 500, falta: 460 })]);
+    expect((await rel('desenhos-min-max', '?tipo=XX')).status).toBe(400);
+    const pos = await rel('desenhos-estoque', '?somenteComEstoque=true');
+    expect(linha(pos.body, 'desenho', 'REL-D2')).toEqual([expect.objectContaining({ estoque: 900, descricao: 'PECA REL 2' })]);
+  });
+
+  it('PC1146 e PC1171: OP por desenho no período e MP necessária por OP', async () => {
+    const op = await http.post('/api/ordens-producao').set(auth(tokenAdmin)).send({ produtoCodigo: 'REL-D1', quantidade: 200 });
+    expect(op.status).toBe(201);
+    const hoje = new Date().toISOString().slice(0, 10);
+    expect((await rel('op-por-desenho')).status).toBe(400); // período obrigatório
+    const porDesenho = await rel('op-por-desenho', `?dataInicio=2020-01-01&dataFim=${hoje}&desenho=REL-D1`);
+    expect(porDesenho.body.itens).toEqual([expect.objectContaining({ op: op.body.codigo, desenho: 'REL-D1', descricao: 'PECA REL 1', quantidade: 200, situacao: 'Aberta' })]);
+
+    const nec = await rel('op-necessidade-mp', `?opInicio=${op.body.codigo}&opFim=${op.body.codigo}`);
+    expect(nec.body.itens).toEqual([
+      expect.objectContaining({ op: op.body.codigo, desenho: 'REL-D1', quantidade: 200, mp: 'R0100001', qtdeMp: 100 }),
+      expect.objectContaining({ op: op.body.codigo, mp: 'R0100002', qtdeMp: null }),
+    ]);
+    expect(nec.body.itens[1].desenho).toBeUndefined(); // dados da OP só na 1ª linha
+    expect((await rel('op-necessidade-mp', '?opInicio=10&opFim=5000')).status).toBe(400);
+  });
+
+  it('PC1105: compras de MP pela programação (a produzir × peso − estoque), com ou sem atrasos', async () => {
+    const prod = await prisma.produto.create({
+      data: { grupoCodigo: 901, classificacaoCodigo: 91, itemCodigo: 77, descricao: 'PECA REL 1', desenhoCliente: 'REL-D1' },
+    });
+    const chave = { produtoId: prod.id, grupoCodigo: 901, classificacaoCodigo: 91, itemCodigo: 77, desenhoCliente: 'REL-D1', flag: 'P' };
+    await prisma.programacaoEntrega.createMany({
+      data: [
+        { ...chave, dataProgramacao: new Date('2031-03-10'), quantidade: 1000, qtdeEntregue: 200, qtdeAProduzir: 800 },
+        { ...chave, dataProgramacao: new Date('2031-01-10'), quantidade: 100, qtdeEntregue: 0, qtdeAProduzir: 100 },
+      ],
+    });
+    const r = await rel('compras-mp-programacao', '?dataInicio=2031-03-01&dataFim=2031-03-31');
+    expect(r.status).toBe(200);
+    expect(linha(r.body, 'mp', 'R0100001')).toEqual([
+      expect.objectContaining({ desenho: 'REL-D1', aProduzir: 800, pesoBruto: 0.5, estoque: 100, necessidade: 400, comprar: 300 }),
+    ]);
+    const atraso = await rel('compras-mp-programacao', '?dataInicio=2031-03-01&dataFim=2031-03-31&incluirAtrasos=true');
+    expect(linha(atraso.body, 'mp', 'R0100001')[0]).toMatchObject({ aProduzir: 900, necessidade: 450, comprar: 350 });
+  });
+
+  it('PC1102: a ficha da ferramenta lista as peças que a usam (processo + cadastro antigo)', async () => {
+    const f = await prisma.ferramenta.create({ data: { fabrica: 'F', numero: 'REL-F1', matricula: 1 } });
+    await prisma.ferramentaPeca.create({ data: { frFabr: 'F', frNum: 'REL-F1', frMatr: 1, produto: 'REL-D2' } });
+    const r = await http.get(`/api/ferramentas/${f.id}`).set(auth(tokenAdmin));
+    expect(r.body.pecas).toEqual([
+      expect.objectContaining({ desenho: 'REL-D1', descricao: 'PECA REL 1', operacoes: [1], noCadastroAntigo: false }),
+      expect.objectContaining({ desenho: 'REL-D2', processoId: null, operacoes: [], noCadastroAntigo: true }),
+    ]);
+  });
+
+  it('PC1085 e PC1077: lotes da MP com saldo, baixas da MP e emissão das fichas por faixa', async () => {
+    await prisma.fornecedor.create({ data: { codigo: 502, empresa: 'FORN REL' } });
+    const base = { letra: 'Q', fornecedorCodigo: 502, nota: 1, dataEntrada: '2026-12-01', classeLetra: 'R', classeNumero: 1, itemCodigo: 2, quantidade: 100 };
+    const l1 = await http.post('/api/lotes-mp').set(auth(tokenAdmin)).send({ ...base, numero: 1 });
+    const l2 = await http.post('/api/lotes-mp').set(auth(tokenAdmin)).send({ ...base, numero: 2 });
+    await http.post(`/api/lotes-mp/${l2.body.id}/movimentos`).set(auth(tokenAdmin)).send({ tipo: 'B', data: '2026-12-05', quantidade: 100 });
+
+    const todos = await http.get('/api/lotes-mp?mp=R0100002').set(auth(tokenAdmin));
+    expect(todos.body.meta.total).toBe(2);
+    const abertos = await http.get('/api/lotes-mp?mp=R0100002&comSaldo=true').set(auth(tokenAdmin));
+    expect(abertos.body.data.map((x: { id: number }) => x.id)).toEqual([l1.body.id]);
+    expect(abertos.body.saldoTotal).toBe(100);
+    expect((await http.get('/api/lotes-mp?mp=XYZ').set(auth(tokenAdmin))).status).toBe(400);
+
+    const baixas = await http.get('/api/lotes-mp/movimentos?mp=R0100002&tipo=B').set(auth(tokenAdmin));
+    expect(baixas.body.itens).toEqual([expect.objectContaining({ lote: 'Q-000002', loteId: l2.body.id, quantidade: 100 })]);
+
+    const fichas = await http.get('/api/lotes-mp/emissao?de=Q-1&ate=Q-000002').set(auth(tokenAdmin));
+    expect(fichas.body.map((x: { codigo: string }) => x.codigo)).toEqual(['Q-000001', 'Q-000002']);
+    expect(fichas.body[0]).toMatchObject({ fornecedorNome: 'FORN REL', materiaPrimaDescricao: 'CHAPA REL' });
+    expect((await http.get('/api/lotes-mp/emissao?de=Q-1&ate=S-2').set(auth(tokenAdmin))).status).toBe(400);
+  });
+
+  it('cada relatório tem permissão própria', async () => {
+    expect((await http.get('/api/relatorios/mp-compras').set(auth(await loginLeitor()))).status).toBe(403);
+  });
+});
